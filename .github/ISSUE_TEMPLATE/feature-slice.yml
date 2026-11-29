@@ -25,7 +25,7 @@ body:
     id: schema_pr
     attributes:
       label: Apakah Mengubah Skema Database?
-      description: Perubahan migration PostgreSQL wajib diselesaikan di PR tersendiri lebih dulu.
+      description: Perubahan migration MariaDB wajib diselesaikan di PR tersendiri lebih dulu.
       options:
         - "Tidak"
         - "Ya (Wajib isolasi PR skema)"

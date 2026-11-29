@@ -1,6 +1,6 @@
 # Aturan Arsitektur & Kolaborasi Agent: RDM Internal MTs Persis 23
 
-Selamat datang. Aplikasi ini dibangun dengan **Laravel 13**, **PHP 8.4**, **PostgreSQL**, **Livewire 4**, **Tailwind CSS v4**, dan **daisyUI 5**.
+Selamat datang. Aplikasi ini dibangun dengan **Laravel 13**, **PHP 8.4**, **MariaDB**, **Livewire 4**, **Tailwind CSS v4**, dan **daisyUI 5**.
 Panduan teknis Laravel Boost tetap berlaku dan dapat dirujuk di `CLAUDE.md`.
 
 ## Mandat Inti Arsitektur & Alur Kerja
@@ -12,10 +12,10 @@ Panduan teknis Laravel Boost tetap berlaku dan dapat dirujuk di `CLAUDE.md`.
    - **Controller:** Single-Action Controller (`__invoke`) atau Livewire Component fokus 1 unit UI.
    - **Data Access:** Eloquent `Models/` untuk CRUD standar; `Queries/` khusus query berat lintas tabel (seperti leger/rapor).
    - **Otorisasi:** `Policies/` berbasis *permission* granular.
-3. **Alur Ketergantungan Searah:** `Route / Livewire -> FormRequest -> Action -> Model / Query -> PostgreSQL`. Dilarang menaruh logika bisnis atau query `DB::` langsung di Blade view maupun Controller.
+3. **Alur Ketergantungan Searah:** `Route / Livewire -> FormRequest -> Action -> Model / Query -> MariaDB`. Dilarang menaruh logika bisnis atau query `DB::` langsung di Blade view maupun Controller.
 4. **Alur Git (1 Issue = 1 Branch):**
    - Dilarang mengubah kode atau push langsung ke `main`. Setiap tugas wajib memakai issue dan branch `feat/issue-<N>-<slug>` (atau `fix/`, `chore/`), lalu masuk ke `main` lewat Pull Request (*Squash and Merge*).
-   - **Isolasi Skema Database:** Perubahan migration PostgreSQL harus diselesaikan di branch/PR tersendiri sebelum fitur UI atau Action di atasnya dikerjakan.
+   - **Isolasi Skema Database:** Perubahan migration MariaDB harus diselesaikan di branch/PR tersendiri sebelum fitur UI atau Action di atasnya dikerjakan.
    - **Owned Paths:** Sentuh hanya file yang relevan dengan cakupan issue; hindari refactor acak di luar tugas.
 5. **TDD untuk Domain Logic:** Tulis unit/feature test yang gagal terlebih dahulu di `tests/` sebelum mengimplementasikan `Action` atau aturan bisnis penilaian.
 6. **Privasi Data Madrasah:** Data asli siswa, guru, orang tua, NIK/NISN, atau nilai nyata MTs Persis 23 dilarang keras dimasukkan ke seeder, test fixture, atau commit Git. Gunakan data fiktif/Faker saja.

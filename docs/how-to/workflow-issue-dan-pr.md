@@ -7,7 +7,7 @@ Seluruh perubahan pada repositori ini mengikuti disiplin **1 Issue = 1 Branch** 
 1. **Dilarang Mengubah `main` Secara Langsung:** Branch `main` harus selalu dalam keadaan stabil dan lulus `composer check`.
 2. **1 Issue = 1 Branch:** Penamaan branch mengikuti format `feat/issue-<N>-<slug>`, `fix/issue-<N>-<slug>`, atau `chore/issue-<N>-<slug>`.
 3. **Owned Paths:** Setiap issue mencantumkan daftar file/folder yang menjadi cakupan perubahan agar tidak menyentuh modul lain di luar tugas.
-4. **Isolasi Skema Database (Schema Isolation):** Perubahan tabel PostgreSQL (`database/migrations/`) dikerjakan dan di-merge terlebih dahulu sebagai PR terpisah sebelum branch fitur UI/Action dibangun di atasnya.
+4. **Isolasi Skema Database (Schema Isolation):** Perubahan tabel MariaDB (`database/migrations/`) dikerjakan dan di-merge terlebih dahulu sebagai PR terpisah sebelum branch fitur UI/Action dibangun di atasnya.
 5. **Squash and Merge:** Seluruh PR ke `main` digabung menggunakan *Squash and Merge* setelah pemeriksaan CI lulus.
 
 ## Urutan Kerja dengan GitHub CLI (`gh`)

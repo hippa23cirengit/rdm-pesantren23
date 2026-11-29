@@ -9,7 +9,7 @@ Aplikasi **Raport Digital Madrasah (RDM)** internal untuk **MTs Persis 23**, dir
 | Bahasa Pemrograman | PHP | **8.4** *(minimal `^8.3` di `composer.json`)* |
 | Framework Backend | Laravel | **13** (`^13.17`) |
 | UI Reaktif Full-Stack | Livewire | **4** (`^4.4`) + Alpine.js |
-| Database | PostgreSQL | **17** *(wajib ekstensi PHP `pdo_pgsql` & `pgsql`)* |
+| Database | MariaDB | **11.x / 12.x** *(wajib ekstensi PHP `pdo_mysql` & `mysqli`)* |
 | Styling & Komponen UI | Tailwind CSS + daisyUI | **Tailwind v4** (`^4.0`) + **daisyUI 5** (`^5.8`, tema `rdm`) |
 | Asset Bundler | Vite + Laravel Vite Plugin | **Vite 8** (`^8.0`) + Plugin `^3.1` |
 | Runtime Frontend | Node.js & NPM | **Node.js 22 LTS** |
@@ -17,12 +17,12 @@ Aplikasi **Raport Digital Madrasah (RDM)** internal untuk **MTs Persis 23**, dir
 | Pengujian & Guardrails | Pest + Laravel Pint | **Pest 4** (`^4.7`) + **Pint** (`^1.27`) |
 | Asistensi Agent | Laravel Boost | `^2.10` *(dev dependency)* |
 
-> **Ekstensi PHP Wajib:** `pdo_pgsql`, `pgsql`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `curl`, `zip`.
+> **Ekstensi PHP Wajib:** `pdo_mysql`, `mysqli`, `mbstring`, `openssl`, `pdo`, `tokenizer`, `xml`, `ctype`, `json`, `bcmath`, `fileinfo`, `curl`, `zip`.
 
 ## Arsitektur & Tata Kelola
 
 - **Modular Monolith** berbasis fitur dan *use-case* di `app/Modules/<Modul>/`
-- Prinsip **1 File = 1 Responsibility** dengan alur ketergantungan searah (`Route / Livewire -> FormRequest -> Action -> Model / Query -> PostgreSQL`)
+- Prinsip **1 File = 1 Responsibility** dengan alur ketergantungan searah (`Route / Livewire -> FormRequest -> Action -> Model / Query -> MariaDB`)
 - **Kontrol Akses Berbasis Permission Granular** melalui Laravel Policy/Gate
 - **Tata Kelola UI Terpusat** lewat komponen `resources/views/components/ui/` dalam Bahasa Indonesia
 - **Alur Git:** 1 Issue = 1 Branch (`feat/issue-<N>-<slug>`) dengan isolasi migrasi database dan *Squash and Merge* via Pull Request
@@ -33,9 +33,9 @@ Panduan lebih detail (termasuk pemecahan masalah Windows/Laragon dan checklist p
 
 ### 1. Prasyarat
 Pastikan sudah terpasang:
-- PHP **8.4** (dengan ekstensi `pdo_pgsql` & `pgsql` aktif di `php.ini`)
+- PHP **8.4** (dengan ekstensi `pdo_mysql` & `mysqli` aktif di `php.ini`)
 - Composer **2.x**
-- PostgreSQL **17**
+- MariaDB **11.x / 12.x**
 - Node.js **22** & NPM
 - Git
 
@@ -50,12 +50,12 @@ composer install
 npm install
 ```
 
-### 3. Siapkan Database PostgreSQL & File `.env`
+### 3. Siapkan Database MariaDB & File `.env`
 
-Buat database baru di PostgreSQL bernama `rdm_pesantren` (misalnya melalui `psql` atau pgAdmin):
+Buat database baru di MariaDB bernama `rdm_pesantren` (misalnya melalui phpMyAdmin atau CLI `mariadb`):
 
 ```sql
-CREATE DATABASE rdm_pesantren;
+CREATE DATABASE rdm_pesantren CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
 Salin `.env.example` menjadi `.env`:
@@ -64,15 +64,15 @@ Salin `.env.example` menjadi `.env`:
 cp .env.example .env
 ```
 
-Ubah bagian koneksi database di `.env` agar mengarah ke PostgreSQL:
+Ubah bagian koneksi database di `.env` agar mengarah ke MariaDB:
 
 ```env
-DB_CONNECTION=pgsql
+DB_CONNECTION=mariadb
 DB_HOST=127.0.0.1
-DB_PORT=5432
+DB_PORT=3306
 DB_DATABASE=rdm_pesantren
-DB_USERNAME=postgres
-DB_PASSWORD=password_postgresql_anda
+DB_USERNAME=root
+DB_PASSWORD=password_mariadb_anda
 ```
 
 ### 4. Generate Key, Migrasi Database, dan Build Aset

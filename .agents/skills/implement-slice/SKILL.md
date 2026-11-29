@@ -22,7 +22,7 @@ Skill ini menjadi panduan baku setiap kali mengerjakan issue atau irisan fitur b
    - Jika menggunakan GitHub Issue, tandai penugasan dan beri komentar mulai kerja di issue tersebut.
 
 3. **Cek Isolasi Skema Database:**
-   - Jika tugas mengubah tabel/kolom PostgreSQL (`database/migrations/`), pastikan perubahan skema dikerjakan dalam branch/PR skema tersendiri terlebih dahulu hingga `php artisan migrate` dan test model dasar lulus sebelum branch UI/use-case dibuat.
+   - Jika tugas mengubah tabel/kolom MariaDB (`database/migrations/`), pastikan perubahan skema dikerjakan dalam branch/PR skema tersendiri terlebih dahulu hingga `php artisan migrate` dan test model dasar lulus sebelum branch UI/use-case dibuat.
 
 4. **Terapkan Siklus TDD (Red -> Green -> Refactor):**
    - Buat test unit/feature di `tests/` untuk memverifikasi aturan bisnis dan skenario gagal terlebih dahulu.

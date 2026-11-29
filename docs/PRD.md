@@ -6,7 +6,7 @@
 
 ## 1. Ringkasan & Tujuan Produk
 
-Membangun aplikasi web **Rapor Digital Madrasah (RDM) Internal** untuk **MTs Persis 23** berbasis Laravel 13 dan PostgreSQL yang:
+Membangun aplikasi web **Rapor Digital Madrasah (RDM) Internal** untuk **MTs Persis 23** berbasis Laravel 13 dan MariaDB yang:
 - Menggantikan pengelolaan nilai berbasis file Excel (`.xlsb`) per kelas yang terpecah-pecah dan rawan rusak rumus.
 - Mengadopsi alur kerja yang sederhana, terstruktur per peran, dan akrab bagi guru seperti **RDM Kemenag**.
 - Tetap mengakomodasi kekhasan struktur mata pelajaran dan format rapor **PP. Persis (Bidgar Dikdasmen)**.
