@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\AccessControl\Policies\UserPolicy;
+use App\Modules\AccessControl\Queries\SidebarNavigationQuery;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -33,6 +35,13 @@ class AppServiceProvider extends ServiceProvider
             }
 
             return $user->hasPermission($ability) ? true : null;
+        });
+
+        View::composer('*', function ($view): void {
+            $normalizedPath = str_replace('\\', '/', $view->getPath());
+            if (str_ends_with($normalizedPath, '/resources/views/layouts/app.blade.php')) {
+                $view->with('teacherSidebar', app(SidebarNavigationQuery::class)->forTeacherSidebar());
+            }
         });
     }
 }
