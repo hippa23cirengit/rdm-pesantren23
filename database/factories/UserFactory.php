@@ -26,11 +26,35 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            'nuptk' => null,
+            'nik' => null,
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Lengkapi akun fiktif dengan NUPTK dan NIK acak untuk skenario pengujian.
+     */
+    public function withTeacherIdentity(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'nuptk' => fake()->unique()->numerify('################'),
+            'nik' => fake()->unique()->numerify('32##############'),
+        ]);
+    }
+
+    /**
+     * Tandai akun sebagai nonaktif.
+     */
+    public function inactive(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_active' => false,
+        ]);
     }
 
     /**

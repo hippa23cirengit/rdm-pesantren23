@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use App\Modules\AccessControl\Policies\UserPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +22,14 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Gate::policy(User::class, UserPolicy::class);
+
+        Gate::after(function (User $user, string $ability, ?bool $result): ?bool {
+            if ($result !== null) {
+                return $result;
+            }
+
+            return $user->hasPermission($ability) ? true : null;
+        });
     }
 }
