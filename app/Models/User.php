@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Modules\AccessControl\Models\Role;
+use App\Modules\AccessControl\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -110,6 +111,11 @@ class User extends Authenticatable
     public function flushPermissionCache(): void
     {
         $this->cachedPermissionSlugs = null;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
     }
 
     private static function normalizeIdentity(?string $value): ?string

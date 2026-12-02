@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\AccessControl\Policies\UserPolicy;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,6 +23,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
+
         Gate::policy(User::class, UserPolicy::class);
 
         Gate::after(function (User $user, string $ability, ?bool $result): ?bool {
