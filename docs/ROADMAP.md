@@ -1,7 +1,7 @@
 # Peta Jalan Proyek (Roadmap) RDM Internal MTs Persis 23
 
 ## Fase 0 — Pondasi Proyek & Tata Kelola *(Selesai)*
-- [x] Konfigurasi Laravel 13, PHP 8.4, dan database PostgreSQL `rdm_pesantren`
+- [x] Konfigurasi Laravel 13, PHP 8.4, dan database MariaDB `rdm_pesantren`
 - [x] Instalasi Laravel Boost, Livewire 4, Pest 4, Tailwind CSS v4, dan daisyUI 5
 - [x] Tema `rdm` serta komponen UI terpusat (`resources/views/components/ui/`)
 - [x] Dokumen aturan (`AGENTS.md`, `docs/`, SOP skill) & gerbang otomatis (`composer check`)
@@ -10,7 +10,7 @@
 ## Fase 1 — Penyelarasan Use Case & Skema Database *(Menunggu Referensi Sekolah)*
 - [ ] Review alur login & menu RDM Kemenag sekolah secara langsung
 - [ ] Bedah file contoh `.xlsb` per kelas dari Kepala TU (daftar mapel, rumus nilai, leger, format rapor)
-- [ ] Finalisasi skema ERD PostgreSQL & migration awal (isolasi per PR skema)
+- [ ] Finalisasi skema ERD MariaDB & migration awal (isolasi per PR skema)
 
 ## Fase 2 — Autentikasi, RBAC Granular & Master Data
 - [ ] Implementasi autentikasi pengguna dan permission granular (`AccessControl`)

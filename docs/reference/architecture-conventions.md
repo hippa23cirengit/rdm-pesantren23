@@ -50,5 +50,5 @@ Action (Logika Bisnis / Use Case)
   ↓
 Eloquent Model / Query Class
   ↓
-PostgreSQL
+MariaDB
 ```
