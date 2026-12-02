@@ -2,15 +2,17 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Modules\AccessControl\Models\Role;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'nuptk', 'nik', 'email', 'password', 'is_active'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -18,8 +20,13 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * Get the attributes that should be cast.
+     * Cache daftar slug izin per instance selama satu siklus request.
      *
+     * @var list<string>|null
+     */
+    protected ?array $cachedPermissionSlugs = null;
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array
@@ -27,6 +34,92 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * Pastikan nilai kosong NUPTK disimpan sebagai null agar unik tidak bertabrakan.
+     *
+     * @return Attribute<?string, ?string>
+     */
+    protected function nuptk(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): ?string => self::normalizeIdentity($value),
+        );
+    }
+
+    /**
+     * Pastikan nilai kosong NIK disimpan sebagai null agar unik tidak bertabrakan.
+     *
+     * @return Attribute<?string, ?string>
+     */
+    protected function nik(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $value): ?string => self::normalizeIdentity($value),
+        );
+    }
+
+    /**
+     * @return BelongsToMany<Role, $this>
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'role_user');
+    }
+
+    /**
+     * Periksa apakah pengguna memiliki izin granular tertentu melalui perannya.
+     */
+    public function hasPermission(string $permissionSlug): bool
+    {
+        return in_array($permissionSlug, $this->permissionSlugs(), true);
+    }
+
+    /**
+     * Ambil daftar slug izin unik yang dimiliki pengguna.
+     *
+     * @return list<string>
+     */
+    public function permissionSlugs(): array
+    {
+        if (! $this->is_active) {
+            return [];
+        }
+
+        if ($this->cachedPermissionSlugs !== null) {
+            return $this->cachedPermissionSlugs;
+        }
+
+        $this->cachedPermissionSlugs = $this->roles()
+            ->with('permissions:id,slug')
+            ->get()
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'))
+            ->unique()
+            ->values()
+            ->all();
+
+        return $this->cachedPermissionSlugs;
+    }
+
+    /**
+     * Bersihkan cache izin di memori setelah perubahan role pengguna.
+     */
+    public function flushPermissionCache(): void
+    {
+        $this->cachedPermissionSlugs = null;
+    }
+
+    private static function normalizeIdentity(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 }
