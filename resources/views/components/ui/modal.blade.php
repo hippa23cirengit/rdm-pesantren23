@@ -1,10 +1,23 @@
 @props([
     'id',
     'title' => null,
+    'maxWidth' => 'lg',
 ])
 
+@php
+    $widthClass = match ($maxWidth) {
+        'sm' => 'max-w-sm',
+        'md' => 'max-w-md',
+        'xl' => 'max-w-xl',
+        '2xl' => 'w-11/12 max-w-2xl',
+        '4xl' => 'w-11/12 max-w-4xl',
+        '5xl' => 'w-11/12 max-w-5xl',
+        default => 'max-w-lg',
+    };
+@endphp
+
 <dialog id="{{ $id }}" {{ $attributes->merge(['class' => 'modal']) }}>
-    <div class="modal-box max-w-lg border border-base-300 bg-base-100 p-5">
+    <div class="modal-box {{ $widthClass }} max-h-[90vh] overflow-y-auto border border-base-300 bg-base-100 p-5">
         @if ($title)
             <h3 class="border-b border-base-300 pb-3 text-base font-semibold text-base-content">
                 {{ $title }}

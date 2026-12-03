@@ -1,5 +1,5 @@
 <x-layouts::guest title="Masuk">
-    <x-ui.card title="Masuk ke Aplikasi" subtitle="Gunakan Email, NUPTK, atau NIK yang terdaftar">
+    <x-ui.card title="Masuk ke Aplikasi" subtitle="Gunakan Email, NUPTK, NIK, atau NPSN yang terdaftar">
         @if (session('status'))
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
@@ -8,11 +8,11 @@
             @csrf
 
             <x-ui.input
-                label="Email, NUPTK, atau NIK"
+                label="Email, NUPTK, NIK, atau NPSN"
                 name="login"
                 type="text"
                 :value="old('login')"
-                placeholder="Contoh: nama@contoh.test atau 16 digit NUPTK/NIK"
+                placeholder="Contoh: 121232040168 atau nama@contoh.test"
                 autocomplete="username"
                 required
                 autofocus

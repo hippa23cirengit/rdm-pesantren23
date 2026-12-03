@@ -3,10 +3,18 @@
 namespace App\Providers;
 
 use App\Models\User;
+use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\AccessControl\Actions\RecordActivityAction;
+use App\Modules\AccessControl\Actions\ResolveWorkspaceModeAction;
 use App\Modules\AccessControl\Policies\UserPolicy;
 use App\Modules\AccessControl\Queries\SidebarNavigationQuery;
+use Illuminate\Auth\Events\Failed;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -37,11 +45,62 @@ class AppServiceProvider extends ServiceProvider
             return $user->hasPermission($ability) ? true : null;
         });
 
+        Event::listen(Login::class, static function (Login $event): void {
+            $user = $event->user;
+            if (! $user instanceof User || ! Schema::hasTable('activity_logs')) {
+                return;
+            }
+
+            $user->loadMissing('roles:id,name');
+            $level = $user->roles->pluck('name')->implode(', ') ?: 'Pengguna';
+
+            app(RecordActivityAction::class)->execute(
+                $user,
+                $user->name,
+                $level,
+                'Masuk ke dalam aplikasi',
+            );
+        });
+
+        Event::listen(Failed::class, static function (Failed $event): void {
+            if (! Schema::hasTable('activity_logs')) {
+                return;
+            }
+
+            $identifier = (string) ($event->credentials['email'] ?? $event->credentials['login'] ?? 'Tidak dikenal');
+            $ip = request()->ip() ?? '-';
+
+            app(RecordActivityAction::class)->execute(
+                $event->user instanceof User ? $event->user : null,
+                'Percobaan masuk '.$identifier,
+                '—',
+                'Gagal masuk dari IP '.$ip,
+                'Gagal',
+            );
+        });
+
         View::composer('*', function ($view): void {
             $normalizedPath = str_replace('\\', '/', $view->getPath());
-            if (str_ends_with($normalizedPath, '/resources/views/layouts/app.blade.php')) {
-                $view->with('teacherSidebar', app(SidebarNavigationQuery::class)->forTeacherSidebar());
+            if (! str_ends_with($normalizedPath, '/resources/views/layouts/app.blade.php')) {
+                return;
             }
+
+            $user = Auth::user();
+            $preferredMode = request()->hasSession() ? request()->session()->get('workspace_mode') : null;
+
+            $workspaceContext = $user instanceof User
+                ? app(ResolveWorkspaceModeAction::class)->execute($user, is_string($preferredMode) ? $preferredMode : null)
+                : ['mode' => 'monitoring', 'canAdmin' => false, 'canGuru' => false, 'canSwitch' => false];
+
+            $activePeriodLabel = Schema::hasTable('academic_periods')
+                ? (AcademicPeriod::active()?->label() ?? 'Belum dikonfigurasi')
+                : 'Belum dikonfigurasi';
+
+            $view->with('workspaceContext', $workspaceContext);
+            $view->with('activePeriodLabel', $activePeriodLabel);
+            $view->with('teacherSidebar', app(SidebarNavigationQuery::class)->forTeacherSidebar(
+                $user instanceof User ? $user : null,
+            ));
         });
     }
 }

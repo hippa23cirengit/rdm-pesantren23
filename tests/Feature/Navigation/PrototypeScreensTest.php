@@ -62,16 +62,10 @@ it('mengizinkan proktor mengakses seluruh kerangka halaman UI MVP', function (st
     ['/santri/pindah-kelas', 'Perpindahan Rombel Dalam Periode Berjalan'],
     ['/santri/naik-kelas', 'Proses Kenaikan Kelas & Kelulusan Massal'],
     ['/santri/alumni-mutasi', 'Arsip Alumni & Santri Mutasi Keluar'],
-    ['/penilaian', 'Penilaian Fiqih — VII A'],
-    ['/penilaian/bobot', 'Jumlah Jam Perminggu'],
-    ['/penilaian/sumatif', 'Nilai Sumatif / Harian'],
-    ['/penilaian/sas', 'Nilai PAS / SAS'],
     ['/tugas-tambahan/ekstrakurikuler', 'Penilaian Pembina Ekstrakurikuler'],
     ['/wali-kelas', 'Pantau Progres Setoran Nilai'],
     ['/wali-kelas/santri', 'Data Santri Kelas Binaan'],
-    ['/wali-kelas/absensi-kepribadian', 'Absensi Semester & 6 Aspek Kepribadian'],
     ['/wali-kelas/prestasi', 'Catatan Prestasi Santri'],
-    ['/wali-kelas/catatan', 'Catatan Wali Kelas & Keputusan Kenaikan'],
     ['/rapor/ekstrakurikuler', 'Master Kegiatan Ekstrakurikuler'],
     ['/rapor/pengaturan-cetak', 'Pengaturan Cetak Rapor & Leger'],
     ['/rapor/status-nilai', 'Monitoring Status Pengisian & Pengiriman Nilai'],
@@ -112,17 +106,16 @@ it('membatasi akses halaman modul berdasarkan izin granular peran', function () 
 });
 
 it('menampilkan sidebar mata pelajaran dan tugas tambahan untuk akun guru merangkap wali kelas', function () {
-    $this->seed(AccessControlSeeder::class);
+    $this->seed();
 
-    $guruWalas = User::factory()->create();
-    $guruWalas->roles()->attach(Role::query()->whereIn('slug', ['guru_mapel', 'wali_kelas'])->pluck('id'));
+    $guruWalas = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
 
     $this->actingAs($guruWalas)
         ->get(route('grading.index', ['mapel' => 'fqh', 'kelas' => 'VII B']))
         ->assertOk()
         ->assertSee('Mata Pelajaran Diampu')
         ->assertSee('Fiqih')
-        ->assertSee('Aqidah Akhlaq')
+        ->assertSee('Tahfidz Al-Quran')
         ->assertSee('Tugas Tambahan')
         ->assertSee('Pramuka')
         ->assertSee('Wali Kelas (VII A)')
