@@ -4,17 +4,191 @@ namespace App\Modules\Academic\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['name', 'nsm', 'npsn', 'mudir', 'mudir_nip', 'curriculum_head', 'address', 'phone'])]
+#[Fillable([
+    'name',
+    'nsm',
+    'npsn',
+    'mudir',
+    'mudir_nip',
+    'curriculum_head',
+    'address',
+    'phone',
+    'print_logo_left_mode',
+    'print_logo_left_path',
+    'print_logo_right_mode',
+    'print_logo_right_path',
+    'print_kop_mode',
+    'print_kop_line1',
+    'print_kop_line2',
+    'print_kop_line3',
+    'print_kop_line4',
+    'print_cover_title',
+    'print_cover_subtitle',
+    'print_cover_regency',
+    'print_cover_province',
+    'print_biodata_title',
+    'print_grades_title',
+    'print_recap_title',
+    'print_phase',
+    'print_sign_intro',
+    'print_headmaster_label',
+    'print_homeroom_label',
+    'print_parent_label',
+    'print_id_prefix',
+    'print_show_attachment_watermark',
+])]
 class SchoolProfile extends Model
 {
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'print_show_attachment_watermark' => 'boolean',
+        ];
+    }
+
+    /**
+     * Nilai bawaan pengaturan template cetak rapor global.
+     *
+     * @return array<string, mixed>
+     */
+    public static function defaultPrintSettings(): array
+    {
+        return [
+            'print_logo_left_mode' => 'none',
+            'print_logo_left_path' => null,
+            'print_logo_right_mode' => 'default',
+            'print_logo_right_path' => null,
+            'print_kop_mode' => 'sync',
+            'print_kop_line1' => 'KEMENTERIAN AGAMA REPUBLIK INDONESIA',
+            'print_kop_line2' => null,
+            'print_kop_line3' => null,
+            'print_kop_line4' => null,
+            'print_cover_title' => 'LAPORAN HASIL BELAJAR',
+            'print_cover_subtitle' => 'MADRASAH TSANAWIYAH (MTs)',
+            'print_cover_regency' => 'KABUPATEN BANDUNG',
+            'print_cover_province' => 'PROVINSI JAWA BARAT',
+            'print_biodata_title' => 'IDENTITAS PESERTA DIDIK',
+            'print_grades_title' => 'CAPAIAN HASIL BELAJAR',
+            'print_recap_title' => 'REKAP HASIL BELAJAR',
+            'print_phase' => 'D',
+            'print_sign_intro' => 'Mengetahui',
+            'print_headmaster_label' => 'Kepala Madrasah',
+            'print_homeroom_label' => 'Wali Kelas',
+            'print_parent_label' => 'Orang Tua/Wali',
+            'print_id_prefix' => 'NIP.',
+            'print_show_attachment_watermark' => true,
+        ];
+    }
+
     /**
      * Ambil profil lembaga tunggal atau inisialisasi objek default tanpa menyimpannya.
      */
     public static function current(): self
     {
-        return self::query()->first() ?? new self([
-            'name' => 'MTs Persis 23 Cirengit',
-        ]);
+        return self::query()->first() ?? new self(array_merge(
+            ['name' => 'MTs Persis 23 Cirengit'],
+            self::defaultPrintSettings(),
+        ));
+    }
+
+    /**
+     * Susun baris teks kop surat sesuai mode sinkron profil atau ketik manual.
+     *
+     * @return array{line1: ?string, line2: string, line3: ?string, line4: ?string}
+     */
+    public function resolvedKopLines(): array
+    {
+        $isCustom = ($this->print_kop_mode ?? 'sync') === 'custom';
+
+        $line1 = self::nullableText($this->print_kop_line1);
+        $line2 = $isCustom
+            ? (self::nullableText($this->print_kop_line2) ?? $this->name)
+            : $this->name;
+        $line3 = $isCustom
+            ? self::nullableText($this->print_kop_line3)
+            : self::nullableText($this->address);
+
+        $syncContactParts = array_values(array_filter([
+            $this->phone ? 'Telp. '.$this->phone : null,
+            $this->nsm ? 'NSM: '.$this->nsm : null,
+            $this->npsn ? 'NPSN: '.$this->npsn : null,
+        ]));
+
+        $line4 = $isCustom
+            ? self::nullableText($this->print_kop_line4)
+            : ($syncContactParts !== [] ? implode(' • ', $syncContactParts) : null);
+
+        return [
+            'line1' => $line1,
+            'line2' => $line2,
+            'line3' => $line3,
+            'line4' => $line4,
+        ];
+    }
+
+    /**
+     * Ambil URL logo kiri atau kanan yang siap ditampilkan pada dokumen cetak.
+     */
+    public function resolvedLogoUrl(string $side): ?string
+    {
+        $mode = $side === 'left'
+            ? ($this->print_logo_left_mode ?? 'none')
+            : ($this->print_logo_right_mode ?? 'default');
+
+        $customPath = $side === 'left'
+            ? $this->print_logo_left_path
+            : $this->print_logo_right_path;
+
+        if ($mode === 'default') {
+            return file_exists(public_path('images/Logo PPI 23.png'))
+                ? asset('images/Logo PPI 23.png')
+                : null;
+        }
+
+        if ($mode === 'custom' && is_string($customPath) && $customPath !== '' && Storage::disk('public')->exists($customPath)) {
+            return asset('storage/'.$customPath);
+        }
+
+        return null;
+    }
+
+    /**
+     * Ambil URL logo untuk watermark pada halaman lampiran rapor.
+     */
+    public function attachmentWatermarkUrl(): ?string
+    {
+        if (! ($this->print_show_attachment_watermark ?? true)) {
+            return null;
+        }
+
+        return $this->resolvedLogoUrl('right') ?? $this->resolvedLogoUrl('left');
+    }
+
+    public function printSetting(string $key, string $fallback = ''): string
+    {
+        $value = $this->getAttribute($key);
+        if (is_string($value) && trim($value) !== '') {
+            return trim($value);
+        }
+
+        $default = self::defaultPrintSettings()[$key] ?? $fallback;
+
+        return is_string($default) ? $default : $fallback;
+    }
+
+    private static function nullableText(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $trimmed = trim($value);
+
+        return $trimmed === '' ? null : $trimmed;
     }
 }
