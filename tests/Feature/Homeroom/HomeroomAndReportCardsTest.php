@@ -104,21 +104,56 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
 
     SchoolProfile::query()->firstOrFail()->update(['mudir_nip' => '197501012005011001']);
 
-    // Proktor & Wali Kelas dapat melihat leger, cetak A4, dan ekspor CSV
+    // Halaman Cetak Rapor Siswa mendukung filter tingkat, kelas, pencarian, dan seluruh tombol cetak RDM
+    $this->actingAs($proktor)
+        ->get(route('report-cards.index', ['tingkat' => 'VII', 'kelas' => $c7a->id, 'q' => 'Ahmad']))
+        ->assertOk()
+        ->assertSee('Cetak Rapor Siswa')
+        ->assertSee('Semua Rapor')
+        ->assertSee('Semua Nilai')
+        ->assertSee('Legger PDF')
+        ->assertSee('Legger Excel')
+        ->assertSee('Ahmad Fulan')
+        ->assertSee(route('report-cards.print.recap', $s1))
+        ->assertDontSee(route('report-cards.print.recap', $s3));
+
+    // Proktor & Wali Kelas dapat melihat leger, cetak F4, dan ekspor Excel
     $this->actingAs($guruWalas)->get(route('report-cards.print.student', $s1))
         ->assertOk()
-        ->assertSee('LAPORAN HASIL BELAJAR SANTRI')
-        ->assertSee('Ahmad Fulan')
+        ->assertSee('CAPAIAN HASIL BELAJAR')
+        ->assertSee('Capaian Kompetensi')
+        ->assertSee('Tanggapan Orang Tua/Wali')
+        ->assertSee('AHMAD FULAN')
         ->assertSee('NIP. 197501012005011001');
+    $this->actingAs($guruWalas)->get(route('report-cards.print.scores', $c7a))
+        ->assertOk()
+        ->assertSee('CAPAIAN HASIL BELAJAR')
+        ->assertSee('Nilai Akhir')
+        ->assertSee('AHMAD FULAN');
+    $this->actingAs($guruWalas)->get(route('report-cards.print.scores', ['classroom' => $c7a, 'santri' => $s1->id]))
+        ->assertOk()
+        ->assertSee('Cetak Lembar Nilai Rapor F4 (1 santri)');
+    $this->actingAs($guruWalas)->get(route('report-cards.print.recap', $s1))
+        ->assertOk()
+        ->assertSee('REKAP HASIL BELAJAR')
+        ->assertSee('AHMAD FULAN')
+        ->assertSee('86');
+    $this->actingAs($guruWalas)->get(route('report-cards.print.attachment', $s1))
+        ->assertOk()
+        ->assertSee('PETUNJUK PENGISIAN')
+        ->assertSee('KETERANGAN PINDAH MADRASAH')
+        ->assertSee('AHMAD FULAN');
     $this->actingAs($guruWalas)->get(route('report-cards.print.batch', $c7a))
         ->assertOk()
-        ->assertSee('Pratinjau Cetak Rapor A4');
+        ->assertSee('Cetak Rapor Siswa F4');
     $this->actingAs($guruWalas)->get(route('report-cards.print.covers', $c7a))
         ->assertOk()
-        ->assertSee('RAPOR PESERTA DIDIK');
+        ->assertSee('LAPORAN HASIL BELAJAR')
+        ->assertSee('NIS MADRASAH');
     $this->actingAs($guruWalas)->get(route('report-cards.print.biodata', $c7a))
         ->assertOk()
         ->assertSee('IDENTITAS PESERTA DIDIK')
+        ->assertSee('Foto')
         ->assertSee('NIP. 197501012005011001');
     $this->actingAs($proktor)->get(route('report-cards.print.ledger', $c7a))
         ->assertOk()

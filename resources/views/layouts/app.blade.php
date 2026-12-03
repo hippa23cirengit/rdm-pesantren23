@@ -263,7 +263,7 @@
 
                             @can('homeroom.notes.edit')
                                 <li>
-                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes')) open @endif>
+                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes', 'report-cards.index')) open @endif>
                                         <summary>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'Kelas Binaan' }})</summary>
                                         <ul>
                                             <li><a href="{{ route('homeroom.students') }}" class="{{ request()->routeIs('homeroom.students') ? 'menu-active' : '' }}">Data Santri Kelas</a></li>
@@ -271,6 +271,9 @@
                                             <li><a href="{{ route('homeroom.attendance') }}" class="{{ request()->routeIs('homeroom.attendance') ? 'menu-active' : '' }}">Absensi &amp; Kepribadian</a></li>
                                             <li><a href="{{ route('homeroom.achievements') }}" class="{{ request()->routeIs('homeroom.achievements') ? 'menu-active' : '' }}">Prestasi Santri</a></li>
                                             <li><a href="{{ route('homeroom.notes') }}" class="{{ request()->routeIs('homeroom.notes') ? 'menu-active' : '' }}">Catatan &amp; Rapor Kelas</a></li>
+                                            @can('report_cards.ledger.view')
+                                                <li><a href="{{ route('report-cards.index') }}" class="{{ request()->routeIs('report-cards.index') ? 'menu-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                            @endcan
                                         </ul>
                                     </details>
                                 </li>
