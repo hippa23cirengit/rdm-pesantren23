@@ -1,62 +1,104 @@
-<x-layouts::app title="Leger & Cetak Rapor">
+<x-layouts::app title="Cetak Rapor Siswa">
     <div class="space-y-4">
         @if ($classroom === null || $activePeriod === null)
-            <x-ui.card title="Leger & Cetak Rapor">
-                <x-ui.alert variant="warning">Belum ada rombel atau periode akademik aktif untuk menampilkan leger dan rapor.</x-ui.alert>
+            <x-ui.card title="Cetak Rapor Siswa">
+                <x-ui.alert variant="warning">Belum ada rombel atau periode akademik aktif untuk menampilkan leger dan cetak rapor.</x-ui.alert>
             </x-ui.card>
         @else
-            <x-ui.card :title="'Cetak Massal & Daftar Rapor Santri — ' . $classroom->name" :subtitle="'Periode ' . $activePeriod->label() . ' • Titimangsa: ' . ($activePeriod->report_place ?? 'Cirengit') . ', ' . ($activePeriod->report_date?->translatedFormat('d F Y') ?? 'Belum diatur')">
+            <x-ui.card
+                title="Cetak Rapor Siswa"
+                :subtitle="'Master Data • ' . $classroom->name . ' (' . $activePeriod->label() . ') • Titimangsa: ' . ($activePeriod->report_place ?? 'Bandung') . ', ' . ($activePeriod->report_date?->locale('id')->translatedFormat('d F Y') ?? 'Belum diatur')"
+            >
                 <x-slot:actions>
-                    <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="secondary" size="xs" outline>Cetak Sampul Massal</x-ui.button>
-                    <x-ui.button :href="route('report-cards.print.biodata', $classroom)" target="_blank" variant="secondary" size="xs" outline>Cetak Biodata Massal</x-ui.button>
-                    <x-ui.button :href="route('report-cards.print.ledger', $classroom)" target="_blank" variant="secondary" size="xs" outline>Leger PDF</x-ui.button>
-                    <x-ui.button :href="route('report-cards.export.ledger', $classroom)" variant="secondary" size="xs" outline>Leger Excel (.xlsx)</x-ui.button>
-                    <x-ui.button :href="route('report-cards.print.batch', $classroom)" target="_blank" variant="primary" size="xs">Cetak Semua Rapor (Batch)</x-ui.button>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        @can('academic.settings.manage')
+                            <x-ui.button :href="route('report-cards.settings')" variant="ghost" size="xs">Pengaturan Cetak</x-ui.button>
+                        @endcan
+                        <x-ui.button :href="route('report-cards.print.batch', $classroom)" target="_blank" variant="primary" size="xs">Semua Rapor</x-ui.button>
+                        <x-ui.button :href="route('report-cards.print.scores', $classroom)" target="_blank" variant="info" size="xs">Semua Nilai</x-ui.button>
+                        <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="warning" size="xs">Sampul</x-ui.button>
+                        <x-ui.button :href="route('report-cards.print.biodata', $classroom)" target="_blank" variant="neutral" size="xs">Identitas</x-ui.button>
+                        <x-ui.button :href="route('report-cards.print.ledger', $classroom)" target="_blank" variant="error" size="xs">Legger PDF</x-ui.button>
+                        <x-ui.button :href="route('report-cards.export.ledger', $classroom)" variant="success" size="xs">Legger Excel</x-ui.button>
+                    </div>
                 </x-slot:actions>
 
-                <form method="GET" action="{{ route('report-cards.index') }}" class="flex flex-wrap items-end gap-3">
-                    <div class="w-full max-w-xs">
-                        <x-ui.select label="Pilih Rombel" name="kelas">
-                            @foreach ($classrooms as $item)
-                                <option value="{{ $item->id }}" @selected($item->id === $classroom->id)>
-                                    {{ $item->name }} (Kelas {{ $item->grade_level }})
+                <form method="GET" action="{{ route('report-cards.index') }}" class="grid gap-3 md:grid-cols-12 md:items-end">
+                    <div class="md:col-span-3">
+                        <x-ui.select label="Tingkat" name="tingkat" onchange="this.form.submit()">
+                            @foreach ($gradeLevels as $level)
+                                <option value="{{ $level }}" @selected($level === $selectedGradeLevel)>
+                                    {{ $level }}
                                 </option>
                             @endforeach
                         </x-ui.select>
                     </div>
-                    <x-ui.button type="submit" variant="neutral" size="sm">Tampilkan Rombel</x-ui.button>
+                    <div class="md:col-span-4">
+                        <x-ui.select label="Kelas" name="kelas" onchange="this.form.submit()">
+                            @foreach ($filteredClassrooms as $item)
+                                <option value="{{ $item->id }}" @selected($item->id === $classroom->id)>
+                                    {{ $item->name }}
+                                </option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <x-ui.input label="Cari Santri" name="q" :value="$search" placeholder="Nama, NIS, atau NISN..." />
+                    </div>
+                    <div class="flex gap-2 md:col-span-2">
+                        <x-ui.button type="submit" variant="neutral" size="sm">Cari</x-ui.button>
+                        @if ($search !== '')
+                            <x-ui.button :href="route('report-cards.index', ['tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id])" variant="ghost" size="sm">Reset</x-ui.button>
+                        @endif
+                    </div>
                 </form>
 
                 <x-ui.table zebra>
                     <thead>
                         <tr>
+                            <th>#</th>
                             <th>NISN</th>
-                            <th>Nama Santri</th>
+                            <th>Nama</th>
                             <th>L/P</th>
-                            <th>Tempat, Tanggal Lahir</th>
-                            <th>Cetak Individu</th>
+                            <th>TTL</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @forelse ($packets as $packet)
+                        @forelse ($filteredPackets as $packet)
                             @php($student = $packet['student'])
                             <tr>
+                                <td class="font-mono text-xs">{{ $loop->iteration }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? $student->nis }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
                                 <td>{{ $student->gender }}</td>
                                 <td class="text-xs text-base-content/70">{{ $student->birthLabel() }}</td>
                                 <td>
-                                    <div class="flex flex-wrap gap-1">
-                                        <x-ui.button :href="route('report-cards.index', ['kelas' => $classroom->id, 'santri' => $student->id])" variant="ghost" size="xs">Pratinjau</x-ui.button>
-                                        <x-ui.button :href="route('report-cards.print.covers', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="ghost" size="xs">Sampul</x-ui.button>
-                                        <x-ui.button :href="route('report-cards.print.biodata', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="ghost" size="xs">Biodata</x-ui.button>
-                                        <x-ui.button :href="route('report-cards.print.student', $student)" target="_blank" variant="primary" size="xs" outline>Rapor Nilai</x-ui.button>
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <x-ui.button :href="route('report-cards.print.scores', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="error" size="xs">Nilai</x-ui.button>
+                                        <x-ui.button :href="route('report-cards.print.student', $student)" target="_blank" variant="info" size="xs">Rapor</x-ui.button>
+                                        <x-ui.button :href="route('report-cards.print.recap', $student)" target="_blank" variant="primary" size="xs">Rekap</x-ui.button>
+
+                                        <x-ui.dropdown id="aksi-rapor-{{ $student->id }}" label="Lainnya" variant="warning" size="xs">
+                                            <li>
+                                                <a href="{{ route('report-cards.print.covers', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Sampul</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('report-cards.print.biodata', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Identitas</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('report-cards.print.attachment', $student) }}" target="_blank">Lampiran</a>
+                                            </li>
+                                            <li>
+                                                <a href="{{ route('report-cards.index', ['tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id, 'santri' => $student->id, 'q' => $search]) }}">Pratinjau Web</a>
+                                            </li>
+                                        </x-ui.dropdown>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-sm text-base-content/60">Belum ada santri aktif pada rombel ini.</td>
+                                <td colspan="6" class="text-center text-sm text-base-content/60">Tidak ada santri aktif yang cocok pada rombel ini.</td>
                             </tr>
                         @endforelse
                     </tbody>

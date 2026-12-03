@@ -62,9 +62,9 @@ it('mengizinkan proktor mengakses halaman administrasi dan manajemen lembaga', f
     ['/santri/naik-kelas', 'Proses Kenaikan Kelas & Kelulusan Massal'],
     ['/santri/alumni-mutasi', 'Arsip Alumni & Santri Mutasi Keluar'],
     ['/rapor/ekstrakurikuler', 'Master Kegiatan Ekstrakurikuler'],
-    ['/rapor/pengaturan-cetak', 'Pengaturan Cetak Rapor & Leger'],
+    ['/rapor/pengaturan-cetak', 'Kop Surat & Logo Global'],
     ['/rapor/status-nilai', 'Monitoring Status Pengisian & Pengiriman Nilai'],
-    ['/rapor', 'Cetak Massal & Daftar Rapor Santri'],
+    ['/rapor', 'Cetak Rapor Siswa'],
 ]);
 
 it('mengizinkan guru mapel dan wali kelas mengakses halaman tugas masing-masing', function () {

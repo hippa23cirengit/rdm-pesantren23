@@ -82,6 +82,9 @@ use App\Modules\ReportCards\Http\Controllers\PrintBatchReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomBiodataController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomCoversController;
 use App\Modules\ReportCards\Http\Controllers\PrintClassroomLedgerController;
+use App\Modules\ReportCards\Http\Controllers\PrintClassroomScoresController;
+use App\Modules\ReportCards\Http\Controllers\PrintStudentAttachmentController;
+use App\Modules\ReportCards\Http\Controllers\PrintStudentRecapController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentReportCardController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
@@ -336,9 +339,18 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/rapor/cetak/santri/{student}', PrintStudentReportCardController::class)
         ->middleware('can:report_cards.pdf.export')
         ->name('report-cards.print.student');
+    Route::get('/rapor/cetak/santri/{student}/rekap', PrintStudentRecapController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.recap');
+    Route::get('/rapor/cetak/santri/{student}/lampiran', PrintStudentAttachmentController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.attachment');
     Route::get('/rapor/cetak/kelas/{classroom}/rapor', PrintBatchReportCardsController::class)
         ->middleware('can:report_cards.pdf.export')
         ->name('report-cards.print.batch');
+    Route::get('/rapor/cetak/kelas/{classroom}/nilai', PrintClassroomScoresController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.scores');
     Route::get('/rapor/cetak/kelas/{classroom}/sampul', PrintClassroomCoversController::class)
         ->middleware('can:report_cards.pdf.export')
         ->name('report-cards.print.covers');

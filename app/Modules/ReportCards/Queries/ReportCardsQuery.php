@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Homeroom\Models\StudentAchievement;
@@ -24,21 +25,32 @@ class ReportCardsQuery
      *
      * @return array<string, mixed>
      */
-    public function get(?User $user = null, ?int $classroomId = null, ?int $previewStudentId = null): array
-    {
+    public function get(
+        ?User $user = null,
+        ?int $classroomId = null,
+        ?int $previewStudentId = null,
+        ?string $gradeLevel = null,
+        ?string $search = null,
+    ): array {
         $school = SchoolProfile::current();
         $activePeriod = AcademicPeriod::active();
+        $keyword = trim((string) $search);
 
         if ($activePeriod === null) {
             return [
                 'school' => $school,
                 'activePeriod' => null,
+                'gradeLevels' => collect(),
+                'selectedGradeLevel' => null,
                 'classrooms' => collect(),
+                'filteredClassrooms' => collect(),
                 'classroom' => null,
                 'assignments' => collect(),
                 'ledgerRows' => collect(),
                 'packets' => collect(),
+                'filteredPackets' => collect(),
                 'previewPacket' => null,
+                'search' => $keyword,
             ];
         }
 
@@ -49,21 +61,39 @@ class ReportCardsQuery
             ->orderBy('name')
             ->get();
 
+        $gradeLevels = $classrooms->pluck('grade_level')->unique()->values();
+        $requestedClassroom = $classroomId !== null ? $classrooms->firstWhere('id', $classroomId) : null;
+        $homeroomClassroom = $user !== null ? $classrooms->firstWhere('homeroom_teacher_id', $user->id) : null;
+
+        $selectedGradeLevel = ($gradeLevel !== null && $gradeLevels->contains($gradeLevel))
+            ? $gradeLevel
+            : ($requestedClassroom?->grade_level ?? $homeroomClassroom?->grade_level ?? $gradeLevels->first());
+
+        $filteredClassrooms = $selectedGradeLevel !== null
+            ? $classrooms->where('grade_level', $selectedGradeLevel)->values()
+            : $classrooms;
+
         $classroom = $classroomId !== null
-            ? $classrooms->firstWhere('id', $classroomId)
-            : ($user !== null ? $classrooms->firstWhere('homeroom_teacher_id', $user->id) : null)
-            ?? $classrooms->first();
+            ? ($filteredClassrooms->firstWhere('id', $classroomId) ?? $filteredClassrooms->first())
+            : ($homeroomClassroom && $homeroomClassroom->grade_level === $selectedGradeLevel
+                ? $homeroomClassroom
+                : $filteredClassrooms->first());
 
         if ($classroom === null) {
             return [
                 'school' => $school,
                 'activePeriod' => $activePeriod,
+                'gradeLevels' => $gradeLevels,
+                'selectedGradeLevel' => $selectedGradeLevel,
                 'classrooms' => $classrooms,
+                'filteredClassrooms' => $filteredClassrooms,
                 'classroom' => null,
                 'assignments' => collect(),
                 'ledgerRows' => collect(),
                 'packets' => collect(),
+                'filteredPackets' => collect(),
                 'previewPacket' => null,
+                'search' => $keyword,
             ];
         }
 
@@ -240,6 +270,11 @@ class ReportCardsQuery
                     'predicate' => $hpa !== null ? ($grade->predicate ?? TerbilangHelper::mapelPredicate($hpa)) : '—',
                     'class_avg' => $classAvgByAssignment[$assignment->id] ?? '—',
                     'is_passed' => (bool) ($grade?->is_passed ?? false),
+                    'competency' => self::buildCompetencyText(
+                        $assignment->subject?->name ?? 'Mata Pelajaran',
+                        $hpa,
+                        (int) ($assignment->subject?->kkm ?? 75),
+                    ),
                 ];
             });
 
@@ -296,6 +331,17 @@ class ReportCardsQuery
             ];
         });
 
+        $filteredPackets = $keyword === ''
+            ? $packets
+            : $packets->filter(static function (array $packet) use ($keyword): bool {
+                $needle = mb_strtolower($keyword);
+                $student = $packet['student'];
+
+                return str_contains(mb_strtolower((string) $student->name), $needle)
+                    || str_contains(mb_strtolower((string) ($student->nisn ?? '')), $needle)
+                    || str_contains(mb_strtolower((string) $student->nis), $needle);
+            })->values();
+
         $previewPacket = $previewStudentId !== null
             ? ($packets->first(static fn (array $packet): bool => $packet['student']->id === $previewStudentId) ?? $packets->first())
             : $packets->first();
@@ -303,12 +349,17 @@ class ReportCardsQuery
         return [
             'school' => $school,
             'activePeriod' => $activePeriod,
+            'gradeLevels' => $gradeLevels,
+            'selectedGradeLevel' => $selectedGradeLevel,
             'classrooms' => $classrooms,
+            'filteredClassrooms' => $filteredClassrooms,
             'classroom' => $classroom,
             'assignments' => $assignments,
             'ledgerRows' => $rankedRows,
             'packets' => $packets,
+            'filteredPackets' => $filteredPackets,
             'previewPacket' => $previewPacket,
+            'search' => $keyword,
         ];
     }
 
@@ -332,7 +383,109 @@ class ReportCardsQuery
         $data['packets'] = $data['previewPacket'] !== null
             ? new Collection([$data['previewPacket']])
             : collect();
+        $data['recap'] = $this->recapForStudent($studentId);
 
         return $data;
+    }
+
+    /**
+     * Susun rekapitulasi nilai per mata pelajaran lintas tingkat VII–IX (Ganjil/Genap) untuk satu santri.
+     *
+     * @return array{rows: list<array<string, mixed>>, column_totals: array<string, int>, overall_total: int}
+     */
+    public function recapForStudent(int $studentId): array
+    {
+        $subjects = Subject::query()
+            ->with('group:id,name,sort_order')
+            ->get()
+            ->sortBy(static fn (Subject $subject): string => sprintf(
+                '%04d-%s-%s',
+                $subject->group?->sort_order ?? 999,
+                $subject->name,
+                $subject->grade_level,
+            ))
+            ->values();
+
+        $subjectTemplates = [];
+        foreach ($subjects as $subject) {
+            $key = $subject->name;
+            if (! isset($subjectTemplates[$key])) {
+                $subjectTemplates[$key] = [
+                    'name' => $subject->name,
+                    'group' => $subject->group?->name ?? 'Umum',
+                ];
+            }
+        }
+
+        $grades = FinalGrade::query()
+            ->where('student_id', $studentId)
+            ->whereNotNull('hpa')
+            ->with([
+                'teachingAssignment.subject:id,name',
+                'teachingAssignment.classroom:id,grade_level',
+                'teachingAssignment.period:id,semester',
+            ])
+            ->get();
+
+        $scoresMatrix = [];
+        foreach ($grades as $grade) {
+            $assignment = $grade->teachingAssignment;
+            $subjectName = $assignment?->subject?->name;
+            $level = $assignment?->classroom?->grade_level;
+            $semester = $assignment?->period?->semester;
+            if (! $subjectName || ! $level || ! $semester) {
+                continue;
+            }
+
+            $slotKey = "{$level}_{$semester}";
+            $scoresMatrix[$subjectName][$slotKey] = (int) $grade->hpa;
+        }
+
+        $slots = ['VII_ganjil', 'VII_genap', 'VIII_ganjil', 'VIII_genap', 'IX_ganjil', 'IX_genap'];
+        $columnTotals = array_fill_keys($slots, 0);
+        $rows = [];
+
+        foreach ($subjectTemplates as $subjectName => $meta) {
+            $slotValues = [];
+            $numeric = [];
+            foreach ($slots as $slot) {
+                $val = $scoresMatrix[$subjectName][$slot] ?? null;
+                $slotValues[$slot] = $val;
+                if ($val !== null) {
+                    $numeric[] = $val;
+                    $columnTotals[$slot] += $val;
+                }
+            }
+
+            $rows[] = [
+                'group' => $meta['group'],
+                'name' => $meta['name'],
+                'scores' => $slotValues,
+                'avg' => $numeric !== [] ? (int) round(array_sum($numeric) / count($numeric)) : 0,
+            ];
+        }
+
+        return [
+            'rows' => $rows,
+            'column_totals' => $columnTotals,
+            'overall_total' => array_sum($columnTotals),
+        ];
+    }
+
+    private static function buildCompetencyText(string $subjectName, ?int $score, int $kkm): string
+    {
+        if ($score === null) {
+            return '';
+        }
+
+        if ($score >= 90) {
+            return "Menunjukkan penguasaan yang sangat baik dalam memahami dan menerapkan kompetensi {$subjectName}.";
+        }
+
+        if ($score >= $kkm) {
+            return "Menunjukkan penguasaan yang baik dalam memahami materi pokok {$subjectName}.";
+        }
+
+        return "Perlu bimbingan dan pendampingan lebih lanjut untuk mencapai ketuntasan pada {$subjectName}.";
     }
 }

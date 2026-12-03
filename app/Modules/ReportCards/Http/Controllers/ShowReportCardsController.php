@@ -10,13 +10,17 @@ class ShowReportCardsController
 {
     public function __invoke(Request $request, ReportCardsQuery $query): View
     {
+        $gradeLevel = $request->string('tingkat')->trim()->value() ?: null;
         $classroomId = $request->integer('kelas') ?: null;
         $previewStudentId = $request->integer('santri') ?: null;
+        $search = $request->string('q')->trim()->value() ?: null;
 
         return view('report-cards.index', $query->get(
             $request->user(),
             $classroomId,
             $previewStudentId,
+            $gradeLevel,
+            $search,
         ));
     }
 }

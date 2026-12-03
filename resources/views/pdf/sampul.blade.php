@@ -2,45 +2,110 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Sampul Rapor — {{ $classroom?->name ?? 'MTs Persis 23' }}</title>
+    <title>Cetak Sampul Rapor — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.f4-styles')
     <style>
-        @page { size: A4 portrait; margin: 20mm; }
-        body { font-family: "Times New Roman", Times, serif; color: #111; margin: 0; }
-        .no-print { background: #f3f4f6; padding: 10px 16px; border-bottom: 1px solid #d1d5db; display: flex; justify-content: space-between; align-items: center; font-family: sans-serif; font-size: 13px; }
-        .btn-print { background: #0f766e; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
-        .cover { border: 3px double #111; padding: 36px 28px; min-height: 245mm; display: flex; flex-direction: column; justify-content: space-between; text-align: center; box-sizing: border-box; }
-        .logo { width: 96px; height: 96px; object-fit: contain; margin: 0 auto 16px; }
-        .name-box { border: 2px solid #111; padding: 14px 20px; margin: 18px auto; max-width: 82%; font-size: 14pt; font-weight: bold; text-transform: uppercase; }
-        .page-break { page-break-after: always; }
-        @media print { .no-print { display: none; } }
+        .cover-sheet {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-align: center;
+            min-height: 295mm;
+            padding: 18mm 18mm 20mm;
+        }
+        .cover-top-logo {
+            width: 84px;
+            height: 84px;
+            object-fit: contain;
+            margin: 0 auto 8px;
+        }
+        .cover-main-logo {
+            width: 120px;
+            height: 120px;
+            object-fit: contain;
+            margin: 0 auto;
+        }
+        .cover-identity {
+            width: 80%;
+            margin: 0 auto;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 11.5pt;
+            font-weight: 700;
+        }
+        .cover-identity td {
+            padding: 4px 6px;
+            vertical-align: top;
+        }
     </style>
 </head>
 <body>
+    @php
+        $kopLines = $school->resolvedKopLines();
+        $leftLogoUrl = $school->resolvedLogoUrl('left');
+        $rightLogoUrl = $school->resolvedLogoUrl('right');
+        $centerLogoUrl = $rightLogoUrl ?? $leftLogoUrl;
+        $showTopLogo = $leftLogoUrl && $rightLogoUrl;
+    @endphp
+
     <div class="no-print">
-        <span>Cetak Sampul Rapor ({{ $packets->count() }} santri)</span>
+        <span>Cetak Sampul Rapor F4 ({{ $packets->count() }} santri)</span>
         <button type="button" class="btn-print" onclick="window.print()">Cetak / Simpan PDF</button>
     </div>
 
     @foreach ($packets as $packet)
         @php($student = $packet['student'])
-        <div class="cover {{ ! $loop->last ? 'page-break' : '' }}">
+        <div class="sheet cover-sheet {{ ! $loop->last ? 'page-break' : '' }}">
             <div>
-                <h2 style="margin: 0; font-size: 16pt; text-transform: uppercase;">RAPOR PESERTA DIDIK</h2>
-                <h3 style="margin: 6px 0 0; font-size: 14pt;">MADRASAH TSANAWIYAH</h3>
-                <p style="margin: 6px 0 0; font-size: 12pt;">{{ $school->name }}</p>
+                @if ($showTopLogo)
+                    <img src="{{ $leftLogoUrl }}" alt="Logo Instansi" class="cover-top-logo" />
+                @endif
+                @if ($kopLines['line1'])
+                    <p style="margin: 0; font-size: 10.5pt; font-weight: 700; text-transform: uppercase;">
+                        {{ $kopLines['line1'] }}
+                    </p>
+                @endif
+
+                <div style="margin-top: 28px;">
+                    <h2 style="margin: 0; font-size: 14.5pt; font-weight: 700; text-transform: uppercase;">{{ $school->printSetting('print_cover_title') }}</h2>
+                    <h3 style="margin: 6px 0 0; font-size: 14pt; font-weight: 700; text-transform: uppercase;">{{ $school->printSetting('print_cover_subtitle') }}</h3>
+                </div>
             </div>
 
             <div>
-                <img src="{{ asset('images/Logo PPI 23.png') }}" alt="Logo Madrasah" class="logo" />
-                <p style="font-size: 12pt; margin-bottom: 6px;">Nama Santri:</p>
-                <div class="name-box">{{ $student->name }}</div>
-                <p style="font-size: 11.5pt; margin-top: 10px;">NIS: <strong>{{ $student->nis }}</strong> • NISN: <strong>{{ $student->nisn ?? '-' }}</strong></p>
+                @if ($centerLogoUrl)
+                    <img src="{{ $centerLogoUrl }}" alt="Logo Madrasah" class="cover-main-logo" />
+                @endif
             </div>
 
             <div>
-                <p style="margin: 0; font-weight: bold; font-size: 12pt;">{{ $school->name }}</p>
-                <p style="margin: 4px 0 0; font-size: 10.5pt;">{{ $school->address ?? 'Cirengit' }}</p>
-                <p style="margin: 4px 0 0; font-size: 10pt;">NSM: {{ $school->nsm ?? '-' }} • NPSN: {{ $school->npsn ?? '-' }}</p>
+                <table class="cover-identity">
+                    <tr>
+                        <td style="width: 34%;">NAMA</td>
+                        <td style="width: 4%;">:</td>
+                        <td>{{ strtoupper($student->name) }}</td>
+                    </tr>
+                    <tr>
+                        <td>NIS MADRASAH</td>
+                        <td>:</td>
+                        <td>{{ $student->nis }}</td>
+                    </tr>
+                    <tr>
+                        <td>NIS NASIONAL</td>
+                        <td>:</td>
+                        <td>{{ $student->nisn ?? '-' }}</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div>
+                <p style="margin: 0; font-weight: 700; font-size: 13pt; text-transform: uppercase;">{{ strtoupper($kopLines['line2']) }}</p>
+                @if ($school->print_cover_regency)
+                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 11.5pt; text-transform: uppercase;">{{ $school->print_cover_regency }}</p>
+                @endif
+                @if ($school->print_cover_province)
+                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 11.5pt; text-transform: uppercase;">{{ $school->print_cover_province }}</p>
+                @endif
             </div>
         </div>
     @endforeach
