@@ -4,10 +4,16 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\AccessControl\Actions\RecordActivityAction;
 use App\Modules\AccessControl\Actions\ResolveWorkspaceModeAction;
 use App\Modules\AccessControl\Policies\UserPolicy;
 use App\Modules\AccessControl\Queries\SidebarNavigationQuery;
+use App\Modules\Grading\Policies\TeachingAssignmentPolicy;
+use App\Modules\Homeroom\Policies\ClassroomPolicy;
+use App\Modules\Students\Models\Student;
+use App\Modules\Students\Policies\StudentPolicy;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Auth;
@@ -36,6 +42,9 @@ class AppServiceProvider extends ServiceProvider
         Blade::anonymousComponentPath(resource_path('views/layouts'), 'layouts');
 
         Gate::policy(User::class, UserPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(TeachingAssignment::class, TeachingAssignmentPolicy::class);
+        Gate::policy(Classroom::class, ClassroomPolicy::class);
 
         Gate::after(function (User $user, string $ability, ?bool $result): ?bool {
             if ($result !== null) {

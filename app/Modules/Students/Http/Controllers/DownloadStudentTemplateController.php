@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Modules\Students\Http\Controllers;
+
+use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\Academic\Models\Classroom;
+use App\Shared\Support\XlsxWorkbook;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+
+class DownloadStudentTemplateController
+{
+    public function __invoke(Request $request): StreamedResponse
+    {
+        Gate::authorize('students.records.manage');
+
+        $activePeriod = AcademicPeriod::active();
+        $selectedClassroom = null;
+        if ($request->filled('rombel') && $activePeriod !== null) {
+            $selectedClassroom = Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->find($request->integer('rombel'));
+        }
+
+        $classroomNames = $activePeriod !== null
+            ? Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->orderBy('name')
+                ->pluck('name')
+                ->implode(' / ')
+            : 'VII A';
+
+        $rows = [];
+        if ($selectedClassroom !== null) {
+            for ($i = 0; $i < 15; $i++) {
+                $rows[] = [
+                    '', '', '', '', $selectedClassroom->name, '', '', 'Islam', 'Anak Kandung', '', '', '', '', '', $selectedClassroom->grade_level,
+                    '', '', '', '', '', '', '', '',
+                ];
+            }
+        }
+
+        return XlsxWorkbook::download(
+            filename: 'Template-Import-Santri.xlsx',
+            title: 'TEMPLATE IMPORT DATA LENGKAP SANTRI — RDM MTS PERSIS 23',
+            subtitle: "Isi mulai baris ke-5. Kolom Tanggal gunakan YYYY-MM-DD atau DD/MM/YYYY. Rombel tersedia: {$classroomNames}.",
+            headers: [
+                'NIS *',
+                'NISN',
+                'Nama Lengkap Santri *',
+                'L/P *',
+                'Rombel *',
+                'Tempat Lahir',
+                'Tanggal Lahir',
+                'Agama',
+                'Status Keluarga',
+                'Anak Ke',
+                'Telpon Santri',
+                'Alamat Santri',
+                'Sekolah Asal',
+                'Tanggal Diterima',
+                'Terima di Kelas',
+                'Nama Ayah',
+                'Pekerjaan Ayah',
+                'Nama Ibu',
+                'Pekerjaan Ibu',
+                'Alamat Orang Tua',
+                'Nama Wali',
+                'Pekerjaan Wali',
+                'Alamat Wali',
+            ],
+            rows: $rows,
+            emptyBorderedRows: $selectedClassroom !== null ? 15 : 30,
+            textColumns: [0, 1, 10],
+        );
+    }
+}

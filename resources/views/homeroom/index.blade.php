@@ -1,108 +1,122 @@
 <x-layouts::app title="Workspace Wali Kelas">
     <div class="space-y-4">
-        <x-ui.card title="Pantau Progres Setoran Nilai — Rombel {{ $classroom }}" subtitle="Wali Kelas: {{ $homeroom_teacher }}">
-            <x-ui.table zebra>
-                <thead>
-                    <tr>
-                        <th>Mata Pelajaran</th>
-                        <th>Guru Pengampu</th>
-                        <th>Terisi</th>
-                        <th>Status Kirim</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($subject_progress as $item)
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
+
+        @if ($classroom === null)
+            <x-ui.card title="Workspace Wali Kelas">
+                <x-ui.alert variant="warning">Belum ada rombel aktif untuk ditampilkan.</x-ui.alert>
+            </x-ui.card>
+        @else
+            <x-ui.card :title="'Pantau Progres Setoran Nilai — Rombel ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ditentukan')">
+                @if (auth()->user()?->can('academic.subjects.manage') && $classrooms->count() > 1)
+                    <x-slot:actions>
+                        <form method="GET" action="{{ route('homeroom.index') }}" class="flex items-center gap-2">
+                            <x-ui.select name="kelas" size="xs" onchange="this.form.submit()">
+                                @foreach ($classrooms as $item)
+                                    <option value="{{ $item->id }}" @selected($item->id === $classroom->id)>{{ $item->name }}</option>
+                                @endforeach
+                            </x-ui.select>
+                        </form>
+                    </x-slot:actions>
+                @endif
+
+                <x-ui.table zebra>
+                    <thead>
                         <tr>
-                            <td class="font-medium">{{ $item['subject'] }}</td>
-                            <td>{{ $item['teacher'] }}</td>
-                            <td>{{ $item['filled'] }} santri</td>
-                            <td>
-                                @if ($item['status'] === 'Terkirim')
-                                    <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
-                                @else
-                                    <x-ui.badge variant="warning" size="xs">Draft</x-ui.badge>
-                                @endif
-                            </td>
-                            <td>
-                                @if ($item['status'] === 'Terkirim')
-                                    <x-ui.button variant="ghost" size="xs">Buka Kunci</x-ui.button>
-                                @else
-                                    <span class="text-xs text-base-content/50">Menunggu guru</span>
-                                @endif
-                            </td>
+                            <th>Mata Pelajaran</th>
+                            <th>Guru Pengampu</th>
+                            <th>Terisi</th>
+                            <th>Status Kirim</th>
+                            <th>Aksi</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </x-ui.table>
-        </x-ui.card>
+                    </thead>
+                    <tbody>
+                        @forelse ($subjectProgress as $item)
+                            @php($assignment = $item['assignment'])
+                            <tr>
+                                <td class="font-medium">{{ $assignment->subject?->name ?? '—' }}</td>
+                                <td>{{ $assignment->teacher?->name ?? 'Belum ditugaskan' }}</td>
+                                <td>{{ $item['filled_count'] }} / {{ $item['student_count'] }} santri</td>
+                                <td>
+                                    @if ($assignment->status === 'submitted')
+                                        <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
+                                    @else
+                                        <x-ui.badge variant="warning" size="xs">Draft</x-ui.badge>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if ($assignment->status === 'submitted' && $canUnlock)
+                                        <form method="POST" action="{{ route('grading.unlock', $assignment) }}">
+                                            @csrf
+                                            <x-ui.button type="submit" variant="ghost" size="xs">Buka Kunci</x-ui.button>
+                                        </form>
+                                    @else
+                                        <span class="text-xs text-base-content/50">
+                                            {{ $assignment->status === 'submitted' ? 'Terkunci' : 'Menunggu guru' }}
+                                        </span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" class="text-center text-sm text-base-content/60">Belum ada mata pelajaran untuk rombel ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </x-ui.table>
+            </x-ui.card>
 
-        <x-ui.card title="Rekap Absensi, Ekstrakurikuler, Sikap & Catatan Wali Kelas" subtitle="Melengkapi data non-akademik sebelum cetak leger dan rapor">
-            <x-slot:actions>
-                <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-catatan-wali').showModal()">
-                    Edit Rekap Santri
-                </x-ui.button>
-            </x-slot:actions>
+            <x-ui.card title="Rekap Absensi, Ekstrakurikuler, Sikap & Catatan Wali Kelas" subtitle="Ringkasan data non-akademik sebelum cetak leger dan rapor">
+                <x-slot:actions>
+                    <x-ui.button :href="route('homeroom.attendance', ['kelas' => $classroom->id])" variant="secondary" size="xs" outline>
+                        Absensi & Sikap
+                    </x-ui.button>
+                    <x-ui.button :href="route('homeroom.notes', ['kelas' => $classroom->id])" variant="primary" size="xs">
+                        Catatan & Kenaikan
+                    </x-ui.button>
+                </x-slot:actions>
 
-            <x-ui.table zebra>
-                <thead>
-                    <tr>
-                        <th>NIS</th>
-                        <th>Nama Santri</th>
-                        <th>S / I / A</th>
-                        <th>Ekstrakurikuler</th>
-                        <th>Rata Sikap</th>
-                        <th>Belum Tuntas</th>
-                        <th>Catatan Wali Kelas</th>
-                        <th>Kenaikan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach ($students as $student)
+                <x-ui.table zebra>
+                    <thead>
                         <tr>
-                            <td class="font-mono text-xs">{{ $student['nis'] }}</td>
-                            <td class="font-medium">{{ $student['name'] }}</td>
-                            <td>{{ $student['sick'] }} / {{ $student['permission'] }} / {{ $student['absent'] }}</td>
-                            <td>{{ $student['extracurricular'] }}</td>
-                            <td class="font-semibold">{{ $student['attitude_avg'] }}</td>
-                            <td>{{ $student['unfinished_count'] }} mapel</td>
-                            <td class="max-w-xs text-xs">{{ $student['note'] }}</td>
-                            <td>
-                                @if ($student['decision'] === 'Memenuhi Syarat')
-                                    <x-ui.badge variant="success" size="xs">{{ $student['decision'] }}</x-ui.badge>
-                                @else
-                                    <x-ui.badge variant="warning" size="xs">{{ $student['decision'] }}</x-ui.badge>
-                                @endif
-                            </td>
+                            <th>NIS</th>
+                            <th>Nama Santri</th>
+                            <th>S / I / A</th>
+                            <th>Ekstrakurikuler</th>
+                            <th>Rata Sikap</th>
+                            <th>Belum Tuntas</th>
+                            <th>Catatan Wali Kelas</th>
+                            <th>Kenaikan</th>
                         </tr>
-                    @endforeach
-                </tbody>
-            </x-ui.table>
-        </x-ui.card>
-
-        <x-ui.modal id="modal-catatan-wali" title="Input Rekap Wali Kelas (Prototipe)">
-            <div class="space-y-3">
-                <x-ui.select label="Pilih Santri" name="student_id">
-                    @foreach ($students as $student)
-                        <option value="{{ $student['nis'] }}">{{ $student['name'] }}</option>
-                    @endforeach
-                </x-ui.select>
-                <div class="grid grid-cols-3 gap-2">
-                    <x-ui.input label="Sakit" name="sick" type="number" value="1" />
-                    <x-ui.input label="Izin" name="permission" type="number" value="1" />
-                    <x-ui.input label="Alpha" name="absent" type="number" value="0" />
-                </div>
-                <x-ui.select label="Ekstrakurikuler" name="extracurricular">
-                    <option value="pramuka">Pramuka</option>
-                    <option value="tahfidz">Tahfidz Club</option>
-                    <option value="silat">Pencak Silat</option>
-                </x-ui.select>
-                <x-ui.textarea label="Catatan Wali Kelas" name="note" rows="3">Ananda menunjukkan kedisiplinan dan semangat belajar yang baik.</x-ui.textarea>
-            </div>
-            <x-slot:actions>
-                <x-ui.button variant="ghost" onclick="document.getElementById('modal-catatan-wali').close()">Tutup</x-ui.button>
-                <x-ui.button variant="primary" onclick="document.getElementById('modal-catatan-wali').close()">Simpan (Prototipe)</x-ui.button>
-            </x-slot:actions>
-        </x-ui.modal>
+                    </thead>
+                    <tbody>
+                        @forelse ($students as $row)
+                            <tr>
+                                <td class="font-mono text-xs">{{ $row['student']->nis }}</td>
+                                <td class="font-medium">{{ $row['student']->name }}</td>
+                                <td>{{ $row['sick'] }} / {{ $row['permission'] }} / {{ $row['absent'] }}</td>
+                                <td class="text-xs">{{ $row['extracurriculars'] }}</td>
+                                <td class="font-semibold">{{ $row['attitude_avg'] }}</td>
+                                <td>{{ $row['unfinished_count'] }} mapel</td>
+                                <td class="max-w-xs text-xs">{{ $row['note'] ?: '—' }}</td>
+                                <td>
+                                    @if ($row['decision'] === 'Memenuhi Syarat')
+                                        <x-ui.badge variant="success" size="xs">{{ $row['decision'] }}</x-ui.badge>
+                                    @else
+                                        <x-ui.badge variant="warning" size="xs">{{ $row['decision'] }}</x-ui.badge>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center text-sm text-base-content/60">Belum ada santri aktif pada rombel ini.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </x-ui.table>
+            </x-ui.card>
+        @endif
     </div>
 </x-layouts::app>
