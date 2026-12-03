@@ -10,11 +10,11 @@ use Illuminate\Validation\ValidationException;
 class SaveAdministrativeRolesAction
 {
     /**
-     * Peran struktural/administratif yang dikelola di halaman Kelola Admin & Peran.
+     * Peran struktural/administratif yang dapat ditugaskan di halaman Kelola Admin & Peran.
      *
      * @var list<string>
      */
-    public const ADMIN_ROLE_SLUGS = ['superadmin', 'proktor', 'mudir'];
+    public const ADMIN_ROLE_SLUGS = ['admin', 'proktor', 'mudir'];
 
     public function __construct(private readonly RecordActivityAction $activity) {}
 
@@ -25,29 +25,55 @@ class SaveAdministrativeRolesAction
      */
     public function execute(User $actor, array $assignmentsByUserId): void
     {
-        $adminRoles = Role::query()
+        $assignableRoleIds = Role::query()
             ->whereIn('slug', self::ADMIN_ROLE_SLUGS)
-            ->get()
-            ->keyBy('id');
-
-        $adminRoleIds = $adminRoles->keys()->map(static fn ($id): int => (int) $id)->all();
-
-        $userManageRoleIds = Role::query()
-            ->whereIn('slug', ['superadmin', 'proktor'])
             ->pluck('id')
             ->map(static fn ($id): int => (int) $id)
             ->all();
 
-        $actorSelected = array_map('intval', $assignmentsByUserId[$actor->id] ?? []);
-        $actorRetainsAdmin = array_intersect($actorSelected, $userManageRoleIds) !== [];
+        $superadminRoleId = Role::query()->where('slug', 'superadmin')->value('id');
+        $superadminRoleInt = $superadminRoleId !== null ? (int) $superadminRoleId : null;
 
-        if (! $actorRetainsAdmin) {
-            throw ValidationException::withMessages([
-                'assignments' => 'Anda tidak dapat mencabut hak akses Super Admin atau Proktor dari akun Anda sendiri.',
-            ]);
+        $allAdminRoleIds = array_values(array_filter([
+            ...$assignableRoleIds,
+            $superadminRoleInt,
+        ]));
+
+        $lockedSuperAdminIds = User::query()
+            ->where('nuptk', User::SUPERADMIN_NUPTK)
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        if ($superadminRoleInt !== null) {
+            foreach ($assignmentsByUserId as $userId => $requestedRoleIds) {
+                $requestedInts = array_map('intval', $requestedRoleIds ?? []);
+                if (in_array($superadminRoleInt, $requestedInts, true) && ! in_array((int) $userId, $lockedSuperAdminIds, true)) {
+                    throw ValidationException::withMessages([
+                        'assignments' => 'Peran Super Admin dikunci khusus untuk akun NPSN 121232040168 dan tidak dapat diberikan ke akun lain.',
+                    ]);
+                }
+            }
         }
 
-        DB::transaction(function () use ($adminRoleIds, $assignmentsByUserId): void {
+        $userManageRoleIds = Role::query()
+            ->whereIn('slug', ['superadmin', 'admin', 'proktor'])
+            ->pluck('id')
+            ->map(static fn ($id): int => (int) $id)
+            ->all();
+
+        if (! $actor->isLockedSuperAdmin()) {
+            $actorSelected = array_map('intval', $assignmentsByUserId[$actor->id] ?? []);
+            $actorRetainsAdmin = array_intersect($actorSelected, $userManageRoleIds) !== [];
+
+            if (! $actorRetainsAdmin) {
+                throw ValidationException::withMessages([
+                    'assignments' => 'Anda tidak dapat mencabut hak akses Admin RDM atau Proktor dari akun Anda sendiri.',
+                ]);
+            }
+        }
+
+        DB::transaction(function () use ($assignableRoleIds, $allAdminRoleIds, $superadminRoleInt, $assignmentsByUserId): void {
             $activeUsers = User::query()
                 ->where('is_active', true)
                 ->with('roles:id')
@@ -57,16 +83,24 @@ class SaveAdministrativeRolesAction
                 $existingNonAdminRoleIds = $user->roles
                     ->pluck('id')
                     ->map(static fn ($id): int => (int) $id)
-                    ->reject(static fn (int $roleId): bool => in_array($roleId, $adminRoleIds, true))
+                    ->reject(static fn (int $roleId): bool => in_array($roleId, $allAdminRoleIds, true))
                     ->values()
                     ->all();
 
                 $requestedAdminIds = array_values(array_intersect(
                     array_map('intval', $assignmentsByUserId[$user->id] ?? []),
-                    $adminRoleIds,
+                    $assignableRoleIds,
                 ));
 
-                $user->roles()->sync(array_values(array_unique(array_merge($existingNonAdminRoleIds, $requestedAdminIds))));
+                $lockedRoles = $user->isLockedSuperAdmin() && $superadminRoleInt !== null
+                    ? [$superadminRoleInt]
+                    : [];
+
+                $user->roles()->sync(array_values(array_unique(array_merge(
+                    $existingNonAdminRoleIds,
+                    $lockedRoles,
+                    $requestedAdminIds,
+                ))));
                 $user->flushPermissionCache();
             }
         });

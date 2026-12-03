@@ -7,7 +7,7 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Super Admin, Proktor / Kepala TU, dan Mudir di sini. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler otomatis mengikuti penugasan di menu masing-masing.">
+        <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Tunggal (NPSN 121232040168) dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing.">
             <form method="POST" action="{{ route('access-control.roles.update') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -26,9 +26,16 @@
                     <tbody>
                         @forelse ($users as $account)
                             @php($assignedRoleIds = $account->roles->pluck('id')->map(fn ($id) => (int) $id)->all())
-                            @php($academicRoles = $account->roles->whereNotIn('slug', ['superadmin', 'proktor', 'mudir']))
+                            @php($academicRoles = $account->roles->whereNotIn('slug', ['superadmin', 'admin', 'proktor', 'mudir']))
                             <tr>
-                                <td class="font-medium">{{ $account->name }}</td>
+                                <td class="font-medium">
+                                    <div>{{ $account->name }}</div>
+                                    @if ($account->isLockedSuperAdmin())
+                                        <div class="mt-1">
+                                            <x-ui.badge variant="warning" size="xs">Super Admin Tunggal (Terkunci)</x-ui.badge>
+                                        </div>
+                                    @endif
+                                </td>
                                 <td class="text-xs text-base-content/70">{{ $account->nuptk ?? $account->email }}</td>
                                 <td>
                                     <div class="flex flex-wrap gap-1">

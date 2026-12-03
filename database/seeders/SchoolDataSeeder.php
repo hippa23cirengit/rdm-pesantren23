@@ -36,7 +36,7 @@ class SchoolDataSeeder extends Seeder
     {
         $guruRole = Role::query()->where('slug', 'guru_mapel')->firstOrFail();
         $walasRole = Role::query()->where('slug', 'wali_kelas')->firstOrFail();
-        $proktorRole = Role::query()->where('slug', 'proktor')->firstOrFail();
+        $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
 
         $guruSalman = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
         $guruHasan = User::query()->where('email', 'guru.admin@contoh.test')->firstOrFail();
@@ -65,7 +65,7 @@ class SchoolDataSeeder extends Seeder
         );
         $guruRidwan->roles()->sync([$guruRole->id, $walasRole->id]);
 
-        $guruHasan->roles()->sync([$proktorRole->id, $guruRole->id]);
+        $guruHasan->roles()->sync([$adminRole->id, $guruRole->id]);
 
         SchoolProfile::query()->updateOrCreate(
             ['id' => 1],

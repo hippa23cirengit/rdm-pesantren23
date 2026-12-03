@@ -19,7 +19,7 @@ class CleanSetupSeeder extends Seeder
         ]);
 
         $superadmin = User::query()->firstOrCreate(
-            ['nuptk' => '121232040168'],
+            ['nuptk' => User::SUPERADMIN_NUPTK],
             [
                 'name' => 'Super Admin MTs Persis 23',
                 'email' => 'superadmin@contoh.test',

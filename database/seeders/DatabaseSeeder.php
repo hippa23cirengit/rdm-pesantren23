@@ -28,7 +28,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'superadmin@contoh.test'],
             [
                 'name' => 'Super Admin MTs Persis 23',
-                'nuptk' => '121232040168',
+                'nuptk' => User::SUPERADMIN_NUPTK,
                 'nik' => null,
                 'password' => $defaultPassword,
                 'is_active' => true,
@@ -86,7 +86,7 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        $guruAdminRoles = Role::query()->whereIn('slug', ['proktor', 'guru_mapel'])->pluck('id');
+        $guruAdminRoles = Role::query()->whereIn('slug', ['admin', 'guru_mapel'])->pluck('id');
         if ($guruAdminRoles->isNotEmpty()) {
             $guruAdmin->roles()->sync($guruAdminRoles->all());
         }

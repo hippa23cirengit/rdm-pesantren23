@@ -43,7 +43,14 @@
                 <tbody>
                     @forelse ($users as $account)
                         <tr>
-                            <td class="font-medium">{{ $account->name }}</td>
+                            <td class="font-medium">
+                                <div>{{ $account->name }}</div>
+                                @if ($account->isLockedSuperAdmin())
+                                    <div class="mt-1">
+                                        <x-ui.badge variant="warning" size="xs">Super Admin Tunggal (Terkunci)</x-ui.badge>
+                                    </div>
+                                @endif
+                            </td>
                             <td class="text-xs">{{ $account->email }}</td>
                             <td class="font-mono text-xs">{{ $account->nuptk ?? '—' }}</td>
                             <td class="font-mono text-xs">{{ $account->nik ?? '—' }}</td>
@@ -72,7 +79,7 @@
                                         <a href="{{ route('users.edit', $account) }}">Ubah Data</a>
                                     </li>
 
-                                    @if ($account->id !== auth()->id())
+                                    @if ($account->id !== auth()->id() && ! $account->isLockedSuperAdmin())
                                         <li>
                                             <form method="POST" action="{{ route('users.toggle-status', $account) }}" class="block p-0">
                                                 @csrf

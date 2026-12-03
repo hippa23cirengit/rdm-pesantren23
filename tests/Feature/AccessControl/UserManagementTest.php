@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\AccessControl\Models\Role;
 use Database\Seeders\AccessControlSeeder;
+use Database\Seeders\CleanSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 
@@ -159,45 +160,62 @@ it('memperbarui biodata pengguna tanpa menghapus penugasan peran aktifnya', func
         ->and($target->hasPermission('homeroom.notes.edit'))->toBeTrue();
 });
 
-it('mengatur peran admin dan mudir lewat halaman Kelola Admin & Peran tanpa menghilangkan peran akademik', function () {
+it('mengatur peran admin RDM, proktor, dan mudir lewat halaman Kelola Admin & Peran dengan superadmin terkunci tunggal', function () {
     $this->seed(AccessControlSeeder::class);
 
     $superadminRole = Role::query()->where('slug', 'superadmin')->firstOrFail();
-    $proktorRole = Role::query()->where('slug', 'proktor')->firstOrFail();
+    $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
     $mudirRole = Role::query()->where('slug', 'mudir')->firstOrFail();
     $guruRole = Role::query()->where('slug', 'guru_mapel')->firstOrFail();
 
-    $admin = User::factory()->create(['is_active' => true]);
-    $admin->roles()->attach($superadminRole->id);
+    $superadmin = User::factory()->create([
+        'nuptk' => User::SUPERADMIN_NUPTK,
+        'email' => 'superadmin@contoh.test',
+        'is_active' => true,
+    ]);
+    $superadmin->roles()->attach($superadminRole->id);
 
     $guru = User::factory()->create(['is_active' => true]);
     $guru->roles()->attach($guruRole->id);
 
-    // Tolak mencabut hak admin akun sendiri
-    $this->actingAs($admin)
+    // Tolak memberikan peran superadmin kepada pengguna lain
+    $this->actingAs($superadmin)
         ->from(route('access-control.roles'))
         ->put(route('access-control.roles.update'), [
             'assignments' => [
-                $guru->id => [$proktorRole->id],
+                $guru->id => [$superadminRole->id],
             ],
         ])
         ->assertSessionHasErrors('assignments');
 
-    // Tetapkan guru sebagai Proktor + Mudir, pastikan peran guru_mapel tetap terjaga
-    $this->actingAs($admin)
+    // Tetapkan guru sebagai Admin RDM + Mudir; peran superadmin tunggal tetap terkunci pada akun NPSN
+    $this->actingAs($superadmin)
         ->put(route('access-control.roles.update'), [
             'assignments' => [
-                $admin->id => [$superadminRole->id],
-                $guru->id => [$proktorRole->id, $mudirRole->id],
+                $guru->id => [$adminRole->id, $mudirRole->id],
             ],
         ])
         ->assertRedirect(route('access-control.roles'))
         ->assertSessionHas('status');
 
     $guru->refresh();
+    $superadmin->refresh();
     expect($guru->hasPermission('grading.scores.input'))->toBeTrue()
         ->and($guru->hasPermission('access_control.users.manage'))->toBeTrue()
-        ->and($guru->hasPermission('report_cards.ledger.view'))->toBeTrue();
+        ->and($guru->hasPermission('report_cards.ledger.view'))->toBeTrue()
+        ->and($guru->roles->pluck('slug')->all())->not->toContain('superadmin')
+        ->and($superadmin->roles->pluck('slug')->all())->toContain('superadmin')
+        ->and($superadmin->hasPermission('access_control.users.manage'))->toBeTrue();
+
+    // Admin RDM tidak dapat mencabut hak akses admin dari akunnya sendiri
+    $this->actingAs($guru)
+        ->from(route('access-control.roles'))
+        ->put(route('access-control.roles.update'), [
+            'assignments' => [
+                $guru->id => [$mudirRole->id],
+            ],
+        ])
+        ->assertSessionHasErrors('assignments');
 });
 
 it('mengizinkan proktor menonaktifkan akun lain tetapi menolak menonaktifkan akun sendiri', function () {
@@ -261,4 +279,66 @@ it('menampilkan halaman detail informasi akun secara read-only untuk proktor', f
         ->assertSee('Wali Kelas')
         ->assertSee('grading.scores.input')
         ->assertSee('homeroom.notes.edit');
+});
+
+it('mengunci data login dan status super admin tunggal tetapi mengizinkan perubahan nama akun', function () {
+    $this->seed(CleanSetupSeeder::class);
+
+    $superadmin = User::query()->where('nuptk', User::SUPERADMIN_NUPTK)->firstOrFail();
+    $adminRole = Role::query()->where('slug', 'admin')->firstOrFail();
+
+    $adminUser = User::factory()->create(['is_active' => true]);
+    $adminUser->roles()->attach($adminRole->id);
+
+    $this->actingAs($adminUser)
+        ->get(route('users.edit', $superadmin))
+        ->assertOk()
+        ->assertSee('Super Admin Tunggal')
+        ->assertDontSee('Kata Sandi Baru');
+
+    // Nama akun boleh diperbarui
+    $this->actingAs($adminUser)
+        ->put(route('users.update', $superadmin), [
+            'name' => 'Operator Kepala MTs 23',
+        ])
+        ->assertRedirect(route('users.index'))
+        ->assertSessionHas('status');
+
+    $superadmin->refresh();
+    expect($superadmin->name)->toBe('Operator Kepala MTs 23')
+        ->and($superadmin->email)->toBe('superadmin@contoh.test')
+        ->and($superadmin->nuptk)->toBe(User::SUPERADMIN_NUPTK)
+        ->and($superadmin->is_active)->toBeTrue();
+
+    // Mengubah email, NUPTK, NIK, password, atau status aktif ditolak
+    $this->actingAs($adminUser)
+        ->from(route('users.edit', $superadmin))
+        ->put(route('users.update', $superadmin), [
+            'name' => 'Percobaan Ubah Login',
+            'email' => 'pembajak@contoh.test',
+            'nuptk' => '9999999999999999',
+            'nik' => '3204000000000099',
+            'password' => 'sandibaru123',
+            'password_confirmation' => 'sandibaru123',
+            'is_active' => '0',
+        ])
+        ->assertRedirect(route('users.edit', $superadmin))
+        ->assertSessionHasErrors('login');
+
+    $superadmin->refresh();
+    expect($superadmin->name)->toBe('Operator Kepala MTs 23')
+        ->and($superadmin->email)->toBe('superadmin@contoh.test')
+        ->and($superadmin->nuptk)->toBe(User::SUPERADMIN_NUPTK)
+        ->and($superadmin->nik)->toBeNull()
+        ->and($superadmin->is_active)->toBeTrue()
+        ->and(Hash::check(User::DEFAULT_PASSWORD, $superadmin->password))->toBeTrue();
+
+    // Menonaktifkan akun superadmin tunggal ditolak
+    $this->actingAs($adminUser)
+        ->from(route('users.index'))
+        ->patch(route('users.toggle-status', $superadmin))
+        ->assertRedirect(route('users.index'))
+        ->assertSessionHasErrors('status');
+
+    expect($superadmin->fresh()->is_active)->toBeTrue();
 });

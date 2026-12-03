@@ -12,6 +12,12 @@ class ToggleUserStatusAction
      */
     public function execute(User $actor, User $target): User
     {
+        if ($target->isLockedSuperAdmin()) {
+            throw ValidationException::withMessages([
+                'status' => 'Akun Super Admin Tunggal dikunci dan tidak dapat dinonaktifkan.',
+            ]);
+        }
+
         if ($actor->id === $target->id && $target->is_active) {
             throw ValidationException::withMessages([
                 'status' => 'Anda tidak dapat menonaktifkan akun Anda sendiri.',

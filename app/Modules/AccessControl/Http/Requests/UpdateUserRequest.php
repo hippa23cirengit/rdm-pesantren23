@@ -18,6 +18,27 @@ class UpdateUserRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $target = $this->route('user');
+        if ($target instanceof User && $target->isLockedSuperAdmin()) {
+            $merged = [
+                'name' => trim((string) $this->input('name')),
+            ];
+
+            if ($this->exists('email')) {
+                $merged['email'] = Str::lower(trim((string) $this->input('email')));
+            }
+            if ($this->exists('nuptk')) {
+                $merged['nuptk'] = self::nullableTrim($this->input('nuptk'));
+            }
+            if ($this->exists('nik')) {
+                $merged['nik'] = self::nullableTrim($this->input('nik'));
+            }
+
+            $this->merge($merged);
+
+            return;
+        }
+
         $this->merge([
             'name' => trim((string) $this->input('name')),
             'email' => Str::lower(trim((string) $this->input('email'))),
@@ -34,10 +55,21 @@ class UpdateUserRequest extends FormRequest
         /** @var User $target */
         $target = $this->route('user');
 
+        if ($target->isLockedSuperAdmin()) {
+            return [
+                'name' => ['required', 'string', 'max:255'],
+                'email' => ['nullable', 'string', 'max:255'],
+                'nuptk' => ['nullable', 'string', 'max:30'],
+                'nik' => ['nullable', 'string', 'max:20'],
+                'password' => ['nullable', 'string'],
+                'is_active' => ['nullable', 'boolean'],
+            ];
+        }
+
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($target->id)],
-            'nuptk' => ['nullable', 'string', 'max:30', Rule::unique('users', 'nuptk')->ignore($target->id)],
+            'nuptk' => ['nullable', 'string', 'max:30', Rule::unique('users', 'nuptk')->ignore($target->id), Rule::notIn([User::SUPERADMIN_NUPTK])],
             'nik' => ['nullable', 'string', 'max:20', Rule::unique('users', 'nik')->ignore($target->id)],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
             'is_active' => ['nullable', 'boolean'],
@@ -55,6 +87,7 @@ class UpdateUserRequest extends FormRequest
             'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Alamat email sudah terdaftar pada pengguna lain.',
             'nuptk.unique' => 'NUPTK sudah terdaftar pada pengguna lain.',
+            'nuptk.not_in' => 'NUPTK 121232040168 dikhususkan untuk Super Admin Tunggal.',
             'nuptk.max' => 'NUPTK maksimal 30 karakter.',
             'nik.unique' => 'NIK sudah terdaftar pada pengguna lain.',
             'nik.max' => 'NIK maksimal 20 karakter.',
