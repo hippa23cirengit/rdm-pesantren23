@@ -19,7 +19,7 @@
     $hasError = isset($errors) && $errorKey && $errors->has($errorKey);
 @endphp
 
-<fieldset class="fieldset w-full">
+<fieldset class="fieldset min-w-0 w-full">
     @if ($label)
         <legend class="fieldset-legend text-xs font-medium text-base-content">
             {{ $label }}
@@ -32,7 +32,7 @@
     <select
         @if ($name) name="{{ $name }}" @endif
         {{ $attributes->merge([
-            'class' => trim('select select-bordered w-full ' . $sizeClass . ($hasError ? ' select-error' : '')),
+            'class' => trim('select select-bordered min-w-0 w-full ' . $sizeClass . ($hasError ? ' select-error' : '')),
         ]) }}
     >
         @if ($placeholder)

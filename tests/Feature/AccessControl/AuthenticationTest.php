@@ -15,9 +15,22 @@ it('mengarahkan tamu dari beranda ke halaman masuk', function () {
 it('menampilkan halaman masuk dengan label berbahasa Indonesia', function () {
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Email, NUPTK, atau NIK')
+        ->assertSee('Email, NUPTK, NIK, atau NPSN')
         ->assertSee('Kata Sandi')
         ->assertSee('Lupa kata sandi?');
+});
+
+it('mengizinkan superadmin masuk menggunakan NPSN sekolah dan sandi bawaan', function () {
+    $this->seed();
+
+    $response = $this->post(route('login.store'), [
+        'login' => '121232040168',
+        'password' => User::DEFAULT_PASSWORD,
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
+    expect(auth()->user()?->email)->toBe('superadmin@contoh.test');
 });
 
 it('mengizinkan guru fresh graduate tanpa NUPTK atau NIK masuk menggunakan email', function () {

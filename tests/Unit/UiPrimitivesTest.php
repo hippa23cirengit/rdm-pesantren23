@@ -21,8 +21,10 @@ it('merender komponen form dan tabel dengan ukuran kompak', function () {
     $input = Blade::render('<x-ui.input label="Nama Siswa" name="name" />');
     $select = Blade::render('<x-ui.select label="Rombel" name="classroom_id" placeholder="Pilih rombel"><option value="1">VII-A</option></x-ui.select>');
     $table = Blade::render('<x-ui.table><thead><tr><th>Nama</th></tr></thead></x-ui.table>');
+    $dropdown = Blade::render('<x-ui.dropdown id="aksi-1" label="Aksi"><li><a href="#">Ubah</a></li></x-ui.dropdown>');
 
     expect($input)->toContain('input-bordered')->toContain('input-sm')->toContain('Nama Siswa');
     expect($select)->toContain('select-bordered')->toContain('select-sm')->toContain('Pilih rombel');
     expect($table)->toContain('table-sm')->toContain('Nama');
+    expect($dropdown)->toContain('popovertarget="aksi-1"')->toContain('dropdown-end')->toContain('Aksi');
 });

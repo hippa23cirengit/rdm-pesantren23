@@ -19,7 +19,7 @@
     $hasError = isset($errors) && $errorKey && $errors->has($errorKey);
 @endphp
 
-<fieldset class="fieldset w-full">
+<fieldset class="fieldset min-w-0 w-full">
     @if ($label)
         <legend class="fieldset-legend text-xs font-medium text-base-content">
             {{ $label }}
@@ -33,7 +33,7 @@
         rows="{{ $rows }}"
         @if ($name) name="{{ $name }}" @endif
         {{ $attributes->merge([
-            'class' => trim('textarea textarea-bordered w-full ' . $sizeClass . ($hasError ? ' textarea-error' : '')),
+            'class' => trim('textarea textarea-bordered min-w-0 w-full ' . $sizeClass . ($hasError ? ' textarea-error' : '')),
         ]) }}
     >{{ $slot }}</textarea>
 

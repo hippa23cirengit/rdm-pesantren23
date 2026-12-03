@@ -26,7 +26,7 @@
         $hasError = isset($errors) && $errorKey && $errors->has($errorKey);
     @endphp
 
-    <fieldset class="fieldset w-full">
+    <fieldset class="fieldset min-w-0 w-full">
         @if ($label)
             <legend class="fieldset-legend text-xs font-medium text-base-content">
                 {{ $label }}
@@ -40,7 +40,7 @@
             type="{{ $type }}"
             @if ($name) name="{{ $name }}" @endif
             {{ $attributes->merge([
-                'class' => trim('input input-bordered w-full ' . $sizeClass . ($hasError ? ' input-error' : '')),
+                'class' => trim('input input-bordered min-w-0 w-full ' . $sizeClass . ($hasError ? ' input-error' : '')),
             ]) }}
         />
 

@@ -39,7 +39,7 @@ class LoginAction
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             throw ValidationException::withMessages([
-                'login' => 'Email, NUPTK, NIK, atau kata sandi tidak sesuai.',
+                'login' => 'Email, NUPTK, NIK, NPSN, atau kata sandi tidak sesuai.',
             ]);
         }
 

@@ -1,7 +1,13 @@
 @props([
     'title' => 'RDM Internal MTs Persis 23',
-    'activePeriod' => '2025/2026 • Ganjil',
+    'activePeriod' => null,
 ])
+
+@php
+    $activeMode = $workspaceContext['mode'] ?? 'monitoring';
+    $canSwitchMode = $workspaceContext['canSwitch'] ?? false;
+    $resolvedPeriod = $activePeriod ?? $activePeriodLabel ?? 'Belum dikonfigurasi';
+@endphp
 
 <!DOCTYPE html>
 <html lang="id" data-theme="rdm">
@@ -28,8 +34,34 @@
                     </label>
                     <h1 class="text-sm font-semibold text-base-content">{{ $title }}</h1>
                 </div>
-                <div class="flex items-center gap-2">
-                    <x-ui.badge variant="accent">Periode: {{ $activePeriod }}</x-ui.badge>
+                <div class="flex flex-wrap items-center gap-2">
+                    @if ($canSwitchMode)
+                        <div class="flex items-center rounded-field border border-base-300 bg-base-200 p-0.5">
+                            <form method="POST" action="{{ route('workspace-mode.store') }}">
+                                @csrf
+                                <x-ui.input type="hidden" name="mode" value="admin" />
+                                <x-ui.button
+                                    type="submit"
+                                    :variant="$activeMode === 'admin' ? 'primary' : 'ghost'"
+                                    size="xs"
+                                >
+                                    Mode Admin
+                                </x-ui.button>
+                            </form>
+                            <form method="POST" action="{{ route('workspace-mode.store') }}">
+                                @csrf
+                                <x-ui.input type="hidden" name="mode" value="guru" />
+                                <x-ui.button
+                                    type="submit"
+                                    :variant="$activeMode === 'guru' ? 'primary' : 'ghost'"
+                                    size="xs"
+                                >
+                                    Mode Guru
+                                </x-ui.button>
+                            </form>
+                        </div>
+                    @endif
+                    <x-ui.badge variant="accent">Periode: {{ $resolvedPeriod }}</x-ui.badge>
                     @isset($headerActions)
                         {{ $headerActions }}
                     @endisset
@@ -59,20 +91,31 @@
                 <nav class="menu w-full flex-1 gap-1 p-3 text-sm" aria-label="Navigasi Utama">
                     @isset($sidebar)
                         {{ $sidebar }}
-                    @else
+                    @elseif ($activeMode === 'admin')
                         <li>
                             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                Beranda
+                                Dashboard
                             </a>
+                        </li>
+
+                        @can('academic.settings.manage')
+                            <li>
+                                <a href="{{ route('academic.school') }}" class="{{ request()->routeIs('academic.school') ? 'menu-active' : '' }}">
+                                    Profil Madrasah
+                                </a>
+                            </li>
+                        @endcan
+
+                        <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                            Pengaturan
                         </li>
 
                         @if (auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('academic.subjects.manage'))
                             <li>
-                                <details @if (request()->routeIs('academic.school', 'academic.index', 'academic.subjects', 'academic.classrooms')) open @endif>
+                                <details @if (request()->routeIs('academic.index', 'academic.subjects', 'academic.classrooms')) open @endif>
                                     <summary>Lembaga</summary>
                                     <ul>
                                         @can('academic.settings.manage')
-                                            <li><a href="{{ route('academic.school') }}" class="{{ request()->routeIs('academic.school') ? 'menu-active' : '' }}">Profil Madrasah</a></li>
                                             <li><a href="{{ route('academic.index') }}" class="{{ request()->routeIs('academic.index') ? 'menu-active' : '' }}">Pengaturan Akademik</a></li>
                                         @endcan
                                         @can('academic.subjects.manage')
@@ -114,82 +157,6 @@
                             </li>
                         @endcan
 
-                        @can('grading.scores.input')
-                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
-                                Mata Pelajaran Diampu
-                            </li>
-                            @foreach ($teacherSidebar['subjects'] ?? [] as $subjectMenu)
-                                <li>
-                                    <details @if (request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas') && request()->query('mapel', 'fqh') === $subjectMenu['code']) open @endif>
-                                        <summary>{{ $subjectMenu['name'] }}</summary>
-                                        <ul>
-                                            @foreach ($subjectMenu['classes'] as $classItem)
-                                                @php
-                                                    $isActiveClass = request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas')
-                                                        && request()->query('mapel', 'fqh') === $subjectMenu['code']
-                                                        && request()->query('kelas', 'VII A') === $classItem['name'];
-                                                @endphp
-                                                <li>
-                                                    <a
-                                                        href="{{ route('grading.index', ['mapel' => $subjectMenu['code'], 'kelas' => $classItem['name']]) }}"
-                                                        class="justify-between {{ $isActiveClass ? 'menu-active' : '' }}"
-                                                    >
-                                                        <span>{{ $classItem['name'] }}</span>
-                                                        @if ($classItem['submitted'])
-                                                            <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
-                                                        @else
-                                                            <x-ui.badge variant="error" size="xs">Belum</x-ui.badge>
-                                                        @endif
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </details>
-                                </li>
-                            @endforeach
-                        @endcan
-
-                        @if (auth()->user()?->can('homeroom.progress.view') || auth()->user()?->can('homeroom.extracurricular.manage'))
-                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
-                                Tugas Tambahan
-                            </li>
-
-                            @can('homeroom.extracurricular.manage')
-                                <li>
-                                    <details @if (request()->routeIs('homeroom.extracurricular-duty')) open @endif>
-                                        <summary>Ekstrakurikuler</summary>
-                                        <ul>
-                                            @foreach ($teacherSidebar['extracurriculars'] ?? [] as $ekskulItem)
-                                                <li>
-                                                    <a
-                                                        href="{{ route('homeroom.extracurricular-duty', ['kegiatan' => $ekskulItem['slug']]) }}"
-                                                        class="{{ request()->routeIs('homeroom.extracurricular-duty') ? 'menu-active' : '' }}"
-                                                    >
-                                                        {{ $ekskulItem['name'] }}
-                                                    </a>
-                                                </li>
-                                            @endforeach
-                                        </ul>
-                                    </details>
-                                </li>
-                            @endcan
-
-                            @can('homeroom.progress.view')
-                                <li>
-                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes')) open @endif>
-                                        <summary>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'VII A' }})</summary>
-                                        <ul>
-                                            <li><a href="{{ route('homeroom.students') }}" class="{{ request()->routeIs('homeroom.students') ? 'menu-active' : '' }}">Data Santri Kelas</a></li>
-                                            <li><a href="{{ route('homeroom.index') }}" class="{{ request()->routeIs('homeroom.index') ? 'menu-active' : '' }}">Status &amp; Nilai Kelas</a></li>
-                                            <li><a href="{{ route('homeroom.attendance') }}" class="{{ request()->routeIs('homeroom.attendance') ? 'menu-active' : '' }}">Absensi &amp; Kepribadian</a></li>
-                                            <li><a href="{{ route('homeroom.achievements') }}" class="{{ request()->routeIs('homeroom.achievements') ? 'menu-active' : '' }}">Prestasi Santri</a></li>
-                                            <li><a href="{{ route('homeroom.notes') }}" class="{{ request()->routeIs('homeroom.notes') ? 'menu-active' : '' }}">Catatan &amp; Rapor Kelas</a></li>
-                                        </ul>
-                                    </details>
-                                </li>
-                            @endcan
-                        @endif
-
                         @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('homeroom.extracurricular.manage') || auth()->user()?->can('academic.settings.manage'))
                             <li>
                                 <details @if (request()->routeIs('homeroom.extracurriculars', 'report-cards.*', 'grading.status')) open @endif>
@@ -213,15 +180,113 @@
                         @endif
 
                         @can('access_control.users.manage')
-                            <li>
-                                <details @if (request()->routeIs('access-control.*')) open @endif>
-                                    <summary>Administrasi</summary>
-                                    <ul>
-                                        <li><a href="{{ route('access-control.roles') }}" class="{{ request()->routeIs('access-control.roles') ? 'menu-active' : '' }}">Kelola Admin &amp; Peran</a></li>
-                                        <li><a href="{{ route('access-control.backup') }}" class="{{ request()->routeIs('access-control.backup') ? 'menu-active' : '' }}">Backup &amp; Restore</a></li>
-                                    </ul>
-                                </details>
+                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                                Administrasi
                             </li>
+                            <li>
+                                <a href="{{ route('access-control.roles') }}" class="{{ request()->routeIs('access-control.roles') ? 'menu-active' : '' }}">
+                                    Kelola Admin &amp; Peran
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('access-control.backup') }}" class="{{ request()->routeIs('access-control.backup') ? 'menu-active' : '' }}">
+                                    Backup &amp; Restore
+                                </a>
+                            </li>
+                        @endcan
+                    @elseif ($activeMode === 'guru')
+                        <li>
+                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
+                                Dashboard
+                            </a>
+                        </li>
+
+                        @can('grading.scores.input')
+                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                                Mata Pelajaran Diampu
+                            </li>
+                            @foreach ($teacherSidebar['subjects'] ?? [] as $subjectMenu)
+                                <li>
+                                    <details @if (request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas') && request()->query('mapel') === $subjectMenu['code']) open @endif>
+                                        <summary>{{ $subjectMenu['name'] }}</summary>
+                                        <ul>
+                                            @foreach ($subjectMenu['classes'] as $classItem)
+                                                @php
+                                                    $isActiveClass = request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas')
+                                                        && request()->query('mapel') === $subjectMenu['code']
+                                                        && request()->query('kelas') === $classItem['name'];
+                                                @endphp
+                                                <li>
+                                                    <a
+                                                        href="{{ route('grading.index', ['mapel' => $subjectMenu['code'], 'kelas' => $classItem['name']]) }}"
+                                                        class="justify-between {{ $isActiveClass ? 'menu-active' : '' }}"
+                                                    >
+                                                        <span>{{ $classItem['name'] }}</span>
+                                                        @if ($classItem['submitted'])
+                                                            <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
+                                                        @else
+                                                            <x-ui.badge variant="error" size="xs">Belum</x-ui.badge>
+                                                        @endif
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endforeach
+                        @endcan
+
+                        @if (auth()->user()?->can('homeroom.attendance.manage') || auth()->user()?->can('homeroom.notes.edit') || auth()->user()?->can('homeroom.extracurricular.manage'))
+                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                                Tugas Tambahan
+                            </li>
+
+                            @can('homeroom.extracurricular.manage')
+                                <li>
+                                    <details @if (request()->routeIs('homeroom.extracurricular-duty')) open @endif>
+                                        <summary>Ekstrakurikuler</summary>
+                                        <ul>
+                                            @foreach ($teacherSidebar['extracurriculars'] ?? [] as $ekskulItem)
+                                                <li>
+                                                    <a
+                                                        href="{{ route('homeroom.extracurricular-duty', ['ekskul' => $ekskulItem['id']]) }}"
+                                                        class="{{ request()->routeIs('homeroom.extracurricular-duty') ? 'menu-active' : '' }}"
+                                                    >
+                                                        {{ $ekskulItem['name'] }}
+                                                    </a>
+                                                </li>
+                                            @endforeach
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endcan
+
+                            @can('homeroom.notes.edit')
+                                <li>
+                                    <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes')) open @endif>
+                                        <summary>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'Kelas Binaan' }})</summary>
+                                        <ul>
+                                            <li><a href="{{ route('homeroom.students') }}" class="{{ request()->routeIs('homeroom.students') ? 'menu-active' : '' }}">Data Santri Kelas</a></li>
+                                            <li><a href="{{ route('homeroom.index') }}" class="{{ request()->routeIs('homeroom.index') ? 'menu-active' : '' }}">Status &amp; Nilai Kelas</a></li>
+                                            <li><a href="{{ route('homeroom.attendance') }}" class="{{ request()->routeIs('homeroom.attendance') ? 'menu-active' : '' }}">Absensi &amp; Kepribadian</a></li>
+                                            <li><a href="{{ route('homeroom.achievements') }}" class="{{ request()->routeIs('homeroom.achievements') ? 'menu-active' : '' }}">Prestasi Santri</a></li>
+                                            <li><a href="{{ route('homeroom.notes') }}" class="{{ request()->routeIs('homeroom.notes') ? 'menu-active' : '' }}">Catatan &amp; Rapor Kelas</a></li>
+                                        </ul>
+                                    </details>
+                                </li>
+                            @endcan
+                        @endif
+                    @else
+                        <li>
+                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
+                                Dashboard
+                            </a>
+                        </li>
+                        @can('homeroom.progress.view')
+                            <li><a href="{{ route('grading.status') }}" class="{{ request()->routeIs('grading.status') ? 'menu-active' : '' }}">Status Nilai</a></li>
+                        @endcan
+                        @can('report_cards.ledger.view')
+                            <li><a href="{{ route('report-cards.index') }}" class="{{ request()->routeIs('report-cards.index') ? 'menu-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
                         @endcan
                     @endisset
                 </nav>

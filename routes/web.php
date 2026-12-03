@@ -5,9 +5,16 @@ use App\Modules\Academic\Http\Controllers\ShowClassroomsController;
 use App\Modules\Academic\Http\Controllers\ShowSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\ShowSubjectsController;
 use App\Modules\Academic\Http\Controllers\ShowTeachingAssignmentsController;
+use App\Modules\AccessControl\Http\Controllers\CreateBackupController;
+use App\Modules\AccessControl\Http\Controllers\DownloadBackupController;
+use App\Modules\AccessControl\Http\Controllers\DownloadUserTemplateController;
+use App\Modules\AccessControl\Http\Controllers\EditUserController;
+use App\Modules\AccessControl\Http\Controllers\ImportUsersController;
 use App\Modules\AccessControl\Http\Controllers\LoginController;
 use App\Modules\AccessControl\Http\Controllers\LogoutController;
 use App\Modules\AccessControl\Http\Controllers\ResetPasswordController;
+use App\Modules\AccessControl\Http\Controllers\RestoreBackupController;
+use App\Modules\AccessControl\Http\Controllers\SaveAdministrativeRolesController;
 use App\Modules\AccessControl\Http\Controllers\SendPasswordResetLinkController;
 use App\Modules\AccessControl\Http\Controllers\ShowBackupRestoreController;
 use App\Modules\AccessControl\Http\Controllers\ShowDashboardController;
@@ -15,7 +22,12 @@ use App\Modules\AccessControl\Http\Controllers\ShowForgotPasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowLoginController;
 use App\Modules\AccessControl\Http\Controllers\ShowResetPasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowRolesController;
+use App\Modules\AccessControl\Http\Controllers\ShowUserDetailController;
 use App\Modules\AccessControl\Http\Controllers\ShowUsersController;
+use App\Modules\AccessControl\Http\Controllers\StoreUserController;
+use App\Modules\AccessControl\Http\Controllers\SwitchWorkspaceModeController;
+use App\Modules\AccessControl\Http\Controllers\ToggleUserStatusController;
+use App\Modules\AccessControl\Http\Controllers\UpdateUserController;
 use App\Modules\Grading\Http\Controllers\ShowGradingController;
 use App\Modules\Grading\Http\Controllers\ShowGradingSasController;
 use App\Modules\Grading\Http\Controllers\ShowGradingStatusController;
@@ -50,6 +62,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', static fn () => redirect()->route('dashboard'));
     Route::get('/beranda', ShowDashboardController::class)->name('dashboard');
+    Route::post('/mode-kerja', SwitchWorkspaceModeController::class)->name('workspace-mode.store');
     Route::post('/keluar', LogoutController::class)->name('logout');
 
     // Lembaga & Guru
@@ -135,10 +148,43 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pengguna', ShowUsersController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.index');
+    Route::get('/pengguna/template-excel', DownloadUserTemplateController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.template');
+    Route::post('/pengguna/import-excel', ImportUsersController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.import');
+    Route::post('/pengguna', StoreUserController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.store');
+    Route::get('/pengguna/{user}/edit', EditUserController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.edit');
+    Route::get('/pengguna/{user}', ShowUserDetailController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.show');
+    Route::put('/pengguna/{user}', UpdateUserController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.update');
+    Route::patch('/pengguna/{user}/status', ToggleUserStatusController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.toggle-status');
     Route::get('/administrasi/peran', ShowRolesController::class)
         ->middleware('can:access_control.users.manage')
         ->name('access-control.roles');
+    Route::put('/administrasi/peran', SaveAdministrativeRolesController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('access-control.roles.update');
     Route::get('/administrasi/backup-restore', ShowBackupRestoreController::class)
         ->middleware('can:access_control.users.manage')
         ->name('access-control.backup');
+    Route::post('/administrasi/backup-restore', CreateBackupController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('access-control.backup.store');
+    Route::post('/administrasi/backup-restore/restore', RestoreBackupController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('access-control.backup.restore');
+    Route::get('/administrasi/backup-restore/{filename}', DownloadBackupController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('access-control.backup.download');
 });

@@ -1,11 +1,32 @@
-<x-layouts::app title="Kelola Pengguna">
+<x-layouts::app title="Data Guru & Akun">
     <div class="space-y-4">
-        <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK dan memegang multi-peran">
+        @if (session('status'))
+            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+        @endif
+
+        @if ($errors->has('status') || $errors->has('excel_file'))
+            <x-ui.alert variant="error">{{ $errors->first('status') ?: $errors->first('excel_file') }}</x-ui.alert>
+        @endif
+
+        <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK serta memegang multi-peran">
             <x-slot:actions>
+                <x-ui.button variant="secondary" size="sm" outline onclick="document.getElementById('modal-import-pengguna').showModal()">
+                    Import Excel
+                </x-ui.button>
                 <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-pengguna').showModal()">
                     Tambah Pengguna
                 </x-ui.button>
             </x-slot:actions>
+
+            <form method="GET" action="{{ route('users.index') }}" class="flex flex-wrap items-end gap-2">
+                <div class="w-full max-w-xs">
+                    <x-ui.input label="Cari Guru / Staf" name="q" :value="$search" placeholder="Nama, email, NUPTK, atau NIK..." />
+                </div>
+                <x-ui.button type="submit" variant="neutral" size="sm">Cari</x-ui.button>
+                @if ($search !== '')
+                    <x-ui.button :href="route('users.index')" variant="ghost" size="sm">Reset</x-ui.button>
+                @endif
+            </form>
 
             <x-ui.table zebra>
                 <thead>
@@ -16,15 +37,16 @@
                         <th>NIK</th>
                         <th>Peran</th>
                         <th>Status</th>
+                        <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($users as $account)
+                    @forelse ($users as $account)
                         <tr>
                             <td class="font-medium">{{ $account->name }}</td>
-                            <td>{{ $account->email }}</td>
-                            <td>{{ $account->nuptk ?? '—' }}</td>
-                            <td>{{ $account->nik ?? '—' }}</td>
+                            <td class="text-xs">{{ $account->email }}</td>
+                            <td class="font-mono text-xs">{{ $account->nuptk ?? '—' }}</td>
+                            <td class="font-mono text-xs">{{ $account->nik ?? '—' }}</td>
                             <td>
                                 <div class="flex flex-wrap gap-1">
                                     @forelse ($account->roles as $role)
@@ -41,34 +63,104 @@
                                     <x-ui.badge variant="error" size="xs">Nonaktif</x-ui.badge>
                                 @endif
                             </td>
+                            <td>
+                                <x-ui.dropdown id="aksi-pengguna-{{ $account->id }}" label="Aksi">
+                                    <li>
+                                        <a href="{{ route('users.show', $account) }}">Lihat Detail</a>
+                                    </li>
+                                    <li>
+                                        <a href="{{ route('users.edit', $account) }}">Ubah Data</a>
+                                    </li>
+
+                                    @if ($account->id !== auth()->id())
+                                        <li>
+                                            <form method="POST" action="{{ route('users.toggle-status', $account) }}" class="block p-0">
+                                                @csrf
+                                                @method('PATCH')
+                                                <x-ui.button
+                                                    type="submit"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    class="w-full justify-start font-normal {{ $account->is_active ? 'text-error' : 'text-success' }}"
+                                                >
+                                                    {{ $account->is_active ? 'Nonaktifkan' : 'Aktifkan' }}
+                                                </x-ui.button>
+                                            </form>
+                                        </li>
+                                    @endif
+                                </x-ui.dropdown>
+                            </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center text-xs text-base-content/60">Tidak ada akun pengguna yang cocok dengan pencarian.</td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </x-ui.table>
         </x-ui.card>
 
-        <x-ui.modal id="modal-tambah-pengguna" title="Tambah Akun Guru / Staf (Prototipe)">
-            <div class="space-y-3">
-                <x-ui.input label="Nama Lengkap" name="name" placeholder="Contoh: Ustadz Ahmad Fulan" required />
-                <x-ui.input label="Alamat Email" name="email" type="email" placeholder="wajib diisi untuk reset sandi" required />
+        <x-ui.modal
+            id="modal-tambah-pengguna"
+            title="Tambah Akun Guru / Staf"
+            class="{{ $errors->any() && old('_form') === 'create' ? 'modal-open' : '' }}"
+        >
+            <form method="POST" action="{{ route('users.store') }}" class="space-y-3">
+                @csrf
+                <x-ui.input type="hidden" name="_form" value="create" />
+
+                <x-ui.input label="Nama Lengkap" name="name" :value="old('name')" placeholder="Contoh: Ustadz Ahmad Fulan" required />
+                <x-ui.input label="Alamat Email" name="email" type="email" :value="old('email')" placeholder="Wajib diisi untuk reset sandi" required />
+
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <x-ui.input label="NUPTK (Opsional)" name="nuptk" placeholder="Kosongkan jika belum punya" />
-                    <x-ui.input label="NIK (Opsional)" name="nik" placeholder="16 digit NIK" />
+                    <x-ui.input label="NUPTK (Opsional)" name="nuptk" :value="old('nuptk')" placeholder="Kosongkan jika belum punya" />
+                    <x-ui.input label="NIK (Opsional)" name="nik" :value="old('nik')" placeholder="16 digit NIK" />
                 </div>
-                <div class="space-y-1">
-                    <p class="text-xs font-medium text-base-content">Pilih Peran (Boleh Lebih dari Satu)</p>
-                    @foreach ($roles as $role)
-                        <x-ui.checkbox name="roles[]" :value="$role->slug" :label="$role->name" />
-                    @endforeach
-                </div>
-                <x-ui.alert variant="warning">
-                    Simpan pengguna baru belum disambungkan ke Action penyimpanan karena masih dalam tahap prototipe UI.
+
+                <x-ui.alert variant="info">
+                    Jika kolom kata sandi dikosongkan, kata sandi bawaan akun baru otomatis disetel menjadi <strong>123456@MTspersis23</strong>. Penugasan mapel, wali kelas, dan admin diatur lewat menu masing-masing.
                 </x-ui.alert>
-            </div>
-            <x-slot:actions>
-                <x-ui.button variant="ghost" onclick="document.getElementById('modal-tambah-pengguna').close()">Tutup</x-ui.button>
-                <x-ui.button variant="primary" onclick="document.getElementById('modal-tambah-pengguna').close()">Simpan (Prototipe)</x-ui.button>
-            </x-slot:actions>
+
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <x-ui.input label="Kata Sandi (Opsional)" name="password" type="password" placeholder="Kosongkan untuk sandi bawaan" />
+                    <x-ui.input label="Konfirmasi Kata Sandi" name="password_confirmation" type="password" placeholder="Ulangi jika mengisi sandi khusus" />
+                </div>
+
+                <x-ui.checkbox
+                    name="is_active"
+                    value="1"
+                    label="Akun langsung aktif"
+                    :checked="old('_form') === 'create' ? (bool) old('is_active') : true"
+                />
+
+                <div class="modal-action mt-2 border-t border-base-300 pt-3">
+                    <x-ui.button variant="ghost" onclick="document.getElementById('modal-tambah-pengguna').close()">Batal</x-ui.button>
+                    <x-ui.button type="submit" variant="primary">Simpan Akun</x-ui.button>
+                </div>
+            </form>
+        </x-ui.modal>
+
+        <x-ui.modal id="modal-import-pengguna" title="Import Akun Guru & Staf via Excel">
+            <form method="POST" action="{{ route('users.import') }}" enctype="multipart/form-data" class="space-y-4">
+                @csrf
+                <x-ui.alert variant="info">
+                    Unduh template Excel resmi terlebih dahulu agar format kolom dan peran sesuai. Kata sandi akun baru otomatis disetel menjadi <strong>123456@MTspersis23</strong>.
+                </x-ui.alert>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200/40 p-3">
+                    <span class="text-xs text-base-content/80">1. Unduh template bergaris (.xlsx) terlebih dahulu:</span>
+                    <x-ui.button :href="route('users.template')" variant="secondary" size="xs" outline>
+                        Download Template Excel
+                    </x-ui.button>
+                </div>
+
+                <x-ui.input label="2. Unggah File Excel (.xlsx / .csv)" name="excel_file" type="file" accept=".xlsx,.csv" required />
+
+                <div class="modal-action mt-2 border-t border-base-300 pt-3">
+                    <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-import-pengguna').close()">Tutup</x-ui.button>
+                    <x-ui.button type="submit" variant="primary">Mulai Import Excel</x-ui.button>
+                </div>
+            </form>
         </x-ui.modal>
     </div>
 </x-layouts::app>
