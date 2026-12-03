@@ -74,6 +74,7 @@ class SchoolDataSeeder extends Seeder
                 'nsm' => '121232040000',
                 'npsn' => '121232040168',
                 'mudir' => 'Ustadz Ahmad Fulan, M.Pd.',
+                'mudir_nip' => '198000000000000001',
                 'curriculum_head' => 'Ustadz Hasan Fulan, S.Pd.I.',
                 'address' => 'Kabupaten Bandung, Jawa Barat',
                 'phone' => '(022) 0000-0000',

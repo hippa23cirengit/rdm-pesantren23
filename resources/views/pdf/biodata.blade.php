@@ -55,7 +55,7 @@
                 <p>{{ $activePeriod?->report_place ?? 'Cirengit' }}, {{ $activePeriod?->report_date?->translatedFormat('d F Y') ?? now()->translatedFormat('d F Y') }}</p>
                 <p>Mudir / Kepala Madrasah,</p>
                 <div style="height: 54px;"></div>
-                <p><strong>{{ $school->mudir ?? '....................................' }}</strong></p>
+                <p><strong>{{ $school->mudir ?? '....................................' }}</strong>@if ($school->mudir_nip)<br><span style="font-size: 9.5pt;">NIP. {{ $school->mudir_nip }}</span>@endif</p>
             </div>
             <div style="clear: both;"></div>
         </div>

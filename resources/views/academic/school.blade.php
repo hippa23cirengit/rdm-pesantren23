@@ -31,6 +31,7 @@
                     <x-ui.input label="NSM" name="nsm" :value="old('nsm', $school->nsm)" />
                     <x-ui.input label="NPSN" name="npsn" :value="old('npsn', $school->npsn)" />
                     <x-ui.input label="Mudir / Kepala Madrasah" name="mudir" :value="old('mudir', $school->mudir)" />
+                    <x-ui.input label="NIP Kepala Madrasah (Opsional)" name="mudir_nip" :value="old('mudir_nip', $school->mudir_nip)" placeholder="Kosongkan jika belum ada NIP" />
                     <x-ui.input label="Waka Kurikulum" name="curriculum_head" :value="old('curriculum_head', $school->curriculum_head)" />
                     <x-ui.input label="Nomor Telepon" name="phone" :value="old('phone', $school->phone)" />
                 </div>

@@ -21,6 +21,7 @@ it('menyimpan profil madrasah dan pengaturan periode akademik ke database', func
             'nsm' => '121232049999',
             'npsn' => '20299999',
             'mudir' => 'Ustadz Mahmud Fulan',
+            'mudir_nip' => '197501012005011001',
             'curriculum_head' => 'Ustadz Karim Fulan',
             'address' => 'Jl. Contoh No. 23',
             'phone' => '022-1234567',
@@ -28,7 +29,14 @@ it('menyimpan profil madrasah dan pengaturan periode akademik ke database', func
         ->assertRedirect(route('academic.school'));
 
     expect(SchoolProfile::current()->name)->toBe('MTs Contoh Terpadu')
-        ->and(SchoolProfile::current()->mudir)->toBe('Ustadz Mahmud Fulan');
+        ->and(SchoolProfile::current()->mudir)->toBe('Ustadz Mahmud Fulan')
+        ->and(SchoolProfile::current()->mudir_nip)->toBe('197501012005011001');
+
+    $this->actingAs($proktor)
+        ->get(route('academic.school'))
+        ->assertOk()
+        ->assertSee('NIP Kepala Madrasah')
+        ->assertSee('197501012005011001');
 
     $this->actingAs($proktor)
         ->post(route('academic.periods.store'), [

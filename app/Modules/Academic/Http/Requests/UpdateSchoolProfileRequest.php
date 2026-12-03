@@ -21,6 +21,7 @@ class UpdateSchoolProfileRequest extends FormRequest
             'nsm' => ['nullable', 'string', 'max:30'],
             'npsn' => ['nullable', 'string', 'max:30'],
             'mudir' => ['nullable', 'string', 'max:120'],
+            'mudir_nip' => ['nullable', 'string', 'max:30'],
             'curriculum_head' => ['nullable', 'string', 'max:120'],
             'address' => ['nullable', 'string', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],
