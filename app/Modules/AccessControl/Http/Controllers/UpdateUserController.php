@@ -13,14 +13,32 @@ class UpdateUserController
     {
         $validated = $request->validated();
 
-        $updated = $action->execute($request->user(), $user, [
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'nuptk' => $validated['nuptk'] ?? null,
-            'nik' => $validated['nik'] ?? null,
-            'password' => $validated['password'] ?? null,
-            'is_active' => $request->boolean('is_active'),
-        ]);
+        if ($user->isLockedSuperAdmin()) {
+            $payload = [
+                'name' => $validated['name'],
+            ];
+
+            foreach (['email', 'nuptk', 'nik', 'password'] as $field) {
+                if ($request->exists($field)) {
+                    $payload[$field] = $validated[$field] ?? null;
+                }
+            }
+
+            if ($request->exists('is_active')) {
+                $payload['is_active'] = $request->boolean('is_active');
+            }
+        } else {
+            $payload = [
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'nuptk' => $validated['nuptk'] ?? null,
+                'nik' => $validated['nik'] ?? null,
+                'password' => $validated['password'] ?? null,
+                'is_active' => $request->boolean('is_active'),
+            ];
+        }
+
+        $updated = $action->execute($request->user(), $user, $payload);
 
         return redirect()
             ->route('users.index')

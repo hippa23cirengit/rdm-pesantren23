@@ -71,9 +71,16 @@ class ImportUsersAction
             $defaultHash = Hash::make(User::DEFAULT_PASSWORD);
 
             foreach ($parsedRows as $item) {
-                $existing = User::query()->where('email', $item['email'])->first();
+                $existing = User::query()
+                    ->where('email', $item['email'])
+                    ->when($item['nuptk'] !== null, static fn ($q) => $q->orWhere('nuptk', $item['nuptk']))
+                    ->first();
 
                 if ($existing === null) {
+                    if ($item['nuptk'] === User::SUPERADMIN_NUPTK) {
+                        continue;
+                    }
+
                     User::query()->create([
                         'name' => $item['name'],
                         'email' => $item['email'],
@@ -83,6 +90,11 @@ class ImportUsersAction
                         'is_active' => $item['is_active'],
                     ]);
                     $created++;
+                } elseif ($existing->isLockedSuperAdmin()) {
+                    $existing->update([
+                        'name' => $item['name'],
+                    ]);
+                    $updated++;
                 } else {
                     $existing->update([
                         'name' => $item['name'],

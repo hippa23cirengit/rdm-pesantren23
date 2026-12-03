@@ -22,6 +22,8 @@ class User extends Authenticatable
 
     public const DEFAULT_PASSWORD = '123456@MTspersis23';
 
+    public const SUPERADMIN_NUPTK = '121232040168';
+
     /**
      * Cache daftar slug izin per instance selama satu siklus request.
      *
@@ -113,6 +115,14 @@ class User extends Authenticatable
     public function flushPermissionCache(): void
     {
         $this->cachedPermissionSlugs = null;
+    }
+
+    /**
+     * Tentukan apakah akun ini merupakan Super Admin Tunggal berbasis NPSN sekolah yang dikunci.
+     */
+    public function isLockedSuperAdmin(): bool
+    {
+        return $this->nuptk === self::SUPERADMIN_NUPTK;
     }
 
     public function sendPasswordResetNotification($token): void
