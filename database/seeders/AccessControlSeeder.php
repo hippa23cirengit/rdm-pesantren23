@@ -43,10 +43,36 @@ class AccessControlSeeder extends Seeder
 
         $roles = [
             [
+                'slug' => 'superadmin',
+                'name' => 'Super Admin',
+                'description' => 'Admin utama aplikasi untuk seluruh pengaturan lembaga, data master, akun pengguna, dan monitoring.',
+                'permissions' => [
+                    'access_control.users.manage',
+                    'academic.settings.manage',
+                    'academic.subjects.manage',
+                    'students.records.manage',
+                    'grading.scores.unlock',
+                    'homeroom.progress.view',
+                    'homeroom.extracurricular.manage',
+                    'report_cards.ledger.view',
+                    'report_cards.pdf.export',
+                ],
+            ],
+            [
                 'slug' => 'proktor',
                 'name' => 'Proktor / Kepala TU',
-                'description' => 'Mengelola konfigurasi akademik, data master, akun, dan kontrol kunci nilai.',
-                'permissions' => array_keys($permissionIdsBySlug),
+                'description' => 'Mengelola konfigurasi akademik, data master, akun, status nilai, dan cetak rapor.',
+                'permissions' => [
+                    'access_control.users.manage',
+                    'academic.settings.manage',
+                    'academic.subjects.manage',
+                    'students.records.manage',
+                    'grading.scores.unlock',
+                    'homeroom.progress.view',
+                    'homeroom.extracurricular.manage',
+                    'report_cards.ledger.view',
+                    'report_cards.pdf.export',
+                ],
             ],
             [
                 'slug' => 'guru_mapel',

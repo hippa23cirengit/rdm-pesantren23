@@ -29,7 +29,7 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'login.required' => 'Email, NUPTK, atau NIK wajib diisi.',
+            'login.required' => 'Email, NUPTK, NIK, atau NPSN wajib diisi.',
             'login.string' => 'Identitas masuk harus berupa teks.',
             'login.max' => 'Identitas masuk maksimal 255 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',

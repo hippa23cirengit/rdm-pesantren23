@@ -11,6 +11,11 @@ class UserPolicy
         return $actor->hasPermission('access_control.users.manage');
     }
 
+    public function view(User $actor, User $target): bool
+    {
+        return $actor->hasPermission('access_control.users.manage');
+    }
+
     public function create(User $actor): bool
     {
         return $actor->hasPermission('access_control.users.manage');

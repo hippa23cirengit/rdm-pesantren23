@@ -5,18 +5,30 @@ namespace App\Modules\AccessControl\Queries;
 use App\Models\User;
 use App\Modules\AccessControl\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\File;
 
 class UserListQuery
 {
     /**
-     * Ambil daftar pengguna beserta peran aktifnya.
+     * Ambil daftar pengguna beserta peran aktifnya dengan filter pencarian opsional.
      *
      * @return Collection<int, User>
      */
-    public function users(): Collection
+    public function users(?string $search = null): Collection
     {
+        $keyword = trim((string) $search);
+
         return User::query()
             ->with('roles:id,slug,name')
+            ->when($keyword !== '', function ($query) use ($keyword): void {
+                $like = '%'.$keyword.'%';
+                $query->where(function ($subQuery) use ($like): void {
+                    $subQuery->where('name', 'like', $like)
+                        ->orWhere('email', 'like', $like)
+                        ->orWhere('nuptk', 'like', $like)
+                        ->orWhere('nik', 'like', $like);
+                });
+            })
             ->orderBy('name')
             ->get();
     }
@@ -35,15 +47,37 @@ class UserListQuery
     }
 
     /**
-     * Data contoh daftar arsip backup untuk prototipe Administrasi.
+     * Baca daftar arsip backup `.rdm` yang tersimpan pada penyimpanan lokal aplikasi.
      *
      * @return list<array<string, string>>
      */
     public function backupArchives(): array
     {
-        return [
-            ['filename' => 'rdm-persis23-2025-12-01-2200.rdm', 'created_at' => '01 Desember 2025, 22:00', 'size' => '1.8 MB', 'creator' => 'Proktor Contoh'],
-            ['filename' => 'rdm-persis23-2025-11-15-1830.rdm', 'created_at' => '15 November 2025, 18:30', 'size' => '1.4 MB', 'creator' => 'Proktor Contoh'],
-        ];
+        $directory = storage_path('app/backups');
+        if (! File::isDirectory($directory)) {
+            return [];
+        }
+
+        $files = collect(File::files($directory))
+            ->filter(static fn ($file): bool => str_ends_with($file->getFilename(), '.rdm'))
+            ->sortByDesc(static fn ($file): int => $file->getMTime())
+            ->values();
+
+        return $files->map(static function ($file): array {
+            $decoded = json_decode((string) File::get($file->getPathname()), true);
+            $bytes = $file->getSize();
+            $sizeLabel = $bytes >= 1024 * 1024
+                ? number_format($bytes / (1024 * 1024), 2).' MB'
+                : number_format(max(1, $bytes) / 1024, 1).' KB';
+
+            return [
+                'filename' => $file->getFilename(),
+                'created_at' => date('d/m/Y H:i', $file->getMTime()),
+                'size' => $sizeLabel,
+                'creator' => is_array($decoded) && isset($decoded['created_by'])
+                    ? (string) $decoded['created_by']
+                    : 'Administrator',
+            ];
+        })->all();
     }
 }

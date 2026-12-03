@@ -21,6 +21,25 @@ class DatabaseSeeder extends Seeder
             AccessControlSeeder::class,
         ]);
 
+        $defaultPassword = Hash::make(User::DEFAULT_PASSWORD);
+
+        // Akun Super Admin utama menggunakan NPSN madrasah (dapat digunakan proktor/admin aplikasi).
+        $superadmin = User::query()->firstOrCreate(
+            ['email' => 'superadmin@contoh.test'],
+            [
+                'name' => 'Super Admin MTs Persis 23',
+                'nuptk' => '121232040168',
+                'nik' => null,
+                'password' => $defaultPassword,
+                'is_active' => true,
+            ],
+        );
+
+        $superadminRole = Role::query()->where('slug', 'superadmin')->first();
+        if ($superadminRole !== null) {
+            $superadmin->roles()->sync([$superadminRole->id]);
+        }
+
         // Akun pengembang fiktif (bukan data asli madrasah) untuk pengujian lokal.
         $proktor = User::query()->firstOrCreate(
             ['email' => 'proktor@contoh.test'],
@@ -28,14 +47,14 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Proktor Contoh',
                 'nuptk' => '9000000000000001',
                 'nik' => '3200000000000001',
-                'password' => Hash::make('password'),
+                'password' => $defaultPassword,
                 'is_active' => true,
             ],
         );
 
         $proktorRole = Role::query()->where('slug', 'proktor')->first();
         if ($proktorRole !== null) {
-            $proktor->roles()->syncWithoutDetaching([$proktorRole->id]);
+            $proktor->roles()->sync([$proktorRole->id]);
         }
 
         // Akun contoh Guru Mapel merangkap Wali Kelas (bukan data asli madrasah).
@@ -45,14 +64,35 @@ class DatabaseSeeder extends Seeder
                 'name' => 'Ustadz Salman Fulan',
                 'nuptk' => '9000000000000002',
                 'nik' => '3200000000000002',
-                'password' => Hash::make('password'),
+                'password' => $defaultPassword,
                 'is_active' => true,
             ],
         );
 
         $guruWalasRoles = Role::query()->whereIn('slug', ['guru_mapel', 'wali_kelas'])->pluck('id');
         if ($guruWalasRoles->isNotEmpty()) {
-            $guruWalas->roles()->syncWithoutDetaching($guruWalasRoles->all());
+            $guruWalas->roles()->sync($guruWalasRoles->all());
         }
+
+        // Akun contoh Guru yang juga ditugaskan menjadi Admin RDM (multi-mode).
+        $guruAdmin = User::query()->firstOrCreate(
+            ['email' => 'guru.admin@contoh.test'],
+            [
+                'name' => 'Ustadz Hasan Fulan',
+                'nuptk' => '9000000000000003',
+                'nik' => '3200000000000003',
+                'password' => $defaultPassword,
+                'is_active' => true,
+            ],
+        );
+
+        $guruAdminRoles = Role::query()->whereIn('slug', ['proktor', 'guru_mapel'])->pluck('id');
+        if ($guruAdminRoles->isNotEmpty()) {
+            $guruAdmin->roles()->sync($guruAdminRoles->all());
+        }
+
+        $this->call([
+            SchoolDataSeeder::class,
+        ]);
     }
 }
