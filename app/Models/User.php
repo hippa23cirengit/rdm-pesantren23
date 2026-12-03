@@ -20,6 +20,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    public const DEFAULT_PASSWORD = '123456@MTspersis23';
+
     /**
      * Cache daftar slug izin per instance selama satu siklus request.
      *
