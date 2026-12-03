@@ -5,7 +5,7 @@ namespace App\Modules\Academic\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable(['name', 'nsm', 'npsn', 'mudir', 'curriculum_head', 'address', 'phone'])]
+#[Fillable(['name', 'nsm', 'npsn', 'mudir', 'mudir_nip', 'curriculum_head', 'address', 'phone'])]
 class SchoolProfile extends Model
 {
     /**
