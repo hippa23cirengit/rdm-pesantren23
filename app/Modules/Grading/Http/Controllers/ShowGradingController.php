@@ -2,13 +2,13 @@
 
 namespace App\Modules\Grading\Http\Controllers;
 
-use App\Modules\Grading\Queries\GradingPrototypeQuery;
+use App\Modules\Grading\Queries\GradingQuery;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
 class ShowGradingController
 {
-    public function __invoke(Request $request, GradingPrototypeQuery $query): View
+    public function __invoke(Request $request, GradingQuery $query): View
     {
         $subject = $request->query('mapel');
         $classroom = $request->query('kelas');
@@ -16,7 +16,8 @@ class ShowGradingController
 
         return view('grading.index', $query->get(
             subjectCode: is_string($subject) ? $subject : null,
-            classroom: is_string($classroom) ? $classroom : null,
+            classroomName: is_string($classroom) ? $classroom : null,
+            user: $request->user(),
             tab: is_string($tab) ? $tab : null,
         ));
     }

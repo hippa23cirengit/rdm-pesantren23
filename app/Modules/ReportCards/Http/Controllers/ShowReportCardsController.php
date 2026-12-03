@@ -2,13 +2,21 @@
 
 namespace App\Modules\ReportCards\Http\Controllers;
 
-use App\Modules\ReportCards\Queries\ReportCardsPrototypeQuery;
+use App\Modules\ReportCards\Queries\ReportCardsQuery;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 
 class ShowReportCardsController
 {
-    public function __invoke(ReportCardsPrototypeQuery $query): View
+    public function __invoke(Request $request, ReportCardsQuery $query): View
     {
-        return view('report-cards.index', $query->get());
+        $classroomId = $request->integer('kelas') ?: null;
+        $previewStudentId = $request->integer('santri') ?: null;
+
+        return view('report-cards.index', $query->get(
+            $request->user(),
+            $classroomId,
+            $previewStudentId,
+        ));
     }
 }

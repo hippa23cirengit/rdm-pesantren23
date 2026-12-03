@@ -1,10 +1,25 @@
 <?php
 
+use App\Modules\Academic\Http\Controllers\DeleteSubjectGroupController;
+use App\Modules\Academic\Http\Controllers\DownloadSubjectTemplateController;
+use App\Modules\Academic\Http\Controllers\EditSubjectController;
+use App\Modules\Academic\Http\Controllers\EditSubjectGroupController;
+use App\Modules\Academic\Http\Controllers\ImportSubjectsController;
+use App\Modules\Academic\Http\Controllers\SaveAcademicPeriodController;
+use App\Modules\Academic\Http\Controllers\SaveClassroomHomeroomsController;
+use App\Modules\Academic\Http\Controllers\SaveTeachingAssignmentsController;
 use App\Modules\Academic\Http\Controllers\ShowAcademicController;
 use App\Modules\Academic\Http\Controllers\ShowClassroomsController;
 use App\Modules\Academic\Http\Controllers\ShowSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\ShowSubjectsController;
 use App\Modules\Academic\Http\Controllers\ShowTeachingAssignmentsController;
+use App\Modules\Academic\Http\Controllers\StoreClassroomController;
+use App\Modules\Academic\Http\Controllers\StoreSubjectController;
+use App\Modules\Academic\Http\Controllers\StoreSubjectGroupController;
+use App\Modules\Academic\Http\Controllers\UpdatePrintSettingsController;
+use App\Modules\Academic\Http\Controllers\UpdateSchoolProfileController;
+use App\Modules\Academic\Http\Controllers\UpdateSubjectController;
+use App\Modules\Academic\Http\Controllers\UpdateSubjectGroupController;
 use App\Modules\AccessControl\Http\Controllers\CreateBackupController;
 use App\Modules\AccessControl\Http\Controllers\DownloadBackupController;
 use App\Modules\AccessControl\Http\Controllers\DownloadUserTemplateController;
@@ -28,11 +43,29 @@ use App\Modules\AccessControl\Http\Controllers\StoreUserController;
 use App\Modules\AccessControl\Http\Controllers\SwitchWorkspaceModeController;
 use App\Modules\AccessControl\Http\Controllers\ToggleUserStatusController;
 use App\Modules\AccessControl\Http\Controllers\UpdateUserController;
+use App\Modules\Grading\Http\Controllers\DeleteSumatifAssessmentController;
+use App\Modules\Grading\Http\Controllers\ExportSasExcelController;
+use App\Modules\Grading\Http\Controllers\ExportSumatifExcelController;
+use App\Modules\Grading\Http\Controllers\ImportSumatifScoresController;
+use App\Modules\Grading\Http\Controllers\ImportTermExamScoresController;
+use App\Modules\Grading\Http\Controllers\SaveSumatifScoresController;
+use App\Modules\Grading\Http\Controllers\SaveTermExamScoresController;
 use App\Modules\Grading\Http\Controllers\ShowGradingController;
 use App\Modules\Grading\Http\Controllers\ShowGradingSasController;
 use App\Modules\Grading\Http\Controllers\ShowGradingStatusController;
 use App\Modules\Grading\Http\Controllers\ShowGradingSumatifController;
 use App\Modules\Grading\Http\Controllers\ShowGradingWeightsController;
+use App\Modules\Grading\Http\Controllers\StoreSumatifAssessmentController;
+use App\Modules\Grading\Http\Controllers\SubmitAssignmentScoresController;
+use App\Modules\Grading\Http\Controllers\UnlockAssignmentScoresController;
+use App\Modules\Grading\Http\Controllers\UpdateAssignmentWeightsController;
+use App\Modules\Homeroom\Http\Controllers\DeleteStudentAchievementController;
+use App\Modules\Homeroom\Http\Controllers\EditExtracurricularController;
+use App\Modules\Homeroom\Http\Controllers\EditHomeroomStudentController;
+use App\Modules\Homeroom\Http\Controllers\EnrollExtracurricularStudentController;
+use App\Modules\Homeroom\Http\Controllers\SaveAttendancesAndPersonalitiesController;
+use App\Modules\Homeroom\Http\Controllers\SaveExtracurricularScoresController;
+use App\Modules\Homeroom\Http\Controllers\SaveHomeroomNotesController;
 use App\Modules\Homeroom\Http\Controllers\ShowExtracurricularDutyController;
 use App\Modules\Homeroom\Http\Controllers\ShowExtracurricularsController;
 use App\Modules\Homeroom\Http\Controllers\ShowHomeroomAchievementsController;
@@ -40,12 +73,31 @@ use App\Modules\Homeroom\Http\Controllers\ShowHomeroomAttendanceController;
 use App\Modules\Homeroom\Http\Controllers\ShowHomeroomController;
 use App\Modules\Homeroom\Http\Controllers\ShowHomeroomNotesController;
 use App\Modules\Homeroom\Http\Controllers\ShowHomeroomStudentsController;
+use App\Modules\Homeroom\Http\Controllers\StoreExtracurricularController;
+use App\Modules\Homeroom\Http\Controllers\StoreStudentAchievementController;
+use App\Modules\Homeroom\Http\Controllers\UpdateExtracurricularController;
+use App\Modules\Homeroom\Http\Controllers\UpdateHomeroomStudentController;
+use App\Modules\ReportCards\Http\Controllers\ExportClassroomLedgerExcelController;
+use App\Modules\ReportCards\Http\Controllers\PrintBatchReportCardsController;
+use App\Modules\ReportCards\Http\Controllers\PrintClassroomBiodataController;
+use App\Modules\ReportCards\Http\Controllers\PrintClassroomCoversController;
+use App\Modules\ReportCards\Http\Controllers\PrintClassroomLedgerController;
+use App\Modules\ReportCards\Http\Controllers\PrintStudentReportCardController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
+use App\Modules\Students\Http\Controllers\DownloadStudentTemplateController;
+use App\Modules\Students\Http\Controllers\EditStudentController;
+use App\Modules\Students\Http\Controllers\ImportStudentsController;
+use App\Modules\Students\Http\Controllers\PromoteStudentsController;
+use App\Modules\Students\Http\Controllers\RecordStudentMutationController;
 use App\Modules\Students\Http\Controllers\ShowAlumniMutationsController;
+use App\Modules\Students\Http\Controllers\ShowStudentDetailController;
 use App\Modules\Students\Http\Controllers\ShowStudentPromotionsController;
 use App\Modules\Students\Http\Controllers\ShowStudentsController;
 use App\Modules\Students\Http\Controllers\ShowStudentTransfersController;
+use App\Modules\Students\Http\Controllers\StoreStudentController;
+use App\Modules\Students\Http\Controllers\TransferStudentController;
+use App\Modules\Students\Http\Controllers\UpdateStudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -69,32 +121,101 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/lembaga/profil', ShowSchoolProfileController::class)
         ->middleware('can:academic.settings.manage')
         ->name('academic.school');
+    Route::put('/lembaga/profil', UpdateSchoolProfileController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.school.update');
     Route::get('/akademik', ShowAcademicController::class)
         ->middleware('can:academic.settings.manage')
         ->name('academic.index');
+    Route::post('/akademik/periode', SaveAcademicPeriodController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.store');
     Route::get('/lembaga/mapel', ShowSubjectsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects');
+    Route::get('/lembaga/mapel/template-excel', DownloadSubjectTemplateController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.template');
+    Route::post('/lembaga/mapel/import-excel', ImportSubjectsController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.import');
+    Route::post('/lembaga/mapel', StoreSubjectController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.store');
+    Route::get('/lembaga/mapel/{subject}/edit', EditSubjectController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.edit');
+    Route::put('/lembaga/mapel/{subject}', UpdateSubjectController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.update');
+    Route::post('/lembaga/kelompok-mapel', StoreSubjectGroupController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subject-groups.store');
+    Route::get('/lembaga/kelompok-mapel/{subjectGroup}/edit', EditSubjectGroupController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subject-groups.edit');
+    Route::put('/lembaga/kelompok-mapel/{subjectGroup}', UpdateSubjectGroupController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subject-groups.update');
+    Route::delete('/lembaga/kelompok-mapel/{subjectGroup}', DeleteSubjectGroupController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subject-groups.destroy');
     Route::get('/lembaga/kelas', ShowClassroomsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.classrooms');
+    Route::post('/lembaga/kelas', StoreClassroomController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.classrooms.store');
+    Route::put('/lembaga/kelas/wali', SaveClassroomHomeroomsController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.classrooms.homerooms.update');
     Route::get('/guru/mengajar', ShowTeachingAssignmentsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.assignments');
+    Route::put('/guru/mengajar', SaveTeachingAssignmentsController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.assignments.update');
 
     // Santri
     Route::get('/santri', ShowStudentsController::class)
         ->middleware('can:students.records.manage')
         ->name('students.index');
+    Route::get('/santri/template-excel', DownloadStudentTemplateController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.template');
+    Route::post('/santri/import-excel', ImportStudentsController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.import');
+    Route::post('/santri', StoreStudentController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.store');
     Route::get('/santri/pindah-kelas', ShowStudentTransfersController::class)
         ->middleware('can:students.records.manage')
         ->name('students.transfers');
+    Route::post('/santri/pindah-kelas', TransferStudentController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.transfers.store');
     Route::get('/santri/naik-kelas', ShowStudentPromotionsController::class)
         ->middleware('can:students.records.manage')
         ->name('students.promotions');
+    Route::post('/santri/naik-kelas', PromoteStudentsController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.promotions.store');
     Route::get('/santri/alumni-mutasi', ShowAlumniMutationsController::class)
         ->middleware('can:students.records.manage')
         ->name('students.alumni');
+    Route::post('/santri/alumni-mutasi', RecordStudentMutationController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.alumni.store');
+    Route::get('/santri/{student}/edit', EditStudentController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.edit');
+    Route::get('/santri/{student}', ShowStudentDetailController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.show');
+    Route::put('/santri/{student}', UpdateStudentController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.update');
 
     // Penilaian Guru Pengampu (Beranda, Bobot, Penilaian, Sumatif, PAS/SAS)
     Route::get('/penilaian', ShowGradingController::class)
@@ -103,46 +224,133 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/penilaian/bobot', ShowGradingWeightsController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.weights');
+    Route::put('/penilaian/{assignment}/bobot', UpdateAssignmentWeightsController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.weights.update');
     Route::get('/penilaian/sumatif', ShowGradingSumatifController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.sumatif');
+    Route::get('/penilaian/{assignment}/sumatif/export-excel', ExportSumatifExcelController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.export');
+    Route::post('/penilaian/{assignment}/sumatif/import-excel', ImportSumatifScoresController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.import');
+    Route::post('/penilaian/{assignment}/sumatif/kolom', StoreSumatifAssessmentController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.assessments.store');
+    Route::put('/penilaian/{assignment}/sumatif', SaveSumatifScoresController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.save');
+    Route::delete('/penilaian/{assignment}/sumatif/{assessment}', DeleteSumatifAssessmentController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.assessments.destroy');
     Route::get('/penilaian/sas', ShowGradingSasController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.sas');
+    Route::get('/penilaian/{assignment}/sas/export-excel', ExportSasExcelController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sas.export');
+    Route::post('/penilaian/{assignment}/sas/import-excel', ImportTermExamScoresController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sas.import');
+    Route::put('/penilaian/{assignment}/sas', SaveTermExamScoresController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sas.save');
+    Route::post('/penilaian/{assignment}/kirim', SubmitAssignmentScoresController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.submit');
 
     // Tugas Tambahan: Ekstrakurikuler & Wali Kelas
     Route::get('/tugas-tambahan/ekstrakurikuler', ShowExtracurricularDutyController::class)
         ->middleware('can:homeroom.extracurricular.manage')
         ->name('homeroom.extracurricular-duty');
+    Route::post('/tugas-tambahan/ekstrakurikuler/{extracurricular}/peserta', EnrollExtracurricularStudentController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurricular-duty.enroll');
+    Route::put('/tugas-tambahan/ekstrakurikuler/{extracurricular}/nilai', SaveExtracurricularScoresController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurricular-duty.save');
     Route::get('/wali-kelas', ShowHomeroomController::class)
         ->middleware('can:homeroom.progress.view')
         ->name('homeroom.index');
     Route::get('/wali-kelas/santri', ShowHomeroomStudentsController::class)
         ->middleware('can:homeroom.progress.view')
         ->name('homeroom.students');
+    Route::get('/wali-kelas/santri/{student}/edit', EditHomeroomStudentController::class)
+        ->middleware('can:homeroom.progress.view')
+        ->name('homeroom.students.edit');
+    Route::put('/wali-kelas/santri/{student}', UpdateHomeroomStudentController::class)
+        ->middleware('can:homeroom.progress.view')
+        ->name('homeroom.students.update');
     Route::get('/wali-kelas/absensi-kepribadian', ShowHomeroomAttendanceController::class)
         ->middleware('can:homeroom.attendance.manage')
         ->name('homeroom.attendance');
+    Route::put('/wali-kelas/absensi-kepribadian', SaveAttendancesAndPersonalitiesController::class)
+        ->middleware('can:homeroom.attendance.manage')
+        ->name('homeroom.attendance.save');
     Route::get('/wali-kelas/prestasi', ShowHomeroomAchievementsController::class)
         ->middleware('can:homeroom.progress.view')
         ->name('homeroom.achievements');
+    Route::post('/wali-kelas/prestasi', StoreStudentAchievementController::class)
+        ->middleware('can:homeroom.progress.view')
+        ->name('homeroom.achievements.store');
+    Route::delete('/wali-kelas/prestasi/{achievement}', DeleteStudentAchievementController::class)
+        ->middleware('can:homeroom.progress.view')
+        ->name('homeroom.achievements.destroy');
     Route::get('/wali-kelas/catatan', ShowHomeroomNotesController::class)
         ->middleware('can:homeroom.notes.edit')
         ->name('homeroom.notes');
+    Route::put('/wali-kelas/catatan', SaveHomeroomNotesController::class)
+        ->middleware('can:homeroom.notes.edit')
+        ->name('homeroom.notes.save');
 
     // Rapor
     Route::get('/rapor/ekstrakurikuler', ShowExtracurricularsController::class)
         ->middleware('can:homeroom.extracurricular.manage')
         ->name('homeroom.extracurriculars');
+    Route::post('/rapor/ekstrakurikuler', StoreExtracurricularController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurriculars.store');
+    Route::get('/rapor/ekstrakurikuler/{extracurricular}/edit', EditExtracurricularController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurriculars.edit');
+    Route::put('/rapor/ekstrakurikuler/{extracurricular}', UpdateExtracurricularController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurriculars.update');
     Route::get('/rapor/pengaturan-cetak', ShowReportSettingsController::class)
         ->middleware('can:academic.settings.manage')
         ->name('report-cards.settings');
+    Route::put('/rapor/pengaturan-cetak', UpdatePrintSettingsController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('report-cards.settings.update');
     Route::get('/rapor/status-nilai', ShowGradingStatusController::class)
         ->middleware('can:homeroom.progress.view')
         ->name('grading.status');
+    Route::post('/rapor/status-nilai/{assignment}/buka-kunci', UnlockAssignmentScoresController::class)
+        ->middleware('can:grading.scores.unlock')
+        ->name('grading.unlock');
     Route::get('/rapor', ShowReportCardsController::class)
         ->middleware('can:report_cards.ledger.view')
         ->name('report-cards.index');
+    Route::get('/rapor/cetak/santri/{student}', PrintStudentReportCardController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.student');
+    Route::get('/rapor/cetak/kelas/{classroom}/rapor', PrintBatchReportCardsController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.batch');
+    Route::get('/rapor/cetak/kelas/{classroom}/sampul', PrintClassroomCoversController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.covers');
+    Route::get('/rapor/cetak/kelas/{classroom}/biodata', PrintClassroomBiodataController::class)
+        ->middleware('can:report_cards.pdf.export')
+        ->name('report-cards.print.biodata');
+    Route::get('/rapor/cetak/kelas/{classroom}/leger', PrintClassroomLedgerController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.print.ledger');
+    Route::get('/rapor/export/kelas/{classroom}/leger.xlsx', ExportClassroomLedgerExcelController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.export.ledger');
 
     // Pengguna & Administrasi
     Route::get('/pengguna', ShowUsersController::class)

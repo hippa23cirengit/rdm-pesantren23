@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Modules\Grading\Queries;
+
+use App\Models\User;
+use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Grading\Models\FinalGrade;
+use App\Modules\Grading\Models\SumatifScore;
+use App\Modules\Grading\Models\TermExamScore;
+use App\Modules\Students\Models\StudentEnrollment;
+
+class GradingQuery
+{
+    /**
+     * Ambil seluruh konteks penugasan mengajar, kolom sumatif, nilai PTS/PAS, dan rekap HPA santri.
+     *
+     * @return array<string, mixed>
+     */
+    public function get(
+        ?string $subjectCode = null,
+        ?string $classroomName = null,
+        ?User $user = null,
+        ?string $tab = null,
+    ): array {
+        $activePeriod = AcademicPeriod::active();
+        $activeTab = $tab === 'beranda' ? 'beranda' : 'penilaian';
+
+        if ($activePeriod === null) {
+            return [
+                'activePeriod' => null,
+                'activeTab' => $activeTab,
+                'assignments' => collect(),
+                'activeAssignment' => null,
+                'assessments' => collect(),
+                'rows' => collect(),
+                'canEdit' => false,
+            ];
+        }
+
+        $assignmentsQuery = TeachingAssignment::query()
+            ->where('academic_period_id', $activePeriod->id)
+            ->whereNotNull('teacher_id')
+            ->with(['subject:id,code,name,kkm', 'classroom:id,name,grade_level', 'teacher:id,name']);
+
+        $canManageAll = $user?->can('academic.subjects.manage') ?? false;
+        if ($user !== null && ! $canManageAll) {
+            $assignmentsQuery->where('teacher_id', $user->id);
+        }
+
+        $assignments = $assignmentsQuery->get()->sortBy(static fn (TeachingAssignment $item): string => sprintf(
+            '%s-%s',
+            $item->classroom?->name ?? '',
+            $item->subject?->name ?? '',
+        ))->values();
+
+        if ($assignments->isEmpty() && $user !== null && $user->can('homeroom.progress.view')) {
+            $assignments = TeachingAssignment::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->whereNotNull('teacher_id')
+                ->with(['subject:id,code,name,kkm', 'classroom:id,name,grade_level', 'teacher:id,name'])
+                ->get();
+        }
+
+        $activeAssignment = null;
+        if ($subjectCode !== null && $classroomName !== null) {
+            $activeAssignment = $assignments->first(static fn (TeachingAssignment $item): bool => $item->subject?->code === $subjectCode
+                && $item->classroom?->name === $classroomName);
+        }
+        $activeAssignment ??= $assignments->first();
+
+        if ($activeAssignment === null) {
+            return [
+                'activePeriod' => $activePeriod,
+                'activeTab' => $activeTab,
+                'assignments' => $assignments,
+                'activeAssignment' => null,
+                'assessments' => collect(),
+                'rows' => collect(),
+                'canEdit' => false,
+            ];
+        }
+
+        $assessments = $activeAssignment->sumatifAssessments()->get();
+        $assessmentIds = $assessments->pluck('id')->all();
+
+        $enrollments = StudentEnrollment::query()
+            ->where('academic_period_id', $activePeriod->id)
+            ->where('classroom_id', $activeAssignment->classroom_id)
+            ->where('is_active', true)
+            ->whereHas('student', static fn ($q) => $q->where('status', 'active'))
+            ->with('student:id,nis,nisn,name,gender')
+            ->get()
+            ->sortBy(static fn (StudentEnrollment $enrollment): string => $enrollment->student?->name ?? '')
+            ->values();
+
+        $studentIds = $enrollments->pluck('student_id')->all();
+
+        $sumatifScores = $assessmentIds === [] || $studentIds === []
+            ? collect()
+            : SumatifScore::query()
+                ->whereIn('sumatif_assessment_id', $assessmentIds)
+                ->whereIn('student_id', $studentIds)
+                ->get()
+                ->groupBy('student_id');
+
+        $termExamScores = $studentIds === []
+            ? collect()
+            : TermExamScore::query()
+                ->where('teaching_assignment_id', $activeAssignment->id)
+                ->whereIn('student_id', $studentIds)
+                ->get()
+                ->keyBy('student_id');
+
+        $finalGrades = $studentIds === []
+            ? collect()
+            : FinalGrade::query()
+                ->where('teaching_assignment_id', $activeAssignment->id)
+                ->whereIn('student_id', $studentIds)
+                ->get()
+                ->keyBy('student_id');
+
+        $rows = $enrollments->map(static function (StudentEnrollment $enrollment, int $index) use (
+            $assessments,
+            $sumatifScores,
+            $termExamScores,
+            $finalGrades,
+        ): array {
+            $student = $enrollment->student;
+            $studentDaily = $sumatifScores->get($student->id, collect())->keyBy('sumatif_assessment_id');
+            $termExam = $termExamScores->get($student->id);
+            $final = $finalGrades->get($student->id);
+
+            $dailyMap = [];
+            foreach ($assessments as $assessment) {
+                $dailyMap[$assessment->id] = $studentDaily->get($assessment->id)?->score;
+            }
+
+            return [
+                'no' => $index + 1,
+                'student' => $student,
+                'daily_scores' => $dailyMap,
+                'pts' => $termExam?->pts_score,
+                'pas' => $termExam?->pas_score,
+                'rph' => $final?->rph,
+                'hpa' => $final?->hpa,
+                'predicate' => $final?->predicate ?? '—',
+                'is_passed' => (bool) ($final?->is_passed ?? false),
+            ];
+        });
+
+        $canEdit = $user !== null
+            && $user->can('update', $activeAssignment)
+            && $activeAssignment->status !== 'submitted';
+
+        return [
+            'activePeriod' => $activePeriod,
+            'activeTab' => $activeTab,
+            'assignments' => $assignments,
+            'activeAssignment' => $activeAssignment,
+            'assessments' => $assessments,
+            'rows' => $rows,
+            'canEdit' => $canEdit,
+        ];
+    }
+}
