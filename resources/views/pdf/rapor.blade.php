@@ -165,7 +165,7 @@
                 </tr>
                 <tr>
                     <td>( .................................... )</td>
-                    <td><strong>{{ $school->mudir ?? '....................................' }}</strong></td>
+                    <td><strong>{{ $school->mudir ?? '....................................' }}</strong>@if ($school->mudir_nip)<br><span style="font-size: 9.5pt;">NIP. {{ $school->mudir_nip }}</span>@endif</td>
                     <td><strong>{{ $classroom?->homeroomTeacher?->name ?? '....................................' }}</strong></td>
                 </tr>
             </table>

@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Homeroom\Models\Extracurricular;
 use App\Modules\Homeroom\Models\StudentAchievement;
 use App\Modules\Homeroom\Models\StudentAttendance;
@@ -101,11 +102,14 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
     expect(StudentHomeroomNote::query()->where('student_id', $s1->id)->value('note'))
         ->toBe('Pertahankan prestasi dan akhlaq mulia.');
 
+    SchoolProfile::query()->firstOrFail()->update(['mudir_nip' => '197501012005011001']);
+
     // Proktor & Wali Kelas dapat melihat leger, cetak A4, dan ekspor CSV
     $this->actingAs($guruWalas)->get(route('report-cards.print.student', $s1))
         ->assertOk()
         ->assertSee('LAPORAN HASIL BELAJAR SANTRI')
-        ->assertSee('Ahmad Fulan');
+        ->assertSee('Ahmad Fulan')
+        ->assertSee('NIP. 197501012005011001');
     $this->actingAs($guruWalas)->get(route('report-cards.print.batch', $c7a))
         ->assertOk()
         ->assertSee('Pratinjau Cetak Rapor A4');
@@ -114,7 +118,8 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertSee('RAPOR PESERTA DIDIK');
     $this->actingAs($guruWalas)->get(route('report-cards.print.biodata', $c7a))
         ->assertOk()
-        ->assertSee('IDENTITAS PESERTA DIDIK');
+        ->assertSee('IDENTITAS PESERTA DIDIK')
+        ->assertSee('NIP. 197501012005011001');
     $this->actingAs($proktor)->get(route('report-cards.print.ledger', $c7a))
         ->assertOk()
         ->assertSee('LEGER NILAI RAPOR');
