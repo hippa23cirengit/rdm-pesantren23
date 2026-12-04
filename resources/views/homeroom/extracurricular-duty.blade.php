@@ -101,7 +101,10 @@
                                             variant="ghost"
                                             size="xs"
                                             class="text-error"
-                                            onclick="if (confirm('Keluarkan santri ini dari ekstrakurikuler?')) document.getElementById('hapus-peserta-ekskul-{{ $member->id }}').submit()"
+                                            data-confirm-target="hapus-peserta-ekskul-{{ $member->id }}"
+                                            data-confirm="Keluarkan {{ $member->student?->name ?? 'santri ini' }} dari {{ $activeExtracurricular->name }}?"
+                                            data-confirm-title="Keluarkan Peserta Ekskul"
+                                            data-confirm-label="Ya, Keluarkan"
                                         >
                                             Keluarkan
                                         </x-ui.button>

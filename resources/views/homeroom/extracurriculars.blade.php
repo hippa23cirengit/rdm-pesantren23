@@ -71,7 +71,13 @@
                                             Edit
                                         </x-ui.button>
                                         @if ($item->records_count === 0)
-                                            <form method="POST" action="{{ route('homeroom.extracurriculars.destroy', $item) }}" onsubmit="return confirm('Hapus ekstrakurikuler {{ $item->name }}?')">
+                                            <form
+                                                method="POST"
+                                                action="{{ route('homeroom.extracurriculars.destroy', $item) }}"
+                                                data-confirm="Hapus ekstrakurikuler {{ $item->name }}?"
+                                                data-confirm-title="Hapus Ekstrakurikuler"
+                                                data-confirm-label="Ya, Hapus"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="error" size="xs" outline icon="trash">

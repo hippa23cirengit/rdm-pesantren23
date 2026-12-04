@@ -42,7 +42,16 @@
             </x-ui.card>
 
             <x-ui.card title="Restore Data" subtitle="Unggah file .rdm hasil unduhan untuk memulihkan data" icon="upload">
-                <form method="POST" action="{{ route('access-control.backup.restore') }}" enctype="multipart/form-data" class="space-y-3" onsubmit="return confirm('Pulihkan data dari file cadangan? Data akademik, santri, dan nilai saat ini akan ditimpa.')">
+                <form
+                method="POST"
+                action="{{ route('access-control.backup.restore') }}"
+                enctype="multipart/form-data"
+                class="space-y-3"
+                data-confirm="Pulihkan data dari file cadangan? Data akademik, santri, dan nilai saat ini akan ditimpa."
+                data-confirm-title="Pulihkan Data Cadangan"
+                data-confirm-label="Ya, Pulihkan"
+                data-confirm-variant="warning"
+            >
                     @csrf
                     <x-ui.input label="Pilih File Cadangan (.rdm)" name="backup_file" type="file" accept=".rdm,.json" required />
                     <x-ui.alert variant="warning">

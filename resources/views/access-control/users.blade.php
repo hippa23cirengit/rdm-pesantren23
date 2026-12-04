@@ -87,7 +87,14 @@
                                             </form>
                                         </li>
                                         <li>
-                                            <form method="POST" action="{{ route('users.destroy', $account) }}" onsubmit="return confirm('Hapus akun ini secara permanen? Hanya akun tanpa penugasan akademik yang dapat dihapus.')" class="block p-0">
+                                            <form
+                                                method="POST"
+                                                action="{{ route('users.destroy', $account) }}"
+                                                data-confirm="Hapus akun {{ $account->name }} secara permanen? Hanya akun tanpa penugasan akademik yang dapat dihapus."
+                                                data-confirm-title="Hapus Akun Pengguna"
+                                                data-confirm-label="Ya, Hapus Akun"
+                                                class="block p-0"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button
