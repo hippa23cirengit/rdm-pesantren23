@@ -6,9 +6,14 @@ Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pad
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.9...v1.0.0)
 
+### Features
+
+* **academic:** dukung satu master mata pelajaran lintas tingkat VII–IX dengan KKM per tingkat agar data mapel tidak menumpuk (mis. `Tafsir7`/`Tafsir8`/`Tafsir9` → `Tafsir`), impor/ekspor Excel multi-tingkat, serta backup/restore `.rdm` ([#42](https://github.com/hippa23cirengit/rdm-pesantren23/pull/42))
+
 ### Miscellaneous Chores
 
-* **release:** tambahkan standar Semantic Versioning, `CHANGELOG.md` dari `v0.1.0`–`v1.0.0`, konfigurasi `config('app.version')`, serta tampilan versi di sidebar dan halaman login ([#48](https://github.com/hippa23cirengit/rdm-pesantren23/pull/48))
+* **schema:** tambahkan tabel `subject_grade_levels` dan model `SubjectGradeLevel` beserta penggabungan otomatis mapel lama per tingkat saat migrasi ([#39](https://github.com/hippa23cirengit/rdm-pesantren23/pull/39))
+* **release:** tambahkan standar Semantic Versioning, `CHANGELOG.md` dari `v0.1.0`–`v1.0.0`, konfigurasi `config('app.version')`, serta tampilan versi di sidebar dan halaman login ([#48](https://github.com/hippa23cirengit/rdm-pesantren23/pull/48), [#50](https://github.com/hippa23cirengit/rdm-pesantren23/pull/50))
 
 ## 0.1.9 (2026-12-04)
 
@@ -29,7 +34,6 @@ Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pad
 
 ### Features
 
-* **academic:** dukung satu master mata pelajaran lintas tingkat VII–IX dengan KKM per tingkat, impor/ekspor Excel multi-tingkat, serta backup/restore `.rdm` ([#42](https://github.com/hippa23cirengit/rdm-pesantren23/pull/42))
 * **access-control:** sediakan `TeacherDashboardQuery` dan tampilan dashboard guru serta wali kelas terdedikasi ([#43](https://github.com/hippa23cirengit/rdm-pesantren23/pull/43))
 
 ## 0.1.7 (2026-12-04)
@@ -44,7 +48,6 @@ Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pad
 ### Miscellaneous Chores
 
 * **schema:** tambahkan tabel `curriculums` beserta relasi `curriculum_id` pada tabel akademik ([#38](https://github.com/hippa23cirengit/rdm-pesantren23/pull/38))
-* **schema:** tambahkan tabel `subject_grade_levels` dan model `SubjectGradeLevel` dengan penggabungan otomatis mapel lama per tingkat ([#39](https://github.com/hippa23cirengit/rdm-pesantren23/pull/39))
 
 ## 0.1.6 (2026-12-04)
 
