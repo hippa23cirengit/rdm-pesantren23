@@ -324,6 +324,7 @@ it('mengizinkan koreksi rombel salah input di ubah data hanya selama santri belu
 
     $ridwan = Student::query()->create([
         'nis' => '2026777',
+        'nisn' => '0126777001',
         'name' => 'Ridwan Salah Rombel',
         'gender' => 'L',
         'status' => 'active',
@@ -344,6 +345,7 @@ it('mengizinkan koreksi rombel salah input di ubah data hanya selama santri belu
     $this->actingAs($proktor)
         ->put(route('students.update', $ridwan), [
             'nis' => $ridwan->nis,
+            'nisn' => $ridwan->nisn,
             'name' => $ridwan->name,
             'gender' => $ridwan->gender,
             'classroom_id' => $c8a->id,
@@ -370,6 +372,7 @@ it('mengizinkan koreksi rombel salah input di ubah data hanya selama santri belu
     $this->actingAs($proktor)
         ->put(route('students.update', $ridwan), [
             'nis' => $ridwan->nis,
+            'nisn' => $ridwan->nisn,
             'name' => $ridwan->name,
             'gender' => $ridwan->gender,
             'classroom_id' => $c9a->id,
@@ -377,4 +380,60 @@ it('mengizinkan koreksi rombel salah input di ubah data hanya selama santri belu
         ->assertSessionHasErrors('classroom_id');
 
     expect($enrollment->fresh()->classroom_id)->toBe($c8a->id);
+});
+
+it('mewajibkan NISN dan mengizinkan NIS dikosongkan saat tambah maupun ubah data santri', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+
+    // Tambah santri tanpa NISN -> ditolak
+    $this->actingAs($proktor)
+        ->post(route('students.store'), [
+            'nis' => '2026555',
+            'nisn' => '',
+            'name' => 'Santri Tanpa NISN',
+            'gender' => 'L',
+            'classroom_id' => $c7a->id,
+        ])
+        ->assertSessionHasErrors('nisn');
+
+    // Tambah santri tanpa NIS tetapi NISN diisi -> berhasil
+    $this->actingAs($proktor)
+        ->post(route('students.store'), [
+            'nis' => '',
+            'nisn' => '0129998877',
+            'name' => 'Santri NISN Saja',
+            'gender' => 'P',
+            'classroom_id' => $c7a->id,
+        ])
+        ->assertRedirect(route('students.index', ['rombel' => $c7a->id]));
+
+    $created = Student::query()->where('nisn', '0129998877')->firstOrFail();
+    expect($created->nis)->toBeNull()
+        ->and($created->name)->toBe('Santri NISN Saja');
+
+    // Ubah data santri: kosongkan NISN -> ditolak
+    $this->actingAs($proktor)
+        ->put(route('students.update', $created), [
+            'nis' => '',
+            'nisn' => '',
+            'name' => 'Santri NISN Saja',
+            'gender' => 'P',
+        ])
+        ->assertSessionHasErrors('nisn');
+
+    // Ubah data santri tetap tanpa NIS dengan NISN valid -> berhasil
+    $this->actingAs($proktor)
+        ->put(route('students.update', $created), [
+            'nis' => '',
+            'nisn' => '0129998877',
+            'name' => 'Santri NISN Diperbarui',
+            'gender' => 'P',
+        ])
+        ->assertRedirect(route('students.show', $created));
+
+    expect($created->fresh()->nis)->toBeNull()
+        ->and($created->fresh()->name)->toBe('Santri NISN Diperbarui');
 });

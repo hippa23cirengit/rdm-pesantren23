@@ -13,7 +13,7 @@
                 </x-ui.button>
             </x-slot:actions>
 
-            @php($studentSearchIndex = $enrollments->map(static fn ($enrollment): string => mb_strtolower($enrollment->student->nis.' '.($enrollment->student->nisn ?? '').' '.$enrollment->student->name))->values())
+            @php($studentSearchIndex = $enrollments->map(static fn ($enrollment): string => mb_strtolower(($enrollment->student->nis ?? '').' '.($enrollment->student->nisn ?? '').' '.$enrollment->student->name))->values())
             <div
                 x-data="{
                     keyword: @js($search),
@@ -65,9 +65,9 @@
                     <tbody>
                         @forelse ($enrollments as $enrollment)
                             @php($student = $enrollment->student)
-                            @php($searchHaystack = mb_strtolower($student->nis.' '.($student->nisn ?? '').' '.$student->name))
+                            @php($searchHaystack = mb_strtolower(($student->nis ?? '').' '.($student->nisn ?? '').' '.$student->name))
                             <tr x-show="matches(@js($searchHaystack))">
-                                <td class="font-mono text-xs">{{ $student->nis }}</td>
+                                <td class="font-mono text-xs">{{ $student->nis ?? '—' }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? '—' }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
                                 <td>{{ $student->gender }}</td>

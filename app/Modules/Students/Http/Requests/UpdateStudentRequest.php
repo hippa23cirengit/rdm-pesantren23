@@ -23,8 +23,8 @@ class UpdateStudentRequest extends FormRequest
         $studentId = $student instanceof Student ? $student->id : null;
 
         return [
-            'nis' => ['required', 'string', 'max:30', Rule::unique('students', 'nis')->ignore($studentId)],
-            'nisn' => ['nullable', 'string', 'max:20', Rule::unique('students', 'nisn')->ignore($studentId)],
+            'nis' => ['nullable', 'string', 'max:30', Rule::unique('students', 'nis')->ignore($studentId)],
+            'nisn' => ['required', 'string', 'max:20', Rule::unique('students', 'nisn')->ignore($studentId)],
             'name' => ['required', 'string', 'max:150'],
             'gender' => ['required', 'string', Rule::in(['L', 'P'])],
             'classroom_id' => ['nullable', 'integer', Rule::exists('classrooms', 'id')],
@@ -55,8 +55,8 @@ class UpdateStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nis.required' => 'NIS santri wajib diisi.',
             'nis.unique' => 'NIS sudah terdaftar pada santri lain.',
+            'nisn.required' => 'NISN santri wajib diisi.',
             'nisn.unique' => 'NISN sudah terdaftar pada santri lain.',
             'name.required' => 'Nama lengkap santri wajib diisi.',
             'gender.in' => 'Jenis kelamin harus L atau P.',

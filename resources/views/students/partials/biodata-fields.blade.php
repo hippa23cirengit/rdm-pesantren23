@@ -12,11 +12,10 @@
 
         <div class="grid gap-3 md:grid-cols-3">
             <x-ui.input
-                label="NIS"
+                label="NIS (Opsional)"
                 name="nis"
                 :value="old('nis', $student?->nis)"
-                placeholder="Contoh: 2026001"
-                required
+                placeholder="Kosongkan jika belum ada NIS"
             />
             <x-ui.input
                 label="NISN"
@@ -24,6 +23,7 @@
                 :value="old('nisn', $student?->nisn)"
                 placeholder="10 digit NISN"
                 hint="10 digit NISN berdasarkan data vervalpd"
+                required
             />
             @if ($showClassroom)
                 <x-ui.select label="Rombel Penempatan" name="classroom_id" :required="! $isEdit" placeholder="Pilih rombel">

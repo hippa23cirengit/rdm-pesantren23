@@ -113,7 +113,7 @@
                     <tr>
                         <td>NIS MADRASAH</td>
                         <td>:</td>
-                        <td>{{ $student->nis }}</td>
+                        <td>{{ $student->nis ?: '-' }}</td>
                     </tr>
                     <tr>
                         <td>NIS NASIONAL</td>

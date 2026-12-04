@@ -21,7 +21,7 @@ class ImportStudentsAction
     public function execute(AcademicPeriod $period, string $filePath, ?string $extension): array
     {
         $rows = XlsxWorkbook::readRows($filePath, $extension);
-        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NIS', 'Nama Lengkap Santri']);
+        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NISN', 'Nama Lengkap Santri']);
 
         if ($headerIdx === null) {
             throw ValidationException::withMessages([
@@ -39,19 +39,19 @@ class ImportStudentsAction
 
         foreach ($dataRows as $offset => $row) {
             $rowNumber = $headerIdx + $offset + 2;
-            $nis = trim((string) ($row[0] ?? ''));
-            $nisn = trim((string) ($row[1] ?? '')) ?: null;
+            $nis = trim((string) ($row[0] ?? '')) ?: null;
+            $nisn = trim((string) ($row[1] ?? ''));
             $name = trim((string) ($row[2] ?? ''));
             $genderRaw = Str::upper(trim((string) ($row[3] ?? '')));
             $classroomName = trim((string) ($row[4] ?? ''));
 
-            if ($nis === '' && $name === '') {
+            if ($nis === null && $nisn === '' && $name === '') {
                 continue;
             }
 
-            if ($nis === '' || $name === '') {
+            if ($nisn === '' || $name === '') {
                 throw ValidationException::withMessages([
-                    'excel_file' => "Baris {$rowNumber}: NIS dan Nama Lengkap Santri wajib diisi.",
+                    'excel_file' => "Baris {$rowNumber}: NISN dan Nama Lengkap Santri wajib diisi.",
                 ]);
             }
 
@@ -118,7 +118,10 @@ class ImportStudentsAction
             $updated = 0;
 
             foreach ($parsedRows as $item) {
-                $existing = Student::query()->where('nis', $item['attributes']['nis'])->first();
+                $existing = Student::query()
+                    ->where('nisn', $item['attributes']['nisn'])
+                    ->when($item['attributes']['nis'] !== null, static fn ($q) => $q->orWhere('nis', $item['attributes']['nis']))
+                    ->first();
 
                 if ($existing === null) {
                     $student = Student::query()->create($item['attributes']);

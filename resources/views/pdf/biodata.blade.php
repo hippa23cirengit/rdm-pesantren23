@@ -56,7 +56,7 @@
 
             <table class="bio-table">
                 <tr><td style="width: 5%;">1.</td><td style="width: 34%;">Nama Peserta Didik</td><td style="width: 2%;">:</td><td class="font-bold">{{ strtoupper($student->name) }}</td></tr>
-                <tr><td>2.</td><td>NIS</td><td>:</td><td>{{ $student->nis }}</td></tr>
+                <tr><td>2.</td><td>NIS</td><td>:</td><td>{{ $student->nis ?: '-' }}</td></tr>
                 <tr><td>3.</td><td>NISN</td><td>:</td><td>{{ $student->nisn ?? '-' }}</td></tr>
                 <tr><td>4.</td><td>Tempat Tanggal Lahir</td><td>:</td><td>{{ $student->birthLabel() }}</td></tr>
                 <tr><td>5.</td><td>Jenis Kelamin</td><td>:</td><td>{{ $student->gender === 'L' ? 'Laki-laki' : 'Perempuan' }}</td></tr>

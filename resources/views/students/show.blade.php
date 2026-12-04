@@ -1,6 +1,6 @@
 <x-layouts::app title="Detail Santri">
     <div class="space-y-4">
-        <x-ui.card :title="$student->name" :subtitle="'NIS: ' . $student->nis . ($student->nisn ? ' • NISN: ' . $student->nisn : '')" icon="groups">
+        <x-ui.card :title="$student->name" :subtitle="($student->nis ? 'NIS: ' . $student->nis . ' • ' : '') . 'NISN: ' . ($student->nisn ?? '—')" icon="groups">
             <x-slot:actions>
                 <x-ui.button :href="route('students.index')" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>
                 <x-ui.button :href="route('students.edit', $student)" variant="primary" size="xs" icon="edit">Ubah Data</x-ui.button>

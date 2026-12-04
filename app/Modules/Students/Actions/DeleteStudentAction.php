@@ -48,7 +48,7 @@ class DeleteStudentAction
         }
 
         $name = $student->name;
-        $nis = $student->nis;
+        $identityLabel = $student->nisn ? "NISN {$student->nisn}" : "NIS {$student->nis}";
 
         DB::transaction(static function () use ($student): void {
             $student->delete();
@@ -58,7 +58,7 @@ class DeleteStudentAction
             $actor,
             $actor?->name ?? 'Administrator',
             'Admin',
-            "Menghapus data santri tanpa riwayat akademik: {$name} (NIS {$nis})",
+            "Menghapus data santri tanpa riwayat akademik: {$name} ({$identityLabel})",
         );
     }
 }

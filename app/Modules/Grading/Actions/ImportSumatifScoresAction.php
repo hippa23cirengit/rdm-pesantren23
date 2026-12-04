@@ -26,7 +26,7 @@ class ImportSumatifScoresAction
         }
 
         $rows = XlsxWorkbook::readRows($filePath, $extension);
-        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NIS', 'Nama Santri']);
+        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NISN', 'Nama Santri']);
 
         if ($headerIdx === null) {
             throw ValidationException::withMessages([
@@ -51,19 +51,28 @@ class ImportSumatifScoresAction
             ->where('academic_period_id', $assignment->academic_period_id)
             ->where('classroom_id', $assignment->classroom_id)
             ->where('is_active', true)
-            ->with('student:id,nis')
+            ->with('student:id,nis,nisn')
             ->get();
 
+        $studentIdByNisn = [];
         $studentIdByNis = [];
         foreach ($enrollments as $enrollment) {
             if ($enrollment->student !== null) {
-                $studentIdByNis[trim($enrollment->student->nis)] = $enrollment->student_id;
+                $nisn = trim((string) ($enrollment->student->nisn ?? ''));
+                if ($nisn !== '') {
+                    $studentIdByNisn[$nisn] = $enrollment->student_id;
+                }
+
+                $nis = trim((string) ($enrollment->student->nis ?? ''));
+                if ($nis !== '') {
+                    $studentIdByNis[$nis] = $enrollment->student_id;
+                }
             }
         }
 
         $dataRows = array_slice($rows, $headerIdx + 1);
 
-        return DB::transaction(function () use ($assignment, $scoreHeaders, $studentIdByNis, $dataRows, $headerIdx): int {
+        return DB::transaction(function () use ($assignment, $scoreHeaders, $studentIdByNisn, $studentIdByNis, $dataRows, $headerIdx): int {
             $existingAssessments = $assignment->sumatifAssessments()->get()->keyBy('title');
             $nextSort = ((int) $existingAssessments->max('sort_order')) + 1;
             $columnAssessmentIds = [];
@@ -92,11 +101,14 @@ class ImportSumatifScoresAction
             foreach ($dataRows as $rowOffset => $row) {
                 $rowNumber = $headerIdx + $rowOffset + 2;
                 $nis = trim((string) ($row[0] ?? ''));
-                if ($nis === '' || ! isset($studentIdByNis[$nis])) {
+                $nisn = trim((string) ($row[1] ?? ''));
+                $studentId = ($nisn !== '' && isset($studentIdByNisn[$nisn]))
+                    ? $studentIdByNisn[$nisn]
+                    : (($nis !== '' && isset($studentIdByNis[$nis])) ? $studentIdByNis[$nis] : null);
+
+                if ($studentId === null) {
                     continue;
                 }
-
-                $studentId = $studentIdByNis[$nis];
 
                 foreach ($columnAssessmentIds as $colIdx => $assessmentId) {
                     $rawScore = trim((string) ($row[$colIdx] ?? ''));

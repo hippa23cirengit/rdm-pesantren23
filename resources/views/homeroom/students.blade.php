@@ -21,7 +21,7 @@
                         @forelse ($students as $row)
                             @php($student = $row['student'])
                             <tr>
-                                <td class="font-mono text-xs">{{ $student->nis }}</td>
+                                <td class="font-mono text-xs">{{ $student->nis ?? '—' }}</td>
                                 <td class="font-mono text-xs">{{ $student->nisn ?? '—' }}</td>
                                 <td class="font-medium">{{ $student->name }}</td>
                                 <td>{{ $student->gender }}</td>

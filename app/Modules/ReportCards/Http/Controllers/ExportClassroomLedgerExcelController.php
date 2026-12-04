@@ -33,7 +33,7 @@ class ExportClassroomLedgerExcelController
             $student = $row['student'];
             $line = [
                 $index + 1,
-                $student->nis,
+                $student->nis ?? '',
                 $student->nisn ?? '',
                 strtoupper($student->name),
                 $student->gender,

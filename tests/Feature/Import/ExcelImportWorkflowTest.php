@@ -220,8 +220,8 @@ it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false sep
     expect(User::query()->where('email', 'temp.win@contoh.test')->exists())->toBeTrue();
 
     $studentsUpload = makeUploadedXlsx(
-        ['NIS *', 'NISN', 'Nama Lengkap Santri *', 'L/P *', 'Rombel *'],
-        [['2026999', '', 'Santri Temp Win', 'L', 'VII A']],
+        ['NIS', 'NISN *', 'Nama Lengkap Santri *', 'L/P *', 'Rombel *'],
+        [['', '0126999001', 'Santri Temp Win', 'L', 'VII A']],
         'santri-win.xlsx',
         failRealPath: true,
     );
@@ -231,11 +231,27 @@ it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false sep
         ->assertRedirect(route('students.index'))
         ->assertSessionHas('status');
 
-    expect(Student::query()->where('nis', '2026999')->exists())->toBeTrue();
+    $tempStudent = Student::query()->where('nisn', '0126999001')->firstOrFail();
+    expect($tempStudent->nis)->toBeNull();
+
+    // Impor santri tanpa NISN ditolak
+    $missingNisnUpload = makeUploadedXlsx(
+        ['NIS', 'NISN *', 'Nama Lengkap Santri *', 'L/P *', 'Rombel *'],
+        [['2026998', '', 'Santri Tanpa NISN Excel', 'L', 'VII A']],
+        'santri-missing-nisn.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($proktor)
+        ->post(route('students.import'), ['excel_file' => $missingNisnUpload])
+        ->assertSessionHasErrors('excel_file');
 
     $sumatifUpload = makeUploadedXlsx(
-        ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Sumatif 1'],
-        [['2025001', '0120000001', 'Ahmad Fulan', 'L', 88]],
+        ['NIS', 'NISN *', 'Nama Santri', 'L/P', 'Sumatif 1'],
+        [
+            ['2025001', '0120000001', 'Ahmad Fulan', 'L', 88],
+            ['', '0126999001', 'Santri Temp Win', 'L', 90],
+        ],
         'sumatif-win.xlsx',
         failRealPath: true,
     );
@@ -246,8 +262,11 @@ it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false sep
         ->assertSessionHas('status');
 
     $sasUpload = makeUploadedXlsx(
-        ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Nilai PTS', 'Nilai PAS / SAS'],
-        [['2025001', '0120000001', 'Ahmad Fulan', 'L', '', 89]],
+        ['NIS', 'NISN *', 'Nama Santri', 'L/P', 'Nilai PTS', 'Nilai PAS / SAS'],
+        [
+            ['2025001', '0120000001', 'Ahmad Fulan', 'L', '', 89],
+            ['', '0126999001', 'Santri Temp Win', 'L', '', 94],
+        ],
         'sas-win.xlsx',
         failRealPath: true,
     );
@@ -256,4 +275,13 @@ it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false sep
         ->post(route('grading.sas.import', $assignment), ['excel_file' => $sasUpload])
         ->assertRedirect(route('grading.sas', ['mapel' => 'FQH', 'kelas' => 'VII A']))
         ->assertSessionHas('status');
+
+    // Santri tanpa NIS tetap cocok lewat NISN saat impor nilai sumatif & PAS
+    $tempFinal = FinalGrade::query()
+        ->where('teaching_assignment_id', $assignment->id)
+        ->where('student_id', $tempStudent->id)
+        ->firstOrFail();
+
+    expect($tempFinal->rph)->toBe(90)
+        ->and($tempFinal->pas)->toBe(94);
 });

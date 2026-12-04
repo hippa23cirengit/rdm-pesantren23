@@ -148,7 +148,7 @@
                         @forelse ($ledgerRows as $row)
                             <tr>
                                 <td class="font-bold text-primary">#{{ $row['rank'] }}</td>
-                                <td class="font-mono text-xs">{{ $row['student']->nis }}</td>
+                                <td class="font-mono text-xs">{{ $row['student']->nis ?? '—' }}</td>
                                 <td class="font-medium">{{ $row['student']->name }}</td>
                                 @foreach ($assignments as $assignment)
                                     <td>{{ $row['scores_by_assignment'][$assignment->id] ?? '—' }}</td>
@@ -175,7 +175,7 @@
                         </div>
                         <div>
                             <p class="text-xs text-base-content/60">NIS / NISN</p>
-                            <p class="text-sm font-medium">{{ $previewPacket['student']->nis }} / {{ $previewPacket['student']->nisn ?? '—' }}</p>
+                            <p class="text-sm font-medium">{{ $previewPacket['student']->nis ?? '—' }} / {{ $previewPacket['student']->nisn ?? '—' }}</p>
                         </div>
                         <div>
                             <p class="text-xs text-base-content/60">Kelas / Semester</p>

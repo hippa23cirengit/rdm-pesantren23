@@ -46,8 +46,8 @@ class DownloadStudentTemplateController
             title: 'TEMPLATE IMPORT DATA LENGKAP SANTRI — RDM MTS PERSIS 23',
             subtitle: "Isi mulai baris ke-5. Kolom Tanggal gunakan YYYY-MM-DD atau DD/MM/YYYY. Rombel tersedia: {$classroomNames}.",
             headers: [
-                'NIS *',
-                'NISN',
+                'NIS',
+                'NISN *',
                 'Nama Lengkap Santri *',
                 'L/P *',
                 'Rombel *',
