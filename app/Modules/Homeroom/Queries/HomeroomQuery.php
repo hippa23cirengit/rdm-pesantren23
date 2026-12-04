@@ -26,7 +26,7 @@ class HomeroomQuery
     {
         $activePeriod = AcademicPeriod::active();
         $teachers = User::query()
-            ->where('is_active', true)
+            ->assignableAsTeacher()
             ->orderBy('name')
             ->get(['id', 'name']);
 
@@ -36,22 +36,19 @@ class HomeroomQuery
             ->orderBy('name')
             ->get();
 
-        $myExtracurriculars = $user !== null && ! $user->can('academic.subjects.manage')
+        $myExtracurriculars = $user !== null
             ? $extracurricularsMaster->where('coordinator_id', $user->id)->values()
-            : $extracurricularsMaster;
-
-        if ($myExtracurriculars->isEmpty()) {
-            $myExtracurriculars = $extracurricularsMaster;
-        }
+            : collect();
 
         $activeExtracurricular = $extracurricularId !== null
-            ? ($myExtracurriculars->firstWhere('id', $extracurricularId) ?? $extracurricularsMaster->firstWhere('id', $extracurricularId))
+            ? ($myExtracurriculars->firstWhere('id', $extracurricularId) ?? $myExtracurriculars->first())
             : $myExtracurriculars->first();
 
         if ($activePeriod === null) {
             return [
                 'activePeriod' => null,
                 'classrooms' => collect(),
+                'myClassrooms' => collect(),
                 'classroom' => null,
                 'subjectProgress' => collect(),
                 'students' => collect(),
@@ -73,18 +70,13 @@ class HomeroomQuery
             ->orderBy('name')
             ->get();
 
-        $canManageAll = $user?->can('academic.subjects.manage') ?? false;
-        $classroom = null;
-        if ($classroomId !== null) {
-            $candidate = $classrooms->firstWhere('id', $classroomId);
-            if ($candidate !== null && ($canManageAll || $candidate->homeroom_teacher_id === $user?->id)) {
-                $classroom = $candidate;
-            }
-        }
-        if ($classroom === null && $user !== null) {
-            $classroom = $classrooms->firstWhere('homeroom_teacher_id', $user->id);
-        }
-        $classroom ??= $classrooms->first();
+        $myClassrooms = $user !== null
+            ? $classrooms->where('homeroom_teacher_id', $user->id)->values()
+            : collect();
+
+        $classroom = $classroomId !== null
+            ? ($myClassrooms->firstWhere('id', $classroomId) ?? $myClassrooms->first())
+            : $myClassrooms->first();
 
         $extracurricularMembers = collect();
         $availableStudentsForExtracurricular = collect();
@@ -121,6 +113,7 @@ class HomeroomQuery
             return [
                 'activePeriod' => $activePeriod,
                 'classrooms' => $classrooms,
+                'myClassrooms' => $myClassrooms,
                 'classroom' => null,
                 'subjectProgress' => collect(),
                 'students' => collect(),
@@ -284,6 +277,7 @@ class HomeroomQuery
         return [
             'activePeriod' => $activePeriod,
             'classrooms' => $classrooms,
+            'myClassrooms' => $myClassrooms,
             'classroom' => $classroom,
             'subjectProgress' => $subjectProgress,
             'students' => $students,

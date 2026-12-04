@@ -38,7 +38,9 @@ class SyncPeriodAcademicRolesAction
 
         $guruRole = Role::query()->where('slug', 'guru_mapel')->first();
         if ($guruRole !== null) {
-            $teacherIds = TeachingAssignment::query()
+            $previousTeacherIds = $guruRole->users()->pluck('users.id')->map(static fn ($id): int => (int) $id)->all();
+
+            $activeTeacherIds = TeachingAssignment::query()
                 ->where('academic_period_id', $period->id)
                 ->whereNotNull('teacher_id')
                 ->pluck('teacher_id')
@@ -47,10 +49,8 @@ class SyncPeriodAcademicRolesAction
                 ->values()
                 ->all();
 
-            if ($teacherIds !== []) {
-                $guruRole->users()->syncWithoutDetaching($teacherIds);
-                $affectedIds = array_merge($affectedIds, $teacherIds);
-            }
+            $guruRole->users()->sync($activeTeacherIds);
+            $affectedIds = array_merge($affectedIds, $previousTeacherIds, $activeTeacherIds);
         }
 
         foreach (array_unique($affectedIds) as $userId) {

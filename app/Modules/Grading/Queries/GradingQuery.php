@@ -43,8 +43,7 @@ class GradingQuery
             ->whereNotNull('teacher_id')
             ->with(['subject:id,code,name', 'subject.gradeLevels:id,subject_id,grade_level,kkm', 'classroom:id,name,grade_level', 'teacher:id,name']);
 
-        $canManageAll = $user?->can('academic.subjects.manage') ?? false;
-        if ($user !== null && ! $canManageAll) {
+        if ($user !== null) {
             $assignmentsQuery->where('teacher_id', $user->id);
         }
 
@@ -53,14 +52,6 @@ class GradingQuery
             $item->classroom?->name ?? '',
             $item->subject?->name ?? '',
         ))->values();
-
-        if ($assignments->isEmpty() && $user !== null && $user->can('homeroom.progress.view')) {
-            $assignments = TeachingAssignment::query()
-                ->where('academic_period_id', $activePeriod->id)
-                ->whereNotNull('teacher_id')
-                ->with(['subject:id,code,name', 'subject.gradeLevels:id,subject_id,grade_level,kkm', 'classroom:id,name,grade_level', 'teacher:id,name'])
-                ->get();
-        }
 
         $activeAssignment = null;
         if ($subjectCode !== null && $classroomName !== null) {

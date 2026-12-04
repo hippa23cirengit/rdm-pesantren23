@@ -7,6 +7,7 @@ use App\Modules\AccessControl\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -125,6 +126,22 @@ class User extends Authenticatable
     public function isLockedSuperAdmin(): bool
     {
         return $this->nuptk === self::SUPERADMIN_NUPTK;
+    }
+
+    /**
+     * Saring akun aktif personal (bukan akun sistem Super Admin) yang boleh diberi tugas akademik.
+     *
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    public function scopeAssignableAsTeacher(Builder $query): Builder
+    {
+        return $query
+            ->where('is_active', true)
+            ->where(static function (Builder $builder): void {
+                $builder->whereNull('nuptk')
+                    ->orWhere('nuptk', '!=', self::SUPERADMIN_NUPTK);
+            });
     }
 
     public function sendPasswordResetNotification($token): void

@@ -3,6 +3,7 @@
 namespace App\Modules\Homeroom\Http\Requests;
 
 use App\Modules\Homeroom\Models\Extracurricular;
+use App\Shared\Rules\NotLockedSuperAdmin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,7 +24,7 @@ class SaveExtracurricularRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:120', Rule::unique('extracurriculars', 'name')->ignore($extracurricularId)],
-            'coordinator_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'coordinator_id' => ['nullable', 'integer', Rule::exists('users', 'id'), new NotLockedSuperAdmin('pembina ekstrakurikuler')],
             'schedule' => ['nullable', 'string', 'max:120'],
         ];
     }

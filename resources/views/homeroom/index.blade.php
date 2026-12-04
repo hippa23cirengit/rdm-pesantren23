@@ -6,11 +6,11 @@
             </x-ui.card>
         @else
             <x-ui.card :title="'Pantau Progres Setoran Nilai — Rombel ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ditentukan')" icon="school">
-                @if (auth()->user()?->can('academic.subjects.manage') && $classrooms->count() > 1)
+                @if (($myClassrooms ?? collect())->count() > 1)
                     <x-slot:actions>
                         <form method="GET" action="{{ route('homeroom.index') }}" class="flex items-center gap-2">
                             <x-ui.select name="kelas" size="xs" onchange="this.form.submit()">
-                                @foreach ($classrooms as $item)
+                                @foreach ($myClassrooms as $item)
                                     <option value="{{ $item->id }}" @selected($item->id === $classroom->id)>{{ $item->name }}</option>
                                 @endforeach
                             </x-ui.select>

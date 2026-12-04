@@ -291,7 +291,7 @@
             @endcan
 
             @can('homeroom.notes.edit')
-                @if (($teacherData['homeroom_classroom'] ?? null) !== null || $user->can('academic.subjects.manage'))
+                @if (($teacherData['homeroom_classroom'] ?? null) !== null)
                     <x-ui.card
                         title="Tugas Tambahan — Wali Kelas ({{ $teacherData['homeroom_classroom'] ?? 'Kelas Binaan' }})"
                         :subtitle="$homeroomInfo !== null ? ($homeroomInfo['student_count'] . ' santri aktif • ' . $homeroomInfo['subject_submitted'] . '/' . $homeroomInfo['subject_total'] . ' mapel sudah setor nilai') : 'Kelola kelas binaan Anda'"

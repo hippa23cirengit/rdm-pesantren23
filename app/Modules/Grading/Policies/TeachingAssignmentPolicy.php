@@ -16,12 +16,8 @@ class TeachingAssignmentPolicy
 
     public function update(User $user, TeachingAssignment $assignment): bool
     {
-        if (! $user->can('grading.scores.input')) {
-            return false;
-        }
-
-        return $assignment->teacher_id === $user->id
-            || $user->can('academic.subjects.manage');
+        return $user->can('grading.scores.input')
+            && $assignment->teacher_id === $user->id;
     }
 
     public function unlock(User $user, TeachingAssignment $assignment): bool

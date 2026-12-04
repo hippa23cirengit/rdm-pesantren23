@@ -16,7 +16,7 @@ class SaveExtracurricularScoresController
     ): RedirectResponse {
         $user = $request->user();
         abort_unless(
-            $user !== null && ($user->can('academic.subjects.manage') || $extracurricular->coordinator_id === $user->id),
+            $user !== null && $extracurricular->coordinator_id === $user->id,
             403,
         );
 

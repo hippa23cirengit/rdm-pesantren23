@@ -3,6 +3,7 @@
 namespace App\Modules\Academic\Http\Requests;
 
 use App\Modules\Academic\Models\AcademicPeriod;
+use App\Shared\Rules\NotLockedSuperAdmin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,7 +30,7 @@ class StoreClassroomRequest extends FormRequest
                 'max:40',
                 Rule::unique('classrooms', 'name')->where('academic_period_id', $activePeriodId),
             ],
-            'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'homeroom_teacher_id' => ['nullable', 'integer', Rule::exists('users', 'id'), new NotLockedSuperAdmin('wali kelas')],
         ];
     }
 
