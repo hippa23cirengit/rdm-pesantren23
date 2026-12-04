@@ -9,7 +9,6 @@ class ClassroomPolicy
 {
     public function manage(User $user, Classroom $classroom): bool
     {
-        return $classroom->homeroom_teacher_id === $user->id
-            || $user->can('academic.subjects.manage');
+        return $classroom->homeroom_teacher_id === $user->id;
     }
 }

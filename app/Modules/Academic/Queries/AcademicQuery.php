@@ -66,7 +66,7 @@ class AcademicQuery
             : collect();
 
         $teachers = User::query()
-            ->where('is_active', true)
+            ->assignableAsTeacher()
             ->orderBy('name')
             ->get(['id', 'name', 'nuptk']);
 

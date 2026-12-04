@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Shared\Rules\NotLockedSuperAdmin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,7 +21,7 @@ class SaveTeachingAssignmentsRequest extends FormRequest
         return [
             'classroom_id' => ['required', 'integer', Rule::exists('classrooms', 'id')],
             'teachers' => ['nullable', 'array'],
-            'teachers.*' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'teachers.*' => ['nullable', 'integer', Rule::exists('users', 'id'), new NotLockedSuperAdmin('guru pengampu')],
         ];
     }
 }

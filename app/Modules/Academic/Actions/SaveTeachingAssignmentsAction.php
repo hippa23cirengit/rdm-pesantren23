@@ -2,16 +2,18 @@
 
 namespace App\Modules\Academic\Actions;
 
-use App\Models\User;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
-use App\Modules\AccessControl\Models\Role;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class SaveTeachingAssignmentsAction
 {
+    public function __construct(
+        private readonly SyncPeriodAcademicRolesAction $syncRoles,
+    ) {}
+
     /**
      * Simpan penugasan guru pengampu untuk setiap mapel pada rombel tertentu.
      *
@@ -41,7 +43,7 @@ class SaveTeachingAssignmentsAction
         $period = $classroom->period;
 
         DB::transaction(function () use ($classroom, $period, $teachersBySubjectId): void {
-            $guruRole = Role::query()->where('slug', 'guru_mapel')->first();
+            $affectedTeacherIds = [];
 
             foreach ($teachersBySubjectId as $subjectId => $teacherId) {
                 $normalizedTeacherId = $teacherId !== null && $teacherId !== '' ? (int) $teacherId : null;
@@ -49,6 +51,10 @@ class SaveTeachingAssignmentsAction
                     ->where('classroom_id', $classroom->id)
                     ->where('subject_id', (int) $subjectId)
                     ->first();
+
+                if ($existing?->teacher_id !== null) {
+                    $affectedTeacherIds[] = (int) $existing->teacher_id;
+                }
 
                 if ($existing !== null) {
                     $existing->update([
@@ -67,13 +73,13 @@ class SaveTeachingAssignmentsAction
                     ]);
                 }
 
-                if ($normalizedTeacherId !== null && $guruRole !== null) {
-                    $teacher = User::query()->find($normalizedTeacherId);
-                    if ($teacher !== null) {
-                        $teacher->roles()->syncWithoutDetaching([$guruRole->id]);
-                        $teacher->flushPermissionCache();
-                    }
+                if ($normalizedTeacherId !== null) {
+                    $affectedTeacherIds[] = $normalizedTeacherId;
                 }
+            }
+
+            if ($period !== null) {
+                $this->syncRoles->execute($period, $affectedTeacherIds);
             }
         });
     }

@@ -290,7 +290,7 @@
 
                         @php
                             $showEkskulMenu = auth()->user()?->can('homeroom.extracurricular.manage') && ! empty($teacherSidebar['extracurriculars']);
-                            $showWalasMenu = auth()->user()?->can('homeroom.notes.edit') && (($teacherSidebar['homeroom_classroom'] ?? null) !== null || auth()->user()?->can('academic.subjects.manage'));
+                            $showWalasMenu = auth()->user()?->can('homeroom.notes.edit') && ($teacherSidebar['homeroom_classroom'] ?? null) !== null;
                         @endphp
                         @if ($showEkskulMenu || $showWalasMenu)
                             <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">

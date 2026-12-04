@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Shared\Rules\NotLockedSuperAdmin;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,7 +20,7 @@ class SaveClassroomHomeroomsRequest extends FormRequest
     {
         return [
             'homerooms' => ['required', 'array'],
-            'homerooms.*' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'homerooms.*' => ['nullable', 'integer', Rule::exists('users', 'id'), new NotLockedSuperAdmin('wali kelas')],
             'curriculums' => ['nullable', 'array'],
             'curriculums.*' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
         ];
