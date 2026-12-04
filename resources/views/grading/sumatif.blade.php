@@ -248,8 +248,8 @@
                     @endif
                 </x-ui.card>
 
-                <x-ui.modal id="modal-tambah-nh" title="Tambah Nilai" maxWidth="5xl">
-                    <form method="POST" x-bind:action="formAction" class="space-y-4">
+                <x-ui.modal id="modal-tambah-nh" title="Tambah Nilai" maxWidth="4xl">
+                    <form method="POST" x-bind:action="formAction" class="space-y-3">
                         @csrf
                         <x-ui.input type="hidden" name="_method" value="PUT" x-bind:disabled="!isEditing" />
 
@@ -259,11 +259,11 @@
                             </x-ui.badge>
                         </div>
 
-                        <div class="grid gap-5 md:grid-cols-2">
-                            <div class="space-y-3">
-                                <div class="grid items-center gap-2 sm:grid-cols-3">
+                        <div class="flex flex-col gap-4 lg:flex-row lg:items-stretch">
+                            <div class="min-w-0 flex-1 space-y-2.5">
+                                <div class="flex flex-wrap items-center gap-3">
                                     <span class="text-xs font-medium text-base-content">TP/LM Ke <span class="text-error">*</span></span>
-                                    <div class="sm:col-span-2">
+                                    <div class="w-24">
                                         <x-ui.input
                                             name="tp_number"
                                             type="number"
@@ -274,29 +274,28 @@
                                             required
                                         />
                                     </div>
+                                    <x-ui.badge variant="neutral" size="xs">
+                                        <span x-text="'Kolom: TP ' + (tpNumber || 1)"></span>
+                                    </x-ui.badge>
                                 </div>
 
-                                <div class="grid items-start gap-2 sm:grid-cols-3">
-                                    <span class="pt-2 text-xs font-medium text-base-content">Ringkasan TP/Lingkup Materi</span>
-                                    <div class="sm:col-span-2">
-                                        <x-ui.textarea
-                                            name="material_summary"
-                                            rows="3"
-                                            x-model="materialSummary"
-                                            placeholder="Contoh: kondisi bangsa arab sebelum adanya islam"
-                                        />
-                                    </div>
-                                </div>
+                                <x-ui.textarea
+                                    label="Ringkasan TP/Lingkup Materi"
+                                    name="material_summary"
+                                    rows="3"
+                                    x-model="materialSummary"
+                                    placeholder="Contoh: kondisi bangsa arab sebelum adanya islam"
+                                />
                             </div>
 
-                            <div class="space-y-3">
-                                <div class="grid items-center gap-2 sm:grid-cols-3">
+                            <div class="shrink-0 space-y-2.5 rounded-box border border-base-300 bg-base-200/40 p-3 lg:w-72">
+                                <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-medium text-base-content">Nilai Batas Ketercapaian</span>
-                                    <div class="sm:col-span-2">
+                                    <div class="w-20 shrink-0">
                                         <x-ui.input
                                             name="threshold_score"
                                             type="number"
-                                            size="sm"
+                                            size="xs"
                                             min="1"
                                             max="98"
                                             x-model.number="thresholdScore"
@@ -304,37 +303,35 @@
                                     </div>
                                 </div>
 
-                                <div class="grid items-start gap-2 sm:grid-cols-3">
-                                    <span class="pt-1 text-xs font-medium text-base-content">Interval</span>
-                                    <div class="space-y-1 rounded-box border border-base-300 bg-base-200/40 p-3 text-xs sm:col-span-2">
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-error">Belum Tercapai</span>
-                                            <span class="font-mono font-semibold tabular-nums" x-text="'0 - ' + intervals.belumMax">0 - 74</span>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-warning">Cukup</span>
-                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.cukupMin + ' - ' + intervals.cukupMax">75 - 82</span>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-info">Baik</span>
-                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.baikMin + ' - ' + intervals.baikMax">83 - 91</span>
-                                        </div>
-                                        <div class="flex items-center justify-between gap-2">
-                                            <span class="font-semibold text-success">Sangat Baik</span>
-                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.sangatBaikMin + ' - 100'">92 - 100</span>
-                                        </div>
+                                <div class="space-y-1 border-t border-base-300 pt-2 text-xs">
+                                    <p class="text-[11px] font-semibold uppercase tracking-wide text-base-content/60">Interval</p>
+                                    <div class="flex items-center justify-between gap-3 whitespace-nowrap">
+                                        <span class="font-semibold text-error">Belum Tercapai</span>
+                                        <span class="font-mono font-semibold tabular-nums" x-text="'0 - ' + intervals.belumMax">0 - 74</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3 whitespace-nowrap">
+                                        <span class="font-semibold text-warning">Cukup</span>
+                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.cukupMin + ' - ' + intervals.cukupMax">75 - 82</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3 whitespace-nowrap">
+                                        <span class="font-semibold text-info">Baik</span>
+                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.baikMin + ' - ' + intervals.baikMax">83 - 91</span>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3 whitespace-nowrap">
+                                        <span class="font-semibold text-success">Sangat Baik</span>
+                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.sangatBaikMin + ' - 100'">92 - 100</span>
                                     </div>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-2.5">
                             <span class="text-xs text-base-content/70">
-                                Isi kotak pada kolom <strong>Nilai</strong> untuk mengisi nilai serentak ke seluruh santri yang tampil.
+                                Isi kotak pada header <strong>Nilai</strong> untuk mengisi nilai serentak ke seluruh santri.
                             </span>
                             <div class="flex items-center gap-2">
                                 <span class="text-xs font-medium text-base-content/80">Cari:</span>
-                                <div class="w-56">
+                                <div class="w-52">
                                     <x-ui.input
                                         size="xs"
                                         x-model="search"
@@ -345,18 +342,18 @@
                             </div>
                         </div>
 
-                        <div class="max-h-96 overflow-y-auto rounded-box border border-base-300">
+                        <div class="max-h-[45vh] overflow-y-auto">
                             <x-ui.table zebra pinRows>
                                 <thead>
                                     <tr>
-                                        <th class="w-12">No</th>
-                                        <th class="w-32">NISN</th>
+                                        <th class="w-10 text-center">No</th>
+                                        <th class="w-32 whitespace-nowrap">NISN</th>
                                         <th>Nama</th>
-                                        <th class="w-16">L/P</th>
-                                        <th class="w-44">
-                                            <div class="flex items-center gap-2">
+                                        <th class="w-12 text-center">L/P</th>
+                                        <th class="w-36">
+                                            <div class="flex items-center gap-1.5">
                                                 <span>Nilai</span>
-                                                <div class="w-24">
+                                                <div class="w-20">
                                                     <x-ui.input
                                                         type="number"
                                                         size="xs"
@@ -370,29 +367,31 @@
                                                 </div>
                                             </div>
                                         </th>
-                                        <th class="w-36">Ketercapaian</th>
+                                        <th class="w-32 whitespace-nowrap">Ketercapaian</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse ($rows as $row)
                                         @php($sid = (string) $row['student']->id)
                                         <tr x-show="matchesStudent('{{ $sid }}')">
-                                            <td class="tabular-nums">{{ $row['no'] }}</td>
-                                            <td class="font-mono text-xs tabular-nums">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</td>
+                                            <td class="text-center tabular-nums">{{ $row['no'] }}</td>
+                                            <td class="whitespace-nowrap font-mono text-xs tabular-nums">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</td>
                                             <td class="font-medium">{{ $row['student']->name }}</td>
-                                            <td>{{ $row['student']->gender }}</td>
+                                            <td class="text-center">{{ $row['student']->gender }}</td>
                                             <td>
-                                                <x-ui.input
-                                                    name="scores[{{ $row['student']->id }}]"
-                                                    type="number"
-                                                    size="xs"
-                                                    min="0"
-                                                    max="100"
-                                                    placeholder="0 - 100"
-                                                    x-model="scores['{{ $sid }}']"
-                                                />
+                                                <div class="w-28">
+                                                    <x-ui.input
+                                                        name="scores[{{ $row['student']->id }}]"
+                                                        type="number"
+                                                        size="xs"
+                                                        min="0"
+                                                        max="100"
+                                                        placeholder="0 - 100"
+                                                        x-model="scores['{{ $sid }}']"
+                                                    />
+                                                </div>
                                             </td>
-                                            <td>
+                                            <td class="whitespace-nowrap">
                                                 <span
                                                     class="badge badge-xs font-medium"
                                                     x-bind:class="achievementBadgeClass(scores['{{ $sid }}'])"
