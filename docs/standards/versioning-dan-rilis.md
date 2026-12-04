@@ -27,13 +27,13 @@ Sebelum membuat tag rilis baru di `main`:
 
 1. Pastikan seluruh PR yang termasuk dalam rilis sudah *Squash and Merge* ke `main` dan CI hijau.
 2. Perbarui nilai default `'version'` di `config/app.php` ke target versi `X.Y.Z`.
-3. Perbarui `CHANGELOG.md` dengan memindahkan butir di bagian `[Belum Dirilis]` ke blok `[X.Y.Z] - YYYY-MM-DD` (atau menambahkan blok rilis baru).
+3. Perbarui `CHANGELOG.md` dengan menambahkan blok versi `## X.Y.Z (YYYY-MM-DD)` beserta tautan `[Full Changelog]` dan pengelompokan `Features`, `Bug Fixes`, serta `Miscellaneous Chores`.
 4. Pastikan `composer check` dan `npm run build` lulus pada branch rilis, lalu merge PR rilis ke `main`.
-5. Buat annotated Git tag dan dorong ke remote serta buat GitHub Release:
+5. Buat annotated Git tag dan dorong ke remote serta terbitkan GitHub Release berjudul `rdm-pesantren: vX.Y.Z`:
 
 ```bash
 git checkout main && git pull origin main
 git tag -a vX.Y.Z -m "Rilis vX.Y.Z"
 git push origin vX.Y.Z
-gh release create vX.Y.Z --title "vX.Y.Z" --notes-file -
+gh release create vX.Y.Z --title "rdm-pesantren: vX.Y.Z" --notes-file -
 ```
