@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['academic_period_id', 'grade_level', 'name', 'homeroom_teacher_id'])]
+#[Fillable(['academic_period_id', 'curriculum_id', 'grade_level', 'name', 'homeroom_teacher_id'])]
 class Classroom extends Model
 {
     /**
@@ -18,6 +18,14 @@ class Classroom extends Model
     public function period(): BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class, 'academic_period_id');
+    }
+
+    /**
+     * @return BelongsTo<Curriculum, $this>
+     */
+    public function curriculum(): BelongsTo
+    {
+        return $this->belongsTo(Curriculum::class);
     }
 
     /**

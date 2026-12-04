@@ -7,9 +7,17 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['subject_group_id', 'code', 'name', 'grade_level', 'kkm'])]
+#[Fillable(['curriculum_id', 'subject_group_id', 'code', 'name', 'grade_level', 'kkm'])]
 class Subject extends Model
 {
+    /**
+     * @return BelongsTo<Curriculum, $this>
+     */
+    public function curriculum(): BelongsTo
+    {
+        return $this->belongsTo(Curriculum::class);
+    }
+
     /**
      * @return BelongsTo<SubjectGroup, $this>
      */
