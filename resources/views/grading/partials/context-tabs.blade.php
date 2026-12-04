@@ -35,23 +35,23 @@
             </x-ui.button>
         </div>
 
+        @php($sameClassAssignments = $assignments->where('classroom_id', $activeAssignment->classroom_id)->values())
         <div class="flex flex-wrap items-center gap-2 text-xs">
-            @if ($assignments->count() > 1)
+            @if ($sameClassAssignments->count() > 1)
                 <form method="GET" action="{{ route($currentSection === 'bobot' ? 'grading.weights' : 'grading.index') }}" class="flex items-center gap-2">
                     <x-ui.select name="mapel" size="xs" onchange="this.form.submit()">
-                        @foreach ($assignments as $item)
-                            @if ($item->classroom_id === $activeAssignment->classroom_id)
-                                <option value="{{ $item->subject?->code }}" @selected($item->id === $activeAssignment->id)>
-                                    {{ $item->subject?->name }} ({{ $item->classroom?->name }})
-                                </option>
-                            @endif
+                        @foreach ($sameClassAssignments as $item)
+                            <option value="{{ $item->subject?->code }}" @selected($item->id === $activeAssignment->id)>
+                                {{ $item->subject?->name }} ({{ $item->classroom?->name }})
+                            </option>
                         @endforeach
                     </x-ui.select>
                     <x-ui.input type="hidden" name="kelas" :value="$activeAssignment->classroom?->name" />
                 </form>
+            @else
+                <span class="font-semibold text-base-content">{{ $activeAssignment->subject?->name }} • {{ $activeAssignment->classroom?->name }}</span>
             @endif
 
-            <span class="font-semibold text-base-content">{{ $activeAssignment->subject?->name }} • {{ $activeAssignment->classroom?->name }}</span>
             <x-ui.badge variant="neutral" size="xs">KKM {{ $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) }}</x-ui.badge>
             @if ($activeAssignment->status === 'submitted')
                 <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
