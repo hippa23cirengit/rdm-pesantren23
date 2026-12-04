@@ -1,104 +1,117 @@
 # Catatan Perubahan (Changelog)
 
-Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini.
-Proyek ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan panduan pada [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
+Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
-## [Belum Dirilis]
+## 1.0.0 (2026-12-04)
 
-## [1.0.0] - 2026-12-04
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.9...v1.0.0)
 
-Rilis perdana siap operasional madrasah dengan dokumentasi SemVer, `CHANGELOG.md`, dan penandaan versi aplikasi.
+### Miscellaneous Chores
 
-### Ditambahkan
-- Standar Semantic Versioning & SOP rilis pada [docs/standards/versioning-dan-rilis.md](docs/standards/versioning-dan-rilis.md).
-- Konfigurasi `config('app.version')` di `config/app.php` serta tampilan versi di sidebar aplikasi dan halaman login.
-- Pengujian unit `AppVersionTest` untuk memastikan format SemVer dan sinkronisasi catatan rilis.
+* **release:** tambahkan standar Semantic Versioning, `CHANGELOG.md` dari `v0.1.0`–`v1.0.0`, konfigurasi `config('app.version')`, serta tampilan versi di sidebar dan halaman login ([#48](https://github.com/hippa23cirengit/rdm-pesantren23/pull/48))
 
-## [0.1.9] - 2026-12-04
+## 0.1.9 (2026-12-04)
 
-Penguatan validasi input nilai, pengelolaan ekstrakurikuler, dan konsistensi pindah kelas santri.
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.8...v0.1.9)
 
-### Ditambahkan
-- Fitur hapus ekstrakurikuler beserta sinkronisasi otomatis role `pembina_ekskul` saat koordinator berubah (#45).
-- Validasi kelengkapan komponen berbobot (> 0%) pada `SubmitAssignmentScoresAction` sebelum nilai dikirim/dikunci (#44).
+### Features
 
-### Diperbaiki
-- Penanganan pindah rombel lintas kelas dalam satu tingkat beserta pemindahan nilai, sumatif, dan data wali kelas (#46).
-- Konsistensi impor Excel saat `getRealPath()` mengembalikan `false` pada lingkungan Windows Temp (#44, #46).
+* **homeroom:** tambahkan fitur hapus ekstrakurikuler dan sinkronisasi otomatis peran `pembina_ekskul` saat koordinator berubah ([#45](https://github.com/hippa23cirengit/rdm-pesantren23/pull/45))
 
-## [0.1.8] - 2026-12-04
+### Bug Fixes
 
-Dukungan satu master mata pelajaran lintas tingkat VII–IX dan dashboard guru terdedikasi.
+* **grading:** validasi kelengkapan komponen berbobot (> 0%) sebelum kirim/kunci nilai dan perbaiki pembobotan komponen aktif ([#44](https://github.com/hippa23cirengit/rdm-pesantren23/pull/44))
+* **students:** perbaiki pindah rombel lintas kelas dalam satu tingkat beserta migrasi nilai/catatan wali kelas dan tangani unggah Excel di Windows Temp ([#46](https://github.com/hippa23cirengit/rdm-pesantren23/pull/46))
 
-### Ditambahkan
-- Skema tabel `subject_grade_levels` dan model `SubjectGradeLevel` untuk mendukung 1 master mapel lintas tingkat VII–IX dengan KKM per tingkat (#39, #42).
-- Penggabungan otomatis mapel lama per tingkat (`Tafsir7/8/9` → `Tafsir`) saat migrasi, form multi-tingkat, impor/ekspor Excel multi-tingkat, serta backup/restore `.rdm` (#39, #42).
-- `TeacherDashboardQuery` dan pembaruan dashboard khusus mode guru & wali kelas (#43).
+## 0.1.8 (2026-12-04)
 
-## [0.1.7] - 2026-12-04
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.7...v0.1.8)
 
-Manajemen multi-kurikulum per angkatan serta siklus penuh tahun pelajaran & arsip rapor.
+### Features
 
-### Ditambahkan
-- Skema tabel `curriculums` beserta relasi `curriculum_id` pada `subject_groups`, `subjects`, dan `classrooms` (#38).
-- CRUD Master Kurikulum, pemisahan kelompok/mapel/pengampu per kurikulum, serta pewarisan kurikulum per angkatan (#41).
-- Master Tahun Pelajaran, pindah semester otomatis (*carry-forward* rombel, santri, dan pengampu), Buka Tahun Ajaran Baru (`TransitionAcademicYearAction`), sinkronisasi role per periode, pensiun jalur naik kelas lama, serta mode arsip rapor & leger *read-only* (#40).
+* **academic:** dukung satu master mata pelajaran lintas tingkat VII–IX dengan KKM per tingkat, impor/ekspor Excel multi-tingkat, serta backup/restore `.rdm` ([#42](https://github.com/hippa23cirengit/rdm-pesantren23/pull/42))
+* **access-control:** sediakan `TeacherDashboardQuery` dan tampilan dashboard guru serta wali kelas terdedikasi ([#43](https://github.com/hippa23cirengit/rdm-pesantren23/pull/43))
 
-## [0.1.6] - 2026-12-04
+## 0.1.7 (2026-12-04)
 
-Standardisasi komponen antarmuka pengguna, ikon SVG terpusat, dan penyempurnaan tata letak cetak F4.
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.6...v0.1.7)
 
-### Diubah
-- Penambahan komponen `<x-ui.icon>` serta penyelarasan seluruh komponen `<x-ui.*>`, token `app.css`, dan shell layout `app`/`guest` (#37).
-- Penyempurnaan template PDF leger & sampul F4 serta ekspor `XlsxWorkbook` (#37).
-- Pembersihan berkas draf awal di folder `DOKUMEN/` (#37).
+### Features
 
-## [0.1.5] - 2026-12-03
+* **academic:** hadirkan siklus tahun pelajaran, pindah semester otomatis (*carry-forward* rombel/santri/pengampu), Buka Tahun Ajaran Baru, dan arsip rapor *read-only* ([#40](https://github.com/hippa23cirengit/rdm-pesantren23/pull/40))
+* **academic:** tambahkan Master Kurikulum, isolasi kelompok/kode mapel per kurikulum, dan pewarisan kurikulum per angkatan ([#41](https://github.com/hippa23cirengit/rdm-pesantren23/pull/41))
 
-Penyelarasan cetak rapor RDM Kemenag ukuran F4 dan pengaturan kop/logo global.
+### Miscellaneous Chores
 
-### Ditambahkan
-- Kolom pengaturan template cetak global pada `school_profiles` (#24).
-- Halaman **Pengaturan Cetak Global** (`/rapor/pengaturan-cetak`) untuk logo kiri/kanan, kop surat (sinkron profil vs manual), titimangsa, label tanda tangan, dan kustomisasi judul dokumen (#26).
-- Seluruh template PDF ukuran F4 (`215mm × 330mm`) untuk sampul, identitas, nilai, rapor 2 halaman, rekap 6 semester VII–IX, lampiran 3 halaman, dan leger kelas (#26).
+* **schema:** tambahkan tabel `curriculums` beserta relasi `curriculum_id` pada tabel akademik ([#38](https://github.com/hippa23cirengit/rdm-pesantren23/pull/38))
+* **schema:** tambahkan tabel `subject_grade_levels` dan model `SubjectGradeLevel` dengan penggabungan otomatis mapel lama per tingkat ([#39](https://github.com/hippa23cirengit/rdm-pesantren23/pull/39))
 
-## [0.1.4] - 2026-12-03
+## 0.1.6 (2026-12-04)
 
-Penguncian akun Super Admin tunggal berbasis NPSN, peran Admin RDM, dan dukungan NIP Kepala Madrasah.
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.5...v0.1.6)
 
-### Ditambahkan
-- Kunci akun Super Admin tunggal berbasis NPSN sekolah dan penambahan peran operasional `admin` (Admin RDM) (#18).
-- Kolom `mudir_nip` pada `school_profiles` beserta input NIP Kepala Madrasah pada Profil Madrasah dan cetakan rapor (#20, #22).
+### Miscellaneous Chores
 
-## [0.1.3] - 2026-12-03
+* **ui:** tambahkan komponen `<x-ui.icon>`, selaraskan komponen `<x-ui.*>`, token `app.css`, shell layout `app`/`guest`, template PDF F4, dan bersihkan draf awal ([#37](https://github.com/hippa23cirengit/rdm-pesantren23/pull/37))
 
-Aktivasi seluruh modul inti aplikasi secara langsung (*live*) beserta backup/restore `.rdm`.
+## 0.1.5 (2026-12-03)
 
-### Ditambahkan
-- Fitur penuh modul **Akademik**, **Santri**, **Penilaian Guru**, **Wali Kelas**, **Rapor & Leger**, serta impor/ekspor Excel (.xlsx) (#15).
-- Pemisahan dashboard admin, pengalih mode kerja multi-peran (*admin* / *guru*), manajemen admin & peran, serta fitur cadangan/pulihkan data berformat `.rdm` (#16).
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.4...v0.1.5)
 
-## [0.1.2] - 2026-12-03
+### Features
 
-Skema database domain RDM, model Eloquent, seeder data fiktif, dan mesin pembantu Excel.
+* **report-cards:** samakan cetak rapor RDM Kemenag ukuran F4 (`215mm × 330mm`) dan hadirkan halaman Pengaturan Cetak Global untuk kop serta logo madrasah ([#26](https://github.com/hippa23cirengit/rdm-pesantren23/pull/26))
 
-### Ditambahkan
-- Dokumen analisis *reverse engineering* e-Rapor `.xlsb` madrasah (#9).
-- Seluruh migration inti (`academic_tables`, `students_tables`, `grading_tables`, `homeroom_and_activity_tables`, biodata santri), model Eloquent, `SchoolDataSeeder`, `CleanSetupSeeder`, serta helper `XlsxWorkbook` dan `TerbilangHelper` (#13).
+### Miscellaneous Chores
 
-## [0.1.1] - 2026-12-03
+* **schema:** tambahkan kolom konfigurasi template cetak global pada tabel `school_profiles` ([#24](https://github.com/hippa23cirengit/rdm-pesantren23/pull/24))
 
-Autentikasi multi-identitas, kontrol akses granular (RBAC), tema `rdm`, dan kerangka UI modul.
+## 0.1.4 (2026-12-03)
 
-### Ditambahkan
-- Skema database identitas pengguna dan RBAC berbasis permission granular (`roles`, `permissions`, `role_user`, `permission_role`) (#6).
-- Login dengan Email/NUPTK/NIK, reset kata sandi, dan tema daisyUI `rdm` (#7).
-- Kerangka halaman seluruh modul RDM dan sidebar dinamis berbasis permission (#8).
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.3...v0.1.4)
 
-## [0.1.0] - 2026-12-03
+### Features
 
-Inisialisasi pondasi arsitektur proyek, tata kelola mekanis, dokumentasi Diataxis, dan CI MariaDB.
+* **access-control:** kunci akun Super Admin tunggal berbasis NPSN sekolah dan tambahkan peran operasional `admin` (Admin RDM) ([#18](https://github.com/hippa23cirengit/rdm-pesantren23/pull/18))
+* **academic:** tambahkan input NIP Kepala Madrasah pada Profil Madrasah dan cetakan rapor ([#22](https://github.com/hippa23cirengit/rdm-pesantren23/pull/22))
 
-### Ditambahkan
-- Struktur Modular Monolith Laravel 13, daisyUI 5, Tailwind CSS v4, skrip verifikasi `composer check` (Pint + Guardrails + Pest), dan GitHub Actions CI.
-- Dokumentasi awal (`README.md`, `AGENTS.md`, PRD, ADR, Roadmap, panduan lokal) serta konfigurasi CI & dokumentasi ke MariaDB (#5).
+### Miscellaneous Chores
+
+* **schema:** tambahkan kolom `mudir_nip` pada tabel `school_profiles` ([#20](https://github.com/hippa23cirengit/rdm-pesantren23/pull/20))
+
+## 0.1.3 (2026-12-03)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.2...v0.1.3)
+
+### Features
+
+* **rdm:** aktifkan secara penuh modul Akademik, Santri, Penilaian Guru, Wali Kelas, Rapor & Leger, serta impor/ekspor Excel (`.xlsx`) ([#15](https://github.com/hippa23cirengit/rdm-pesantren23/pull/15))
+* **access-control:** pisahkan dashboard admin, mode kerja multi-peran (*admin* / *guru*), manajemen admin & peran, serta backup/restore `.rdm` ([#16](https://github.com/hippa23cirengit/rdm-pesantren23/pull/16))
+
+## 0.1.2 (2026-12-03)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.1...v0.1.2)
+
+### Miscellaneous Chores
+
+* **docs:** tambahkan dokumen analisis *reverse engineering* e-Rapor `.xlsb` madrasah ([#9](https://github.com/hippa23cirengit/rdm-pesantren23/pull/9))
+* **schema:** tambahkan skema database inti RDM, model Eloquent, seeder data fiktif, dan mesin pembantu `XlsxWorkbook` ([#13](https://github.com/hippa23cirengit/rdm-pesantren23/pull/13))
+
+## 0.1.1 (2026-12-03)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.0...v0.1.1)
+
+### Features
+
+* **access-control:** tambahkan skema database identitas guru dan kontrol akses granular berbasis permission ([#6](https://github.com/hippa23cirengit/rdm-pesantren23/pull/6))
+* **access-control:** implementasikan login Email/NUPTK/NIK, reset kata sandi, dan tema daisyUI `rdm` ([#7](https://github.com/hippa23cirengit/rdm-pesantren23/pull/7))
+* **ui:** tambahkan kerangka halaman prototipe modul RDM dan sidebar dinamis berbasis permission ([#8](https://github.com/hippa23cirengit/rdm-pesantren23/pull/8))
+
+## 0.1.0 (2026-12-03)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/commits/v0.1.0)
+
+### Miscellaneous Chores
+
+* **foundation:** inisialisasi fondasi arsitektur Modular Monolith Laravel 13, daisyUI 5, skrip `composer check`, dan dokumentasi Diataxis (`a517458`..`286c361`)
+* **ci:** alihkan konfigurasi CI dan dokumentasi proyek dari PostgreSQL ke MariaDB ([#5](https://github.com/hippa23cirengit/rdm-pesantren23/pull/5))
