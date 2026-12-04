@@ -1,12 +1,5 @@
 <x-layouts::app title="Pengaturan">
     <div class="space-y-5">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <div class="flex flex-wrap items-center justify-between gap-3 rounded-box border border-base-300 bg-base-100 p-3">
             <div class="flex flex-wrap items-center gap-2">
                 <x-ui.button

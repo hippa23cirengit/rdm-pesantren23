@@ -7,10 +7,6 @@
                 <x-ui.button :href="route('users.index')" variant="ghost" size="sm" icon="arrow_left">Kembali</x-ui.button>
             </x-slot:actions>
 
-            @if ($errors->has('is_active') || $errors->has('login'))
-                <x-ui.alert variant="error">{{ $errors->first('login') ?: $errors->first('is_active') }}</x-ui.alert>
-            @endif
-
             @if ($isLockedSuperAdmin)
                 <x-ui.alert variant="warning">
                     <strong>Akun Super Admin Tunggal (NPSN {{ $targetUser->nuptk }}):</strong> hanya <strong>Nama Lengkap</strong> akun yang dapat diubah. Alamat email, NUPTK, NIK, kata sandi, dan status aktif dikunci permanen agar akses utama sekolah tidak pernah terkunci.

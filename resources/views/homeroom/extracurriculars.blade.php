@@ -1,12 +1,5 @@
 <x-layouts::app title="Ekstrakurikuler">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Master Kegiatan Ekstrakurikuler" subtitle="Kelola daftar kegiatan ekstrakurikuler dan pilih pembina langsung dari data guru" icon="sports_martial_arts">
             <x-slot:actions>
                 <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-ekskul').showModal()">

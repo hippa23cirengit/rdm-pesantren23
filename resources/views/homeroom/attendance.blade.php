@@ -1,12 +1,5 @@
 <x-layouts::app title="Wali Kelas — Absensi Santri (SIA)">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @if ($classroom === null)
             <x-ui.card title="Absensi Santri (SIA)" icon="fact_check">
                 <x-ui.alert variant="warning">Belum ada rombel binaan pada periode aktif.</x-ui.alert>

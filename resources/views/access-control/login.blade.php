@@ -12,10 +12,6 @@
                     </div>
                 </div>
 
-                @if (session('status'))
-                    <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-                @endif
-
                 <form method="POST" action="{{ route('login.store') }}" class="space-y-3.5">
                     @csrf
 

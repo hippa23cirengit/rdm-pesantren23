@@ -28,12 +28,6 @@
             syncContact: @js($syncLine4)
         }"
     >
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
 
         @if ($activePeriod === null)
             <x-ui.alert variant="warning">Periode akademik aktif belum dikonfigurasi. Silakan atur di menu Lembaga → Pengaturan terlebih dahulu.</x-ui.alert>

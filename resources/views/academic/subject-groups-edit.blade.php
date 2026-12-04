@@ -1,9 +1,5 @@
 <x-layouts::app title="Ubah Kelompok Mapel">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @php($backParams = array_filter(['tab' => 'kelompok', 'kurikulum' => $group->curriculum_id]))
         <x-ui.card title="Ubah Kelompok Mata Pelajaran" :subtitle="'Kurikulum: ' . ($group->curriculum?->name ?? 'Kurikulum Merdeka') . ' — Perbarui ' . $group->name" icon="sliders">
             <x-slot:actions>

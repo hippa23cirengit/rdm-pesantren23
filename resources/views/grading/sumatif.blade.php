@@ -1,12 +1,5 @@
 <x-layouts::app title="Nilai Sumatif / Harian">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @if ($activeAssignment !== null)
             @php($queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name])
             @include('grading.partials.context-tabs', ['section' => 'penilaian'])

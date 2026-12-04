@@ -1,12 +1,5 @@
 <x-layouts::app title="Alumni & Mutasi Keluar">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Arsip Alumni & Santri Mutasi Keluar" subtitle="Gabungan data santri lulus (kelas IX) dan santri keluar/pindah agar arsip nilai tetap terjaga" icon="school">
             <x-slot:actions>
                 <x-ui.button variant="error" size="sm" outline icon="plus" onclick="document.getElementById('modal-mutasi-keluar').showModal()">

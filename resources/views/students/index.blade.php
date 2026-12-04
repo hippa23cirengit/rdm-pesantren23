@@ -1,12 +1,5 @@
 <x-layouts::app title="Data Santri">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Daftar Santri Aktif & Riwayat Mutasi" subtitle="Kelola biodata lengkap santri aktif dan penempatan rombel sesuai periode berjalan" icon="groups">
             <x-slot:actions>
                 <x-ui.button :href="route('students.alumni')" variant="secondary" size="sm" outline icon="school">

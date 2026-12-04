@@ -1,9 +1,5 @@
 <x-layouts::app title="Ubah Master Kurikulum">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Ubah Master Kurikulum" :subtitle="'Perbarui identitas kurikulum ' . $curriculum->name" icon="layers">
             <x-slot:actions>
                 <x-ui.button :href="route('academic.subjects', ['tab' => 'kurikulum'])" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>
