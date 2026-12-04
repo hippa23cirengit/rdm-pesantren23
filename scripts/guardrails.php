@@ -181,6 +181,11 @@ foreach (['app', 'routes', 'database'] as $phpDir) {
         if (preg_match('/\b(dd|dump|ray)\s*\(/', $content)) {
             $addViolation(6, $file, 'Fungsi debug (dd/dump/ray) tertinggal di kode.');
         }
+
+        // Hukum 6: Versi aplikasi hardcoded di app/Modules
+        if (str_contains($normalized, '/app/Modules/') && preg_match('/(?:RDM Internal\s+v\d+|\'version\'\s*=>\s*\'[^\']*\bv?\d+\.\d+)/i', $content)) {
+            $addViolation(6, $file, "Versi aplikasi tidak boleh hardcoded di modul. Gunakan config('app.version').");
+        }
     });
 }
 
@@ -209,6 +214,11 @@ $walkFiles($repoRoot.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'views'
     $isWelcomeStub = str_ends_with($normalized, '/resources/views/welcome.blade.php');
 
     if (! $isPdfTemplate && ! $isWelcomeStub) {
+        // Hukum 6: Versi aplikasi hardcoded di Blade view
+        if (preg_match('/\b(?:Versi|RDM Internal\s+v)\s*\d+\.\d+|\bv\d+\.\d+\.\d+\b/i', $content)) {
+            $addViolation(6, $file, "Nomor versi aplikasi tidak boleh hardcoded di Blade view. Gunakan config('app.version').");
+        }
+
         // Hukum 1: Warna arbitrer, gradient dekoratif, dan emoji UI
         if (preg_match('/(?:bg|text|border|fill|stroke|ring|accent|outline|from|to|via)-\[(?:#[0-9a-fA-F]+|(?:rgb|rgba|hsl|hsla)\([^\]]+\))\]/', $content)) {
             $addViolation(1, $file, 'Warna hex/rgb arbitrer dilarang di UI. Gunakan token tema daisyUI rdm.');

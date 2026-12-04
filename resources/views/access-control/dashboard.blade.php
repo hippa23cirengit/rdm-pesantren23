@@ -40,7 +40,9 @@
 
             <x-ui.card :title="$adminData['info']['title']" :subtitle="'Periode Aktif: ' . $adminData['info']['period']" icon="account_balance">
                 <x-slot:actions>
-                    <x-ui.badge variant="primary" size="xs">{{ $adminData['info']['version'] }}</x-ui.badge>
+                    <a href="{{ route('release-notes.index') }}" title="Lihat catatan rilis">
+                        <x-ui.badge variant="primary" size="xs">{{ $adminData['info']['version'] }}</x-ui.badge>
+                    </a>
                 </x-slot:actions>
 
                 <p class="text-sm leading-relaxed text-base-content/80">

@@ -42,6 +42,7 @@ class CreateBackupAction
         $filename = 'rdm-persis23-'.now()->format('Y-m-d-His').'.rdm';
         $payload = [
             'app' => 'rdm-pesantren',
+            'app_version' => config('app.version'),
             'version' => 1,
             'created_by' => $actor?->name ?? 'Proktor',
             'created_at' => now()->toIso8601String(),

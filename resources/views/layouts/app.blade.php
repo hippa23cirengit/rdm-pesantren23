@@ -77,6 +77,12 @@
                                     <p class="truncate font-mono text-[11px] font-normal text-base-content/60 tabular-nums">{{ auth()->user()->nuptk ?? auth()->user()->email }}</p>
                                 </li>
                                 <li class="mt-1 border-t border-base-300 pt-1">
+                                    <a href="{{ route('release-notes.index') }}" class="flex items-center gap-2 {{ request()->routeIs('release-notes.index') ? 'font-semibold text-primary' : '' }}">
+                                        <x-ui.icon name="assignment" class="h-3.5 w-3.5" />
+                                        <span>Catatan Rilis (v{{ config('app.version') }})</span>
+                                    </a>
+                                </li>
+                                <li class="mt-1 border-t border-base-300 pt-1">
                                     <form method="POST" action="{{ route('logout') }}" class="block p-0">
                                         @csrf
                                         <x-ui.button type="submit" variant="ghost" size="sm" icon="logout" class="w-full justify-start text-error">
@@ -373,7 +379,13 @@
                                 <p class="text-[11px] font-medium uppercase tracking-wider text-base-content/50">Periode Aktif</p>
                                 <p class="truncate font-semibold text-base-content tabular-nums">{{ $resolvedPeriod }}</p>
                             </div>
-                            <span class="shrink-0 font-mono text-[11px] text-base-content/50 tabular-nums">v{{ config('app.version') }}</span>
+                            <a
+                                href="{{ route('release-notes.index') }}"
+                                title="Lihat catatan rilis versi terbaru"
+                                class="shrink-0 rounded px-1.5 py-0.5 font-mono text-[11px] tabular-nums transition-colors {{ request()->routeIs('release-notes.index') ? 'bg-primary/10 font-semibold text-primary' : 'text-base-content/55 hover:bg-base-200 hover:text-primary' }}"
+                            >
+                                v{{ config('app.version') }}
+                            </a>
                         </div>
                     </div>
                 @endisset

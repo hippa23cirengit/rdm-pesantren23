@@ -2,6 +2,19 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 1.1.0 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.0.0...v1.1.0)
+
+### Features
+
+* **release-notes:** hadirkan halaman khusus Catatan Rilis (`/catatan-rilis`) berbahasa Indonesia yang sinkron dengan `resources/data/release-notes.json` serta tautkan badge versi di sidebar, menu profil, dan Dashboard Admin ([#53](https://github.com/hippa23cirengit/rdm-pesantren23/issues/53))
+* **backup:** sertakan metadata `app_version` pada berkas cadangan `.rdm` di `CreateBackupAction` ([#53](https://github.com/hippa23cirengit/rdm-pesantren23/issues/53))
+
+### Miscellaneous Chores
+
+* **governance:** kunci aturan tampilan versi UI dari `config('app.version')`, larangan *hardcode* versi di `scripts/guardrails.php`, serta standar SemVer pada `AGENTS.md` dan `AdminDashboardQuery` ([#53](https://github.com/hippa23cirengit/rdm-pesantren23/issues/53))
+
 ## 1.0.0 (2026-12-04)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.9...v1.0.0)

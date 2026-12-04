@@ -45,6 +45,7 @@ use App\Modules\AccessControl\Http\Controllers\ShowBackupRestoreController;
 use App\Modules\AccessControl\Http\Controllers\ShowDashboardController;
 use App\Modules\AccessControl\Http\Controllers\ShowForgotPasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowLoginController;
+use App\Modules\AccessControl\Http\Controllers\ShowReleaseNotesController;
 use App\Modules\AccessControl\Http\Controllers\ShowResetPasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowRolesController;
 use App\Modules\AccessControl\Http\Controllers\ShowUserDetailController;
@@ -127,6 +128,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/', static fn () => redirect()->route('dashboard'));
     Route::get('/beranda', ShowDashboardController::class)->name('dashboard');
+    Route::get('/catatan-rilis', ShowReleaseNotesController::class)->name('release-notes.index');
     Route::post('/mode-kerja', SwitchWorkspaceModeController::class)->name('workspace-mode.store');
     Route::post('/keluar', LogoutController::class)->name('logout');
 

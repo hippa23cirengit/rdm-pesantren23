@@ -20,6 +20,7 @@ Panduan teknis Laravel Boost tetap berlaku dan dapat dirujuk di `CLAUDE.md`.
 5. **TDD untuk Domain Logic:** Tulis unit/feature test yang gagal terlebih dahulu di `tests/` sebelum mengimplementasikan `Action` atau aturan bisnis penilaian.
 6. **Privasi Data Madrasah:** Data asli siswa, guru, orang tua, NIK/NISN, atau nilai nyata MTs Persis 23 dilarang keras dimasukkan ke seeder, test fixture, atau commit Git. Gunakan data fiktif/Faker saja.
 7. **Mandat Satu Bahasa:** Seluruh antarmuka pengguna (UI), pesan validasi, dan dokumentasi proyek (`docs/`) menggunakan **Bahasa Indonesia** yang jelas. Penamaan class, tabel database, kolom, dan identifier kode tetap menggunakan Bahasa Inggris standar Laravel.
+8. **Standar SemVer & Versi UI:** Versi aplikasi wajib mengikuti Semantic Versioning (`MAJOR.MINOR.PATCH`) dengan sumber tunggal `config('app.version')`. Dilarang melakukan *hardcode* nomor versi di modul atau Blade view. Setiap rilis wajib menyinkronkan `config/app.php`, `CHANGELOG.md`, `resources/data/release-notes.json`, halaman `/catatan-rilis`, dan metadata `app_version` pada cadangan `.rdm`.
 
 ## 6 Hukum Mekanis (`composer check`)
 
@@ -38,3 +39,4 @@ Seluruh perubahan wajib lulus perintah `composer check` (Pint + Pest + Guardrail
 - [Konvensi Arsitektur](docs/reference/architecture-conventions.md): Tata letak modul, aturan 1 File = 1 Responsibility, dan batas layer.
 - [Glosarium Domain Madrasah](docs/reference/domain-glossary.md): Padanan istilah RDM & sekolah ke penamaan kode.
 - [Alur Kerja Issue & PR](docs/how-to/workflow-issue-dan-pr.md): Panduan 1 Issue = 1 Branch dan isolasi migration.
+- [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md): Aturan SemVer, tampilan versi UI, dan SOP rilis.

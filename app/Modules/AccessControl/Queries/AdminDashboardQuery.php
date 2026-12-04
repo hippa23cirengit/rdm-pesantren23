@@ -61,7 +61,7 @@ class AdminDashboardQuery
                 'title' => 'Info RDM Internal — '.$school->name,
                 'period' => $activePeriod?->label() ?? 'Belum dikonfigurasi',
                 'body' => 'Aplikasi terhubung penuh ke database MariaDB untuk pengelolaan nilai harian, PTS/PAS, rekap wali kelas, ekstrakurikuler, leger, dan cetak rapor internal '.$school->name.'.',
-                'version' => 'RDM Internal v1.0',
+                'version' => 'RDM Internal v'.config('app.version'),
             ],
             'search' => $keyword,
             'activities' => $activities,
