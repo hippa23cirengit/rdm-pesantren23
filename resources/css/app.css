@@ -1,43 +1,58 @@
 @import 'tailwindcss';
+@plugin 'daisyui';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source '../views/**/*.blade.php';
-@source '../../app/Modules/**/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
 
-@plugin 'daisyui' {
-    themes: rdm --default;
-}
-
+/*
+|--------------------------------------------------------------------------
+| Tema Kustom: rdm (RDM Internal MTs Persis 23 Cirengit)
+| Diselaraskan dengan palet Google Stitch & identitas visual madrasah
+|--------------------------------------------------------------------------
+*/
 @plugin 'daisyui/theme' {
     name: 'rdm';
     default: true;
     color-scheme: light;
-    --color-base-100: oklch(100% 0 0);
-    --color-base-200: oklch(97.5% 0.003 157);
-    --color-base-300: oklch(92% 0.008 157);
-    --color-base-content: oklch(21% 0.015 160);
-    --color-primary: oklch(46.5% 0.115 157.3);
-    --color-primary-content: oklch(98.5% 0.006 157.3);
-    --color-secondary: oklch(32% 0.02 250);
-    --color-secondary-content: oklch(97% 0.004 250);
-    --color-accent: oklch(86% 0.135 86.3);
-    --color-accent-content: oklch(24% 0.045 80);
-    --color-neutral: oklch(24% 0.014 255);
-    --color-neutral-content: oklch(96% 0.003 255);
-    --color-info: oklch(54% 0.14 240);
-    --color-info-content: oklch(98% 0.01 240);
-    --color-success: oklch(48% 0.12 157.3);
-    --color-success-content: oklch(98% 0.01 157.3);
-    --color-warning: oklch(82% 0.14 86.3);
-    --color-warning-content: oklch(24% 0.045 80);
-    --color-error: oklch(55% 0.19 22);
-    --color-error-content: oklch(98% 0.01 22);
+
+    --color-base-100: #ffffff;
+    --color-base-200: #f7f8f5;
+    --color-base-300: #d6ddd6;
+    --color-base-content: #191c1a;
+
+    --color-primary: #00542c;
+    --color-primary-content: #ffffff;
+
+    --color-secondary: #805600;
+    --color-secondary-content: #ffffff;
+
+    --color-accent: #fcd164;
+    --color-accent-content: #3d2800;
+
+    --color-neutral: #1f2923;
+    --color-neutral-content: #f7f8f5;
+
+    --color-info: #0369a1;
+    --color-info-content: #ffffff;
+
+    --color-success: #0b6e3d;
+    --color-success-content: #ffffff;
+
+    --color-warning: #b45309;
+    --color-warning-content: #ffffff;
+
+    --color-error: #ba1a1a;
+    --color-error-content: #ffffff;
+
     --radius-selector: 0.375rem;
     --radius-field: 0.375rem;
     --radius-box: 0.5rem;
+
     --size-selector: 0.25rem;
     --size-field: 0.25rem;
+
     --border: 1px;
     --depth: 0;
     --noise: 0;
@@ -46,4 +61,49 @@
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+/* Permukaan & tabel rapi ala institutional ledger (Stitch Design System) */
+.rdm-surface-low {
+    background-color: #f3f5f1;
+}
+
+.rdm-nav-active {
+    background-color: #e6f4ec;
+    color: #00391c;
+    font-weight: 600;
+}
+
+.rdm-nav-item:hover:not(.rdm-nav-active) {
+    background-color: #f3f5f1;
+    color: #191c1a;
+}
+
+.rdm-stat-card {
+    transition: border-color 150ms cubic-bezier(0.4, 0, 0.2, 1), background-color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rdm-stat-card:hover {
+    border-color: #00542c;
+    background-color: #f3f5f1;
+}
+
+.table thead th {
+    background-color: #f3f5f1;
+    color: #404943;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-bottom: 1px solid #d6ddd6;
+}
+
+.table tbody tr {
+    border-color: #e4eae4;
+}
+
+.table tbody tr:hover {
+    background-color: #f7f8f5;
+}
+
+.btn {
+    box-shadow: none;
 }

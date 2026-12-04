@@ -1,5 +1,5 @@
 @props([
-    'title' => 'RDM Internal MTs Persis 23',
+    'title' => 'Rapor Digital MTs Persis 23',
     'activePeriod' => null,
 ])
 
@@ -25,18 +25,16 @@
         <input id="rdm-sidebar" type="checkbox" class="drawer-toggle" />
 
         <div class="drawer-content flex min-h-screen flex-col">
-            <header class="navbar min-h-14 border-b border-base-300 bg-base-100 px-4">
+            <header class="navbar sticky top-0 z-20 min-h-14 border-b border-base-300 bg-base-100 px-4 lg:px-6">
                 <div class="flex flex-1 items-center gap-3">
-                    <label for="rdm-sidebar" class="btn btn-ghost btn-sm btn-square lg:hidden" aria-label="Buka menu navigasi">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6h16M4 12h16M4 18h16" />
-                        </svg>
+                    <label for="rdm-sidebar" class="btn btn-ghost btn-sm btn-square border border-base-300 lg:hidden" aria-label="Buka menu navigasi">
+                        <x-ui.icon name="menu" class="h-5 w-5" />
                     </label>
-                    <h1 class="text-sm font-semibold text-base-content">{{ $title }}</h1>
+                    <h1 class="text-base font-semibold tracking-tight text-base-content">{{ $title }}</h1>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2.5">
                     @if ($canSwitchMode)
-                        <div class="flex items-center rounded-field border border-base-300 bg-base-200 p-0.5">
+                        <div class="flex items-center rounded-field border border-base-300 rdm-surface-low p-0.5">
                             <form method="POST" action="{{ route('workspace-mode.store') }}">
                                 @csrf
                                 <x-ui.input type="hidden" name="mode" value="admin" />
@@ -61,14 +59,41 @@
                             </form>
                         </div>
                     @endif
-                    <x-ui.badge variant="accent">Periode: {{ $resolvedPeriod }}</x-ui.badge>
+                    @if (auth()->check())
+                        <details class="dropdown dropdown-end" x-data x-on:click.outside="$el.open = false">
+                            <summary class="btn btn-ghost btn-sm flex items-center gap-2 rounded-field border border-base-300 px-2.5 hover:bg-base-200">
+                                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                    <x-ui.icon name="user" class="h-3.5 w-3.5" />
+                                </span>
+                                <span class="hidden max-w-36 truncate text-xs font-semibold text-base-content sm:inline">
+                                    {{ auth()->user()->name }}
+                                </span>
+                                <x-ui.icon name="chevron_down" class="h-3.5 w-3.5 text-base-content/60" />
+                            </summary>
+
+                            <ul class="dropdown-content menu z-40 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-2 text-xs shadow-sm">
+                                <li class="menu-title px-2 py-1.5">
+                                    <p class="truncate text-xs font-semibold text-base-content">{{ auth()->user()->name }}</p>
+                                    <p class="truncate font-mono text-[11px] font-normal text-base-content/60 tabular-nums">{{ auth()->user()->nuptk ?? auth()->user()->email }}</p>
+                                </li>
+                                <li class="mt-1 border-t border-base-300 pt-1">
+                                    <form method="POST" action="{{ route('logout') }}" class="block p-0">
+                                        @csrf
+                                        <x-ui.button type="submit" variant="ghost" size="sm" icon="logout" class="w-full justify-start text-error">
+                                            Keluar
+                                        </x-ui.button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </details>
+                    @endif
                     @isset($headerActions)
                         {{ $headerActions }}
                     @endisset
                 </div>
             </header>
 
-            <main class="flex-1 p-4 lg:p-6">
+            <main class="mx-auto w-full max-w-7xl flex-1 p-4 lg:p-6">
                 {{ $slot }}
             </main>
         </div>
@@ -76,51 +101,56 @@
         <aside class="drawer-side z-30">
             <label for="rdm-sidebar" aria-label="Tutup menu navigasi" class="drawer-overlay"></label>
             <div class="flex min-h-full w-68 flex-col border-r border-base-300 bg-base-100">
-                <div class="flex h-14 items-center gap-2.5 border-b border-base-300 px-4">
+                <div class="flex h-14 items-center gap-3 border-b border-base-300 px-4">
                     <img
                         src="{{ asset('images/Logo PPI 23.png') }}"
                         alt="Logo Pesantren Persis 23 Cirengit"
-                        class="h-8 w-8 shrink-0 object-contain"
+                        class="h-9 w-9 shrink-0 object-contain"
                     />
                     <div class="min-w-0">
-                        <p class="truncate text-sm font-bold tracking-tight text-primary">RDM Internal</p>
-                        <p class="truncate text-xs text-base-content/60">MTs Persis 23 Cirengit</p>
+                        <p class="truncate text-xs font-normal uppercase tracking-wider text-base-content/60">RAPOR DIGITAL</p>
+                        <p class="truncate text-sm font-bold tracking-tight text-primary">MTs Persis 23 Cirengit</p>
                     </div>
                 </div>
 
-                <nav class="menu w-full flex-1 gap-1 p-3 text-sm" aria-label="Navigasi Utama">
+                <nav class="menu w-full flex-1 gap-1 overflow-y-auto p-3 text-sm" aria-label="Navigasi Utama">
                     @isset($sidebar)
                         {{ $sidebar }}
                     @elseif ($activeMode === 'admin')
                         <li>
-                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                Dashboard
+                            <a href="{{ route('dashboard') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('dashboard') ? 'rdm-nav-active' : '' }}">
+                                <x-ui.icon name="dashboard" class="h-4 w-4 shrink-0" />
+                                <span>Dashboard</span>
                             </a>
                         </li>
 
                         @can('academic.settings.manage')
                             <li>
-                                <a href="{{ route('academic.school') }}" class="{{ request()->routeIs('academic.school') ? 'menu-active' : '' }}">
-                                    Profil Madrasah
+                                <a href="{{ route('academic.school') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('academic.school') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="account_balance" class="h-4 w-4 shrink-0" />
+                                    <span>Profil Madrasah</span>
                                 </a>
                             </li>
                         @endcan
 
-                        <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                        <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
                             Pengaturan
                         </li>
 
                         @if (auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('academic.subjects.manage'))
                             <li>
                                 <details @if (request()->routeIs('academic.index', 'academic.subjects', 'academic.classrooms')) open @endif>
-                                    <summary>Lembaga</summary>
-                                    <ul>
+                                    <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                        <x-ui.icon name="domain" class="h-4 w-4 shrink-0 text-primary" />
+                                        <span>Lembaga</span>
+                                    </summary>
+                                    <ul class="ml-3 border-l border-base-300 pl-2">
                                         @can('academic.settings.manage')
-                                            <li><a href="{{ route('academic.index') }}" class="{{ request()->routeIs('academic.index') ? 'menu-active' : '' }}">Pengaturan Akademik</a></li>
+                                            <li><a href="{{ route('academic.index') }}" class="rdm-nav-item {{ request()->routeIs('academic.index') ? 'rdm-nav-active' : '' }}">Pengaturan</a></li>
                                         @endcan
                                         @can('academic.subjects.manage')
-                                            <li><a href="{{ route('academic.subjects') }}" class="{{ request()->routeIs('academic.subjects') ? 'menu-active' : '' }}">Mata Pelajaran &amp; KKM</a></li>
-                                            <li><a href="{{ route('academic.classrooms') }}" class="{{ request()->routeIs('academic.classrooms') ? 'menu-active' : '' }}">Kelas / Rombel</a></li>
+                                            <li><a href="{{ route('academic.subjects') }}" class="rdm-nav-item {{ request()->routeIs('academic.subjects') ? 'rdm-nav-active' : '' }}">Mata Pelajaran &amp; KKM</a></li>
+                                            <li><a href="{{ route('academic.classrooms') }}" class="rdm-nav-item {{ request()->routeIs('academic.classrooms') ? 'rdm-nav-active' : '' }}">Kelas / Rombel</a></li>
                                         @endcan
                                     </ul>
                                 </details>
@@ -130,13 +160,16 @@
                         @if (auth()->user()?->can('access_control.users.manage') || auth()->user()?->can('academic.subjects.manage'))
                             <li>
                                 <details @if (request()->routeIs('users.*', 'academic.assignments')) open @endif>
-                                    <summary>Guru</summary>
-                                    <ul>
+                                    <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                        <x-ui.icon name="badge" class="h-4 w-4 shrink-0 text-primary" />
+                                        <span>Guru</span>
+                                    </summary>
+                                    <ul class="ml-3 border-l border-base-300 pl-2">
                                         @can('access_control.users.manage')
-                                            <li><a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'menu-active' : '' }}">Data Guru &amp; Akun</a></li>
+                                            <li><a href="{{ route('users.index') }}" class="rdm-nav-item {{ request()->routeIs('users.*') ? 'rdm-nav-active' : '' }}">Data Guru &amp; Akun</a></li>
                                         @endcan
                                         @can('academic.subjects.manage')
-                                            <li><a href="{{ route('academic.assignments') }}" class="{{ request()->routeIs('academic.assignments') ? 'menu-active' : '' }}">Mengajar (Pengampu)</a></li>
+                                            <li><a href="{{ route('academic.assignments') }}" class="rdm-nav-item {{ request()->routeIs('academic.assignments') ? 'rdm-nav-active' : '' }}">Mengajar (Pengampu)</a></li>
                                         @endcan
                                     </ul>
                                 </details>
@@ -146,12 +179,14 @@
                         @can('students.records.manage')
                             <li>
                                 <details @if (request()->routeIs('students.*')) open @endif>
-                                    <summary>Santri</summary>
-                                    <ul>
-                                        <li><a href="{{ route('students.index') }}" class="{{ request()->routeIs('students.index') ? 'menu-active' : '' }}">Data Santri</a></li>
-                                        <li><a href="{{ route('students.transfers') }}" class="{{ request()->routeIs('students.transfers') ? 'menu-active' : '' }}">Pindah Kelas</a></li>
-                                        <li><a href="{{ route('students.promotions') }}" class="{{ request()->routeIs('students.promotions') ? 'menu-active' : '' }}">Naik Kelas</a></li>
-                                        <li><a href="{{ route('students.alumni') }}" class="{{ request()->routeIs('students.alumni') ? 'menu-active' : '' }}">Alumni &amp; Mutasi Keluar</a></li>
+                                    <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                        <x-ui.icon name="groups" class="h-4 w-4 shrink-0 text-primary" />
+                                        <span>Santri</span>
+                                    </summary>
+                                    <ul class="ml-3 border-l border-base-300 pl-2">
+                                        <li><a href="{{ route('students.index') }}" class="rdm-nav-item {{ request()->routeIs('students.index') ? 'rdm-nav-active' : '' }}">Data Santri</a></li>
+                                        <li><a href="{{ route('students.transfers') }}" class="rdm-nav-item {{ request()->routeIs('students.transfers') ? 'rdm-nav-active' : '' }}">Pindah Kelas</a></li>
+                                        <li><a href="{{ route('students.alumni') }}" class="rdm-nav-item {{ request()->routeIs('students.alumni') ? 'rdm-nav-active' : '' }}">Alumni &amp; Mutasi Keluar</a></li>
                                     </ul>
                                 </details>
                             </li>
@@ -160,19 +195,22 @@
                         @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('homeroom.extracurricular.manage') || auth()->user()?->can('academic.settings.manage'))
                             <li>
                                 <details @if (request()->routeIs('homeroom.extracurriculars', 'report-cards.*', 'grading.status')) open @endif>
-                                    <summary>Rapor</summary>
-                                    <ul>
+                                    <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                        <x-ui.icon name="assignment" class="h-4 w-4 shrink-0 text-primary" />
+                                        <span>Rapor</span>
+                                    </summary>
+                                    <ul class="ml-3 border-l border-base-300 pl-2">
                                         @can('homeroom.extracurricular.manage')
-                                            <li><a href="{{ route('homeroom.extracurriculars') }}" class="{{ request()->routeIs('homeroom.extracurriculars') ? 'menu-active' : '' }}">Ekstrakurikuler</a></li>
+                                            <li><a href="{{ route('homeroom.extracurriculars') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.extracurriculars') ? 'rdm-nav-active' : '' }}">Ekstrakurikuler</a></li>
                                         @endcan
                                         @can('academic.settings.manage')
-                                            <li><a href="{{ route('report-cards.settings') }}" class="{{ request()->routeIs('report-cards.settings') ? 'menu-active' : '' }}">Pengaturan Cetak</a></li>
+                                            <li><a href="{{ route('report-cards.settings') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.settings') ? 'rdm-nav-active' : '' }}">Pengaturan Cetak</a></li>
                                         @endcan
                                         @can('homeroom.progress.view')
-                                            <li><a href="{{ route('grading.status') }}" class="{{ request()->routeIs('grading.status') ? 'menu-active' : '' }}">Status Nilai</a></li>
+                                            <li><a href="{{ route('grading.status') }}" class="rdm-nav-item {{ request()->routeIs('grading.status') ? 'rdm-nav-active' : '' }}">Status Nilai</a></li>
                                         @endcan
                                         @can('report_cards.ledger.view')
-                                            <li><a href="{{ route('report-cards.index') }}" class="{{ request()->routeIs('report-cards.index') ? 'menu-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                            <li><a href="{{ route('report-cards.index') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
                                         @endcan
                                     </ul>
                                 </details>
@@ -180,36 +218,42 @@
                         @endif
 
                         @can('access_control.users.manage')
-                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                            <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
                                 Administrasi
                             </li>
                             <li>
-                                <a href="{{ route('access-control.roles') }}" class="{{ request()->routeIs('access-control.roles') ? 'menu-active' : '' }}">
-                                    Kelola Admin &amp; Peran
+                                <a href="{{ route('access-control.roles') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('access-control.roles') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="admin_panel_settings" class="h-4 w-4 shrink-0" />
+                                    <span>Kelola Admin &amp; Peran</span>
                                 </a>
                             </li>
                             <li>
-                                <a href="{{ route('access-control.backup') }}" class="{{ request()->routeIs('access-control.backup') ? 'menu-active' : '' }}">
-                                    Backup &amp; Restore
+                                <a href="{{ route('access-control.backup') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('access-control.backup') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="database" class="h-4 w-4 shrink-0" />
+                                    <span>Backup &amp; Restore</span>
                                 </a>
                             </li>
                         @endcan
                     @elseif ($activeMode === 'guru')
                         <li>
-                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                Dashboard
+                            <a href="{{ route('dashboard') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('dashboard') ? 'rdm-nav-active' : '' }}">
+                                <x-ui.icon name="dashboard" class="h-4 w-4 shrink-0" />
+                                <span>Dashboard</span>
                             </a>
                         </li>
 
                         @can('grading.scores.input')
-                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                            <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
                                 Mata Pelajaran Diampu
                             </li>
                             @foreach ($teacherSidebar['subjects'] ?? [] as $subjectMenu)
                                 <li>
                                     <details @if (request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas') && request()->query('mapel') === $subjectMenu['code']) open @endif>
-                                        <summary>{{ $subjectMenu['name'] }}</summary>
-                                        <ul>
+                                        <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                            <x-ui.icon name="menu_book" class="h-4 w-4 shrink-0 text-primary" />
+                                            <span>{{ $subjectMenu['name'] }}</span>
+                                        </summary>
+                                        <ul class="ml-3 border-l border-base-300 pl-2">
                                             @foreach ($subjectMenu['classes'] as $classItem)
                                                 @php
                                                     $isActiveClass = request()->routeIs('grading.index', 'grading.weights', 'grading.sumatif', 'grading.sas')
@@ -219,7 +263,7 @@
                                                 <li>
                                                     <a
                                                         href="{{ route('grading.index', ['mapel' => $subjectMenu['code'], 'kelas' => $classItem['name']]) }}"
-                                                        class="justify-between {{ $isActiveClass ? 'menu-active' : '' }}"
+                                                        class="rdm-nav-item justify-between {{ $isActiveClass ? 'rdm-nav-active' : '' }}"
                                                     >
                                                         <span>{{ $classItem['name'] }}</span>
                                                         @if ($classItem['submitted'])
@@ -236,21 +280,28 @@
                             @endforeach
                         @endcan
 
-                        @if (auth()->user()?->can('homeroom.attendance.manage') || auth()->user()?->can('homeroom.notes.edit') || auth()->user()?->can('homeroom.extracurricular.manage'))
-                            <li class="menu-title pt-2 text-[11px] uppercase tracking-wider text-base-content/50">
+                        @php
+                            $showEkskulMenu = auth()->user()?->can('homeroom.extracurricular.manage') && ! empty($teacherSidebar['extracurriculars']);
+                            $showWalasMenu = auth()->user()?->can('homeroom.notes.edit') && (($teacherSidebar['homeroom_classroom'] ?? null) !== null || auth()->user()?->can('academic.subjects.manage'));
+                        @endphp
+                        @if ($showEkskulMenu || $showWalasMenu)
+                            <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
                                 Tugas Tambahan
                             </li>
 
-                            @can('homeroom.extracurricular.manage')
+                            @if ($showEkskulMenu)
                                 <li>
                                     <details @if (request()->routeIs('homeroom.extracurricular-duty')) open @endif>
-                                        <summary>Ekstrakurikuler</summary>
-                                        <ul>
+                                        <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                            <x-ui.icon name="sports_martial_arts" class="h-4 w-4 shrink-0 text-primary" />
+                                            <span>Ekstrakurikuler</span>
+                                        </summary>
+                                        <ul class="ml-3 border-l border-base-300 pl-2">
                                             @foreach ($teacherSidebar['extracurriculars'] ?? [] as $ekskulItem)
                                                 <li>
                                                     <a
                                                         href="{{ route('homeroom.extracurricular-duty', ['ekskul' => $ekskulItem['id']]) }}"
-                                                        class="{{ request()->routeIs('homeroom.extracurricular-duty') ? 'menu-active' : '' }}"
+                                                        class="rdm-nav-item {{ request()->routeIs('homeroom.extracurricular-duty') ? 'rdm-nav-active' : '' }}"
                                                     >
                                                         {{ $ekskulItem['name'] }}
                                                     </a>
@@ -259,57 +310,70 @@
                                         </ul>
                                     </details>
                                 </li>
-                            @endcan
+                            @endif
 
-                            @can('homeroom.notes.edit')
+                            @if ($showWalasMenu)
                                 <li>
                                     <details @if (request()->routeIs('homeroom.index', 'homeroom.students', 'homeroom.attendance', 'homeroom.achievements', 'homeroom.notes', 'report-cards.index')) open @endif>
-                                        <summary>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'Kelas Binaan' }})</summary>
-                                        <ul>
-                                            <li><a href="{{ route('homeroom.students') }}" class="{{ request()->routeIs('homeroom.students') ? 'menu-active' : '' }}">Data Santri Kelas</a></li>
-                                            <li><a href="{{ route('homeroom.index') }}" class="{{ request()->routeIs('homeroom.index') ? 'menu-active' : '' }}">Status &amp; Nilai Kelas</a></li>
-                                            <li><a href="{{ route('homeroom.attendance') }}" class="{{ request()->routeIs('homeroom.attendance') ? 'menu-active' : '' }}">Absensi &amp; Kepribadian</a></li>
-                                            <li><a href="{{ route('homeroom.achievements') }}" class="{{ request()->routeIs('homeroom.achievements') ? 'menu-active' : '' }}">Prestasi Santri</a></li>
-                                            <li><a href="{{ route('homeroom.notes') }}" class="{{ request()->routeIs('homeroom.notes') ? 'menu-active' : '' }}">Catatan &amp; Rapor Kelas</a></li>
+                                        <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
+                                            <x-ui.icon name="school" class="h-4 w-4 shrink-0 text-primary" />
+                                            <span>Wali Kelas ({{ $teacherSidebar['homeroom_classroom'] ?? 'Kelas Binaan' }})</span>
+                                        </summary>
+                                        <ul class="ml-3 border-l border-base-300 pl-2">
+                                            <li><a href="{{ route('homeroom.students') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.students') ? 'rdm-nav-active' : '' }}">Data Santri Kelas</a></li>
+                                            <li><a href="{{ route('homeroom.index') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.index') ? 'rdm-nav-active' : '' }}">Status &amp; Nilai Kelas</a></li>
+                                            <li><a href="{{ route('homeroom.attendance') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.attendance') ? 'rdm-nav-active' : '' }}">Absensi Santri</a></li>
+                                            <li><a href="{{ route('homeroom.achievements') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.achievements') ? 'rdm-nav-active' : '' }}">Prestasi Santri</a></li>
+                                            <li><a href="{{ route('homeroom.notes') }}" class="rdm-nav-item {{ request()->routeIs('homeroom.notes') ? 'rdm-nav-active' : '' }}">Catatan Wali Kelas</a></li>
                                             @can('report_cards.ledger.view')
-                                                <li><a href="{{ route('report-cards.index') }}" class="{{ request()->routeIs('report-cards.index') ? 'menu-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                                <li><a href="{{ route('report-cards.index') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
                                             @endcan
                                         </ul>
                                     </details>
                                 </li>
-                            @endcan
+                            @endif
                         @endif
                     @else
                         <li>
-                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'menu-active' : '' }}">
-                                Dashboard
+                            <a href="{{ route('dashboard') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('dashboard') ? 'rdm-nav-active' : '' }}">
+                                <x-ui.icon name="dashboard" class="h-4 w-4 shrink-0" />
+                                <span>Dashboard</span>
                             </a>
                         </li>
                         @can('homeroom.progress.view')
-                            <li><a href="{{ route('grading.status') }}" class="{{ request()->routeIs('grading.status') ? 'menu-active' : '' }}">Status Nilai</a></li>
+                            <li>
+                                <a href="{{ route('grading.status') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('grading.status') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="fact_check" class="h-4 w-4 shrink-0" />
+                                    <span>Status Nilai</span>
+                                </a>
+                            </li>
                         @endcan
                         @can('report_cards.ledger.view')
-                            <li><a href="{{ route('report-cards.index') }}" class="{{ request()->routeIs('report-cards.index') ? 'menu-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                            <li>
+                                <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
+                                    <span>Leger &amp; Cetak Rapor</span>
+                                </a>
+                            </li>
                         @endcan
                     @endisset
                 </nav>
 
                 @isset($sidebarFooter)
-                    <div class="border-t border-base-300 p-3 text-xs text-base-content/70">
+                    <div class="border-t border-base-300 rdm-surface-low p-3 text-xs text-base-content/70">
                         {{ $sidebarFooter }}
                     </div>
-                @elseif (auth()->check())
-                    <div class="space-y-2 border-t border-base-300 p-3 text-xs">
-                        <div>
-                            <p class="font-semibold text-base-content">{{ auth()->user()->name }}</p>
-                            <p class="truncate text-base-content/60">{{ auth()->user()->nuptk ?? auth()->user()->email }}</p>
+                @else
+                    <div class="border-t border-base-300 rdm-surface-low p-3 text-xs text-base-content/70">
+                        <div class="flex items-center gap-2">
+                            <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100 text-primary">
+                                <x-ui.icon name="calendar" class="h-3.5 w-3.5" />
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-[11px] font-medium uppercase tracking-wider text-base-content/50">Periode Aktif</p>
+                                <p class="truncate font-semibold text-base-content tabular-nums">{{ $resolvedPeriod }}</p>
+                            </div>
                         </div>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-ui.button type="submit" variant="ghost" size="sm" class="w-full justify-start text-error">
-                                Keluar
-                            </x-ui.button>
-                        </form>
                     </div>
                 @endisset
             </div>

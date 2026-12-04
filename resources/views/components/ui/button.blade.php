@@ -1,25 +1,26 @@
 @props([
     'variant' => 'primary',
     'size' => 'sm',
+    'outline' => false,
     'type' => 'button',
     'href' => null,
-    'outline' => false,
+    'icon' => null,
 ])
 
 @php
-    $variantClasses = match ($variant) {
+    $variantClass = match ($variant) {
         'secondary' => 'btn-secondary',
         'accent' => 'btn-accent',
         'neutral' => 'btn-neutral',
-        'ghost' => 'btn-ghost',
         'info' => 'btn-info',
         'success' => 'btn-success',
         'warning' => 'btn-warning',
         'error' => 'btn-error',
+        'ghost' => 'btn-ghost',
         default => 'btn-primary',
     };
 
-    $sizeClasses = match ($size) {
+    $sizeClass = match ($size) {
         'xs' => 'btn-xs',
         'md' => 'btn-md',
         'lg' => 'btn-lg',
@@ -27,19 +28,25 @@
     };
 
     $classes = trim(implode(' ', array_filter([
-        'btn',
-        $variantClasses,
-        $sizeClasses,
+        'btn font-medium',
+        $variantClass,
+        $sizeClass,
         $outline ? 'btn-outline' : null,
     ])));
 @endphp
 
 @if ($href)
     <a href="{{ $href }}" {{ $attributes->merge(['class' => $classes]) }}>
+        @if ($icon)
+            <x-ui.icon :name="$icon" class="h-4 w-4 shrink-0" />
+        @endif
         {{ $slot }}
     </a>
 @else
     <button type="{{ $type }}" {{ $attributes->merge(['class' => $classes]) }}>
+        @if ($icon)
+            <x-ui.icon :name="$icon" class="h-4 w-4 shrink-0" />
+        @endif
         {{ $slot }}
     </button>
 @endif

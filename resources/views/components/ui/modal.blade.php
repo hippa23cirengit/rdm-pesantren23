@@ -19,9 +19,16 @@
 <dialog id="{{ $id }}" {{ $attributes->merge(['class' => 'modal']) }}>
     <div class="modal-box {{ $widthClass }} max-h-[90vh] overflow-y-auto border border-base-300 bg-base-100 p-5">
         @if ($title)
-            <h3 class="border-b border-base-300 pb-3 text-base font-semibold text-base-content">
-                {{ $title }}
-            </h3>
+            <div class="flex items-center justify-between gap-2 border-b border-base-300 pb-3">
+                <h3 class="text-base font-semibold text-base-content">
+                    {{ $title }}
+                </h3>
+                <form method="dialog">
+                    <button type="submit" aria-label="Tutup dialog" class="btn btn-ghost btn-xs btn-square text-base-content/60 hover:text-base-content">
+                        <x-ui.icon name="close" class="h-4 w-4" />
+                    </button>
+                </form>
+            </div>
         @endif
 
         <div class="py-3">

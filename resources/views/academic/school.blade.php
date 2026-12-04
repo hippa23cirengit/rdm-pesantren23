@@ -7,17 +7,21 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Identitas Lembaga & Pimpinan" subtitle="Data ini tercetak pada sampul, kop leger, dan halaman biodata rapor">
+        <x-ui.card title="Identitas Lembaga & Pimpinan" subtitle="Data ini tercetak pada sampul, kop leger, dan halaman biodata rapor" icon="account_balance">
             <div class="flex flex-wrap items-center gap-4 border-b border-base-300 pb-4">
                 <img
                     src="{{ asset('images/Logo PPI 23.png') }}"
                     alt="Logo Pesantren Persis 23 Cirengit"
-                    class="h-16 w-16 rounded-box border border-base-300 bg-base-100 p-1 object-contain"
+                    class="h-20 w-20 object-contain"
                 />
-                <div>
-                    <p class="text-base font-bold text-base-content">{{ $school->name }}</p>
+                <div class="space-y-1">
+                    <p class="text-[11px] font-semibold uppercase tracking-wider text-primary">Identitas Lembaga &amp; Pimpinan</p>
+                    <p class="text-lg font-bold tracking-tight text-base-content">{{ $school->name }}</p>
                     <p class="text-xs text-base-content/70">{{ $school->address ?? '—' }} • {{ $school->phone ?? '—' }}</p>
-                    <p class="mt-1 text-xs text-base-content/60">NSM: {{ $school->nsm ?? '—' }} • NPSN: {{ $school->npsn ?? '—' }}</p>
+                    <div class="flex flex-wrap items-center gap-2 pt-0.5">
+                        <x-ui.badge variant="neutral" size="xs" class="font-mono tabular-nums">NSM: {{ $school->nsm ?? '—' }}</x-ui.badge>
+                        <x-ui.badge variant="neutral" size="xs" class="font-mono tabular-nums">NPSN: {{ $school->npsn ?? '—' }}</x-ui.badge>
+                    </div>
                 </div>
             </div>
 
@@ -37,7 +41,7 @@
                 </div>
 
                 <div class="flex justify-end border-t border-base-300 pt-3">
-                    <x-ui.button type="submit" variant="primary" size="sm">Simpan Profil</x-ui.button>
+                    <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Profil</x-ui.button>
                 </div>
             </form>
         </x-ui.card>

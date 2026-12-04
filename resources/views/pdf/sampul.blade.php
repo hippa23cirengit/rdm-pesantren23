@@ -11,31 +11,49 @@
             justify-content: space-between;
             text-align: center;
             min-height: 295mm;
-            padding: 18mm 18mm 20mm;
+            padding: 18mm 20mm 22mm;
         }
         .cover-top-logo {
-            width: 84px;
-            height: 84px;
+            width: 92px;
+            height: 92px;
             object-fit: contain;
             margin: 0 auto 8px;
         }
         .cover-main-logo {
-            width: 120px;
-            height: 120px;
+            width: 145px;
+            height: 145px;
             object-fit: contain;
             margin: 0 auto;
         }
+        .cover-title {
+            margin: 0;
+            font-size: 15.5pt;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            line-height: 1.45;
+        }
+        .cover-subtitle {
+            margin: 4px 0 0;
+            font-size: 15pt;
+            font-weight: 700;
+            line-height: 1.45;
+        }
         .cover-identity {
-            width: 80%;
+            width: 78%;
             margin: 0 auto;
             border-collapse: collapse;
             text-align: left;
-            font-size: 11.5pt;
+            font-size: 12pt;
             font-weight: 700;
+            line-height: 1.65;
         }
         .cover-identity td {
             padding: 4px 6px;
             vertical-align: top;
+        }
+        .cover-footer {
+            line-height: 1.45;
         }
     </style>
 </head>
@@ -46,6 +64,11 @@
         $rightLogoUrl = $school->resolvedLogoUrl('right');
         $centerLogoUrl = $rightLogoUrl ?? $leftLogoUrl;
         $showTopLogo = $leftLogoUrl && $rightLogoUrl;
+        $coverTitle = $school->printSetting('print_cover_title');
+        $rawSubtitle = trim($school->printSetting('print_cover_subtitle'));
+        $subtitleLines = preg_match('/^(.+?)\s*(\([^)]+\))$/', $rawSubtitle, $matches) === 1
+            ? [$matches[1], $matches[2]]
+            : [$rawSubtitle];
     @endphp
 
     <div class="no-print">
@@ -61,14 +84,16 @@
                     <img src="{{ $leftLogoUrl }}" alt="Logo Instansi" class="cover-top-logo" />
                 @endif
                 @if ($kopLines['line1'])
-                    <p style="margin: 0; font-size: 10.5pt; font-weight: 700; text-transform: uppercase;">
+                    <p style="margin: 0; font-size: 11pt; font-weight: 700; text-transform: uppercase;">
                         {{ $kopLines['line1'] }}
                     </p>
                 @endif
 
-                <div style="margin-top: 28px;">
-                    <h2 style="margin: 0; font-size: 14.5pt; font-weight: 700; text-transform: uppercase;">{{ $school->printSetting('print_cover_title') }}</h2>
-                    <h3 style="margin: 6px 0 0; font-size: 14pt; font-weight: 700; text-transform: uppercase;">{{ $school->printSetting('print_cover_subtitle') }}</h3>
+                <div style="margin-top: {{ $showTopLogo || $kopLines['line1'] ? '28px' : '42px' }};">
+                    <h2 class="cover-title">{{ $coverTitle }}</h2>
+                    @foreach ($subtitleLines as $subLine)
+                        <h3 class="cover-subtitle">{{ $subLine }}</h3>
+                    @endforeach
                 </div>
             </div>
 
@@ -81,7 +106,7 @@
             <div>
                 <table class="cover-identity">
                     <tr>
-                        <td style="width: 34%;">NAMA</td>
+                        <td style="width: 33%;">NAMA</td>
                         <td style="width: 4%;">:</td>
                         <td>{{ strtoupper($student->name) }}</td>
                     </tr>
@@ -98,13 +123,13 @@
                 </table>
             </div>
 
-            <div>
-                <p style="margin: 0; font-weight: 700; font-size: 13pt; text-transform: uppercase;">{{ strtoupper($kopLines['line2']) }}</p>
+            <div class="cover-footer">
+                <p style="margin: 0; font-weight: 700; font-size: 14pt; text-transform: uppercase;">{{ strtoupper($kopLines['line2']) }}</p>
                 @if ($school->print_cover_regency)
-                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 11.5pt; text-transform: uppercase;">{{ $school->print_cover_regency }}</p>
+                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 12.5pt; text-transform: uppercase;">{{ strtoupper($school->print_cover_regency) }}</p>
                 @endif
                 @if ($school->print_cover_province)
-                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 11.5pt; text-transform: uppercase;">{{ $school->print_cover_province }}</p>
+                    <p style="margin: 4px 0 0; font-weight: 700; font-size: 12.5pt; text-transform: uppercase;">{{ strtoupper($school->print_cover_province) }}</p>
                 @endif
             </div>
         </div>

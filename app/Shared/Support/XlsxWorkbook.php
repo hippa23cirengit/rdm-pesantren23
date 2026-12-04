@@ -191,6 +191,10 @@ class XlsxWorkbook
      */
     private static function readXlsxRows(string $filePath): array
     {
+        if ($filePath === '' || ! is_file($filePath)) {
+            throw new RuntimeException('File Excel `.xlsx` tidak ditemukan atau tidak dapat dibaca.');
+        }
+
         $zip = new ZipArchive;
         if ($zip->open($filePath) !== true) {
             throw new RuntimeException('File Excel `.xlsx` tidak dapat dibuka atau rusak.');

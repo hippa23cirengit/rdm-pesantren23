@@ -41,3 +41,8 @@ it('mengonversi format tanggal Excel serial maupun format lokal ke Y-m-d', funct
         ->and(XlsxWorkbook::parseDateValue('41684'))->toBe('2014-02-14')
         ->and(XlsxWorkbook::parseDateValue(''))->toBeNull();
 });
+
+it('melempar RuntimeException yang jelas jika path file xlsx kosong atau tidak ditemukan', function () {
+    expect(fn () => XlsxWorkbook::readRows('', 'xlsx'))
+        ->toThrow(RuntimeException::class, 'tidak ditemukan');
+});
