@@ -25,10 +25,10 @@ class DatabaseSeeder extends Seeder
 
         // Akun Super Admin utama menggunakan NPSN madrasah (dapat digunakan proktor/admin aplikasi).
         $superadmin = User::query()->firstOrCreate(
-            ['email' => 'superadmin@contoh.test'],
+            ['nuptk' => User::SUPERADMIN_NUPTK],
             [
                 'name' => 'Super Admin MTs Persis 23',
-                'nuptk' => User::SUPERADMIN_NUPTK,
+                'email' => User::SUPERADMIN_EMAIL,
                 'nik' => null,
                 'password' => $defaultPassword,
                 'is_active' => true,

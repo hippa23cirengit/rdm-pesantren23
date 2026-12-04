@@ -59,7 +59,16 @@ it('menolak guru murni berpindah ke mode admin', function () {
     $this->actingAs($guru)
         ->get(route('dashboard'))
         ->assertOk()
+        ->assertSee('Periode Aktif')
+        ->assertSee('Rombel Diampu')
+        ->assertSee('Wali VII A')
+        ->assertSee('Ekskul Binaan')
         ->assertSee('Mata Pelajaran Diampu')
+        ->assertSee('sumatif')
+        ->assertSee('Tugas Tambahan — Pembina Ekstrakurikuler')
+        ->assertSee('Pramuka')
+        ->assertSee('Tugas Tambahan — Wali Kelas (VII A)')
+        ->assertSee('Leger &amp; Cetak Rapor', false)
         ->assertDontSee('Mode Admin')
         ->assertDontSee('Dashboard Admin');
 
@@ -100,4 +109,18 @@ it('mengizinkan guru yang merangkap admin berpindah antara mode admin dan mode g
         ->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Dashboard Admin');
+});
+
+it('menampilkan empty state dan menyembunyikan kartu wali kelas bila guru belum ditugaskan', function () {
+    $this->seed();
+
+    $guruBaru = User::factory()->create();
+    $guruBaru->roles()->attach(Role::query()->where('slug', 'guru_mapel')->firstOrFail());
+
+    $this->actingAs($guruBaru)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Belum ada mata pelajaran yang ditugaskan kepada Anda pada periode aktif.')
+        ->assertDontSee('Tugas Tambahan — Wali Kelas')
+        ->assertDontSee('Tugas Tambahan — Pembina Ekstrakurikuler');
 });

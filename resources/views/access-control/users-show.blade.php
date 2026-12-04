@@ -1,9 +1,9 @@
 <x-layouts::app title="Detail Akun Guru & Staf">
     <div class="mx-auto max-w-3xl space-y-4">
-        <x-ui.card title="Detail Akun Guru & Staf" subtitle="Informasi lengkap identitas masuk, peran aktif, dan izin granular">
+        <x-ui.card title="Detail Akun Guru & Staf" subtitle="Informasi lengkap identitas masuk, peran aktif, dan izin granular" icon="badge">
             <x-slot:actions>
-                <x-ui.button :href="route('users.index')" variant="ghost" size="sm">Kembali</x-ui.button>
-                <x-ui.button :href="route('users.edit', $targetUser)" variant="primary" size="sm">Ubah Data</x-ui.button>
+                <x-ui.button :href="route('users.index')" variant="ghost" size="sm" icon="arrow_left">Kembali</x-ui.button>
+                <x-ui.button :href="route('users.edit', $targetUser)" variant="primary" size="sm" icon="edit">Ubah Data</x-ui.button>
             </x-slot:actions>
 
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

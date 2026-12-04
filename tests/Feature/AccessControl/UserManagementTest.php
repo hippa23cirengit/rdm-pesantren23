@@ -170,7 +170,7 @@ it('mengatur peran admin RDM, proktor, dan mudir lewat halaman Kelola Admin & Pe
 
     $superadmin = User::factory()->create([
         'nuptk' => User::SUPERADMIN_NUPTK,
-        'email' => 'superadmin@contoh.test',
+        'email' => User::SUPERADMIN_EMAIL,
         'is_active' => true,
     ]);
     $superadmin->roles()->attach($superadminRole->id);
@@ -306,7 +306,7 @@ it('mengunci data login dan status super admin tunggal tetapi mengizinkan peruba
 
     $superadmin->refresh();
     expect($superadmin->name)->toBe('Operator Kepala MTs 23')
-        ->and($superadmin->email)->toBe('superadmin@contoh.test')
+        ->and($superadmin->email)->toBe(User::SUPERADMIN_EMAIL)
         ->and($superadmin->nuptk)->toBe(User::SUPERADMIN_NUPTK)
         ->and($superadmin->is_active)->toBeTrue();
 
@@ -327,7 +327,7 @@ it('mengunci data login dan status super admin tunggal tetapi mengizinkan peruba
 
     $superadmin->refresh();
     expect($superadmin->name)->toBe('Operator Kepala MTs 23')
-        ->and($superadmin->email)->toBe('superadmin@contoh.test')
+        ->and($superadmin->email)->toBe(User::SUPERADMIN_EMAIL)
         ->and($superadmin->nuptk)->toBe(User::SUPERADMIN_NUPTK)
         ->and($superadmin->nik)->toBeNull()
         ->and($superadmin->is_active)->toBeTrue()

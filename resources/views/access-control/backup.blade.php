@@ -8,11 +8,11 @@
         @endif
 
         <div class="grid gap-4 lg:grid-cols-3">
-            <x-ui.card title="Buat Cadangan Data (.rdm)" subtitle="Simpan salinan nilai dan konfigurasi sebelum perubahan besar" class="lg:col-span-2">
+            <x-ui.card title="Buat Cadangan Data (.rdm)" subtitle="Simpan salinan nilai dan konfigurasi sebelum perubahan besar" icon="database" class="lg:col-span-2">
                 <x-slot:actions>
                     <form method="POST" action="{{ route('access-control.backup.store') }}">
                         @csrf
-                        <x-ui.button type="submit" variant="primary" size="sm">Buat Backup Sekarang</x-ui.button>
+                        <x-ui.button type="submit" variant="primary" size="sm" icon="download">Buat Backup Sekarang</x-ui.button>
                     </form>
                 </x-slot:actions>
 
@@ -48,7 +48,7 @@
                 </x-ui.table>
             </x-ui.card>
 
-            <x-ui.card title="Restore Data" subtitle="Unggah file .rdm hasil unduhan untuk memulihkan data">
+            <x-ui.card title="Restore Data" subtitle="Unggah file .rdm hasil unduhan untuk memulihkan data" icon="upload">
                 <form method="POST" action="{{ route('access-control.backup.restore') }}" enctype="multipart/form-data" class="space-y-3" onsubmit="return confirm('Pulihkan data dari file cadangan? Data akademik, santri, dan nilai saat ini akan ditimpa.')">
                     @csrf
                     <x-ui.input label="Pilih File Cadangan (.rdm)" name="backup_file" type="file" accept=".rdm,.json" required />

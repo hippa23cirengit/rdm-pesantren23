@@ -77,7 +77,7 @@ class ImportUsersAction
                     ->first();
 
                 if ($existing === null) {
-                    if ($item['nuptk'] === User::SUPERADMIN_NUPTK) {
+                    if ($item['nuptk'] === User::SUPERADMIN_NUPTK || $item['email'] === User::SUPERADMIN_EMAIL) {
                         continue;
                     }
 

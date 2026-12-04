@@ -8,12 +8,12 @@
             <x-ui.alert variant="error">{{ $errors->first('status') ?: $errors->first('excel_file') }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK serta memegang multi-peran">
+        <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK serta memegang multi-peran" icon="badge">
             <x-slot:actions>
-                <x-ui.button variant="secondary" size="sm" outline onclick="document.getElementById('modal-import-pengguna').showModal()">
+                <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-pengguna').showModal()">
                     Import Excel
                 </x-ui.button>
-                <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-pengguna').showModal()">
+                <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-pengguna').showModal()">
                     Tambah Pengguna
                 </x-ui.button>
             </x-slot:actions>
@@ -22,7 +22,7 @@
                 <div class="w-full max-w-xs">
                     <x-ui.input label="Cari Guru / Staf" name="q" :value="$search" placeholder="Nama, email, NUPTK, atau NIK..." />
                 </div>
-                <x-ui.button type="submit" variant="neutral" size="sm">Cari</x-ui.button>
+                <x-ui.button type="submit" variant="neutral" size="sm" icon="search">Cari</x-ui.button>
                 @if ($search !== '')
                     <x-ui.button :href="route('users.index')" variant="ghost" size="sm">Reset</x-ui.button>
                 @endif

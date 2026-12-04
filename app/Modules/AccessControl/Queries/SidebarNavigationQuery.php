@@ -36,12 +36,12 @@ class SidebarNavigationQuery
         $assignments = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('teacher_id', $user->id)
-            ->with(['subject:id,code,name', 'classroom:id,name'])
+            ->with(['subject:id,curriculum_id,code,name', 'subject.curriculum:id,code,name', 'classroom:id,name'])
             ->get()
             ->filter(static fn (TeachingAssignment $assignment): bool => $assignment->subject !== null && $assignment->classroom !== null);
 
         $subjects = $assignments
-            ->groupBy(static fn (TeachingAssignment $assignment): string => $assignment->subject->code)
+            ->groupBy(static fn (TeachingAssignment $assignment): int => (int) $assignment->subject_id)
             ->map(static function ($group): array {
                 /** @var TeachingAssignment $first */
                 $first = $group->first();
@@ -49,6 +49,7 @@ class SidebarNavigationQuery
                 return [
                     'code' => $first->subject->code,
                     'name' => $first->subject->name,
+                    'curriculum' => $first->subject->curriculum?->name,
                     'classes' => $group
                         ->sortBy(static fn (TeachingAssignment $item): string => $item->classroom->name)
                         ->map(static fn (TeachingAssignment $item): array => [

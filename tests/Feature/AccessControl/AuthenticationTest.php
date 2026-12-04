@@ -3,6 +3,7 @@
 use App\Models\User;
 use App\Modules\AccessControl\Models\Role;
 use Database\Seeders\AccessControlSeeder;
+use Database\Seeders\CleanSetupSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -16,12 +17,16 @@ it('menampilkan halaman masuk dengan label berbahasa Indonesia', function () {
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('Email, NUPTK, NIK, atau NPSN')
+        ->assertSee('Masukkan Email, NUPTK, atau NIK')
+        ->assertDontSee('121232040168')
         ->assertSee('Kata Sandi')
-        ->assertSee('Lupa kata sandi?');
+        ->assertDontSee('Ingat saya di perangkat ini')
+        ->assertSee('Lupa kata sandi?')
+        ->assertSee('Silahkan menghubungi Admin Raport Digital MTs Persis 23 untuk reset Password');
 });
 
-it('mengizinkan superadmin masuk menggunakan NPSN sekolah dan sandi bawaan', function () {
-    $this->seed();
+it('mengizinkan superadmin masuk menggunakan NPSN sekolah dan email bawaan setelah reset bersih', function () {
+    $this->seed(CleanSetupSeeder::class);
 
     $response = $this->post(route('login.store'), [
         'login' => '121232040168',
@@ -30,7 +35,15 @@ it('mengizinkan superadmin masuk menggunakan NPSN sekolah dan sandi bawaan', fun
 
     $response->assertRedirect(route('dashboard'));
     $this->assertAuthenticated();
-    expect(auth()->user()?->email)->toBe('superadmin@contoh.test');
+    expect(auth()->user()?->email)->toBe('adminrapordigitalmts@ppi23.com');
+
+    $this->post(route('logout'));
+
+    $this->post(route('login.store'), [
+        'login' => 'adminrapordigitalmts@ppi23.com',
+        'password' => User::DEFAULT_PASSWORD,
+    ])->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
 });
 
 it('mengizinkan guru fresh graduate tanpa NUPTK atau NIK masuk menggunakan email', function () {
@@ -130,6 +143,21 @@ it('menampilkan menu beranda sesuai izin granular pengguna yang masuk', function
         ->assertOk()
         ->assertSee('Input Nilai Mapel')
         ->assertDontSee('Pengaturan Akademik');
+});
+
+it('menampilkan dropdown profil pengguna dan tombol keluar terpusat di navbar tanpa badge periode di header', function () {
+    $this->seed(AccessControlSeeder::class);
+
+    $user = User::factory()->create(['name' => 'Ustadz Navbar Fulan']);
+
+    $response = $this->actingAs($user)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('Ustadz Navbar Fulan')
+        ->assertSee('Keluar')
+        ->assertDontSee('Periode:');
+
+    expect(substr_count($response->getContent(), route('logout')))->toBe(1);
 });
 
 it('mengeluarkan sesi pengguna saat tombol keluar dikirim', function () {

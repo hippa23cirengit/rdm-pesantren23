@@ -7,7 +7,7 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Tunggal (NPSN 121232040168) dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing.">
+        <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Tunggal (NPSN 121232040168) dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing." icon="admin_panel_settings">
             <form method="POST" action="{{ route('access-control.roles.update') }}" class="space-y-4">
                 @csrf
                 @method('PUT')
@@ -68,13 +68,13 @@
 
                 @if ($users->isNotEmpty())
                     <div class="flex justify-end border-t border-base-300 pt-3">
-                        <x-ui.button type="submit" variant="primary" size="sm">Simpan Pengaturan Admin & Peran</x-ui.button>
+                        <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Pengaturan Admin & Peran</x-ui.button>
                     </div>
                 @endif
             </form>
         </x-ui.card>
 
-        <x-ui.card title="Daftar Peran & Izin Granular" subtitle="Hak akses diukur berdasarkan izin per fitur sehingga satu guru dapat memegang multi-peran">
+        <x-ui.card title="Daftar Peran & Izin Granular" subtitle="Hak akses diukur berdasarkan izin per fitur sehingga satu guru dapat memegang multi-peran" icon="fact_check">
             <x-ui.table zebra>
                 <thead>
                     <tr>
