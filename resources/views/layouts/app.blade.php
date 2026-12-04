@@ -369,10 +369,11 @@
                             <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-base-300 bg-base-100 text-primary">
                                 <x-ui.icon name="calendar" class="h-3.5 w-3.5" />
                             </span>
-                            <div class="min-w-0">
+                            <div class="min-w-0 flex-1">
                                 <p class="text-[11px] font-medium uppercase tracking-wider text-base-content/50">Periode Aktif</p>
                                 <p class="truncate font-semibold text-base-content tabular-nums">{{ $resolvedPeriod }}</p>
                             </div>
+                            <span class="shrink-0 font-mono text-[11px] text-base-content/50 tabular-nums">v{{ config('app.version') }}</span>
                         </div>
                     </div>
                 @endisset

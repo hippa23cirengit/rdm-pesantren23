@@ -70,6 +70,7 @@
                     <p class="text-xs font-normal uppercase tracking-widest text-base-content/60">RAPOR DIGITAL</p>
                     <h1 class="text-2xl font-bold tracking-tight text-primary">MTs Persis 23 Cirengit</h1>
                     <p class="text-xs text-base-content/65">Sistem Pengolahan Rapor Pesantren</p>
+                    <p class="pt-1 font-mono text-[11px] text-base-content/50 tabular-nums">Versi {{ config('app.version') }}</p>
                 </div>
             </div>
         </div>

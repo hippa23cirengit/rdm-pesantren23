@@ -6,6 +6,7 @@ Dokumentasi ini disusun mengikuti kerangka **Diataxis** agar seluruh keputusan a
 
 - **[Spesifikasi Produk (PRD)](PRD.md)**: Ruang lingkup, peran pengguna, alur kerja end-to-end, aturan bisnis `.xlsb`, dan checklist verifikasi RDM.
 - **[Standar Dokumentasi](standards/documentation.md)**: Aturan format ADR, keutuhan tautan, dan standar bahasa.
+- **[Standar Versioning & Rilis (SemVer)](standards/versioning-dan-rilis.md)**: Aturan Semantic Versioning, pemetaan commit, `CHANGELOG.md`, dan SOP Git tag/release.
 - **[Catatan Keputusan Arsitektur (ADR)](adr/)**:
   - [ADR 001: Arsitektur Modular Monolith Laravel 13](adr/001-laravel-modular-monolith.md)
   - [ADR 002: Tata Kelola UI daisyUI & Anti-Slop](adr/002-aturan-ui-daisyui-dan-anti-slop.md)
