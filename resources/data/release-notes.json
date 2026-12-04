@@ -1,0 +1,171 @@
+[
+    {
+        "version": "1.1.0",
+        "date": "2026-12-05",
+        "summary": "Halaman Catatan Rilis di Web & Penguncian Aturan Versi UI",
+        "changed": [
+            "Menambahkan halaman khusus Catatan Rilis (/catatan-rilis) di dalam aplikasi untuk menampilkan apa yang baru pada versi aktif dan riwayat pembaruan sebelumnya (#53).",
+            "Menautkan badge versi pada footer sidebar, menu dropdown profil, serta kartu info Dashboard Admin langsung ke halaman Catatan Rilis (#53).",
+            "Menambahkan metadata app_version pada arsip cadangan .rdm untuk menjaga kompatibilitas pemulihan data jangka panjang (#53)."
+        ],
+        "improvements": [
+            "Menghilangkan teks versi yang masih hardcoded di Dashboard Admin agar seluruh antarmuka membaca sumber tunggal config('app.version').",
+            "Mengunci standar tampilan versi UI, larangan hardcode versi di Blade melalui scripts/guardrails.php, serta SOP rilis pada AGENTS.md."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "1.0.0",
+        "date": "2026-12-04",
+        "summary": "Mapel Multi-Tingkat, SemVer, & Rilis Perdana",
+        "changed": [
+            "Mendukung satu master mata pelajaran lintas tingkat VII–IX dengan KKM per tingkat agar data mapel tidak menumpuk seperti Tafsir7/Tafsir8/Tafsir9 (#39, #42).",
+            "Menambahkan penggabungan otomatis mapel duplikat per tingkat saat migrasi, form multi-tingkat, impor/ekspor Excel multi-tingkat, serta backup/restore .rdm (#39, #42).",
+            "Menambahkan standar Semantic Versioning (docs/standards/versioning-dan-rilis.md), CHANGELOG.md lengkap dari v0.1.0–v1.0.0, konfigurasi config('app.version'), dan tampilan versi di aplikasi (#48, #50, #52)."
+        ],
+        "improvements": [
+            "Memperkuat validasi penghapusan tingkat pada mapel terpakai dan pembacaan KKM sesuai tingkat rombel pada penilaian serta rapor.",
+            "Menyelaraskan seluruh tag rilis v0.1.0–v1.0.0 dan catatan rilis resmi."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.9",
+        "date": "2026-12-04",
+        "summary": "Validasi Kirim Nilai, Ekskul, & Pindah Kelas",
+        "changed": [
+            "Menambahkan fitur hapus ekstrakurikuler dan sinkronisasi otomatis peran pembina_ekskul saat koordinator berubah (#45).",
+            "Memblokir kirim/kunci nilai apabila komponen berbobot (> 0%) masih kosong pada santri aktif (#44).",
+            "Memperbaiki pindah rombel lintas kelas dalam satu tingkat beserta pemindahan nilai dan catatan wali kelas (#46)."
+        ],
+        "improvements": [
+            "Menangani pembacaan file Excel saat getRealPath() mengembalikan false pada lingkungan Windows Temp (#44, #46)."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.8",
+        "date": "2026-12-04",
+        "summary": "Dashboard Guru & Wali Kelas Terdedikasi",
+        "changed": [
+            "Menambahkan TeacherDashboardQuery untuk menyusun ringkasan progres mapel diampu, status setor nilai, dan informasi kelas binaan (#43).",
+            "Memperbarui tampilan dashboard khusus mode guru dan wali kelas agar lebih fokus pada pengisian nilai (#43)."
+        ],
+        "improvements": [
+            "Memisahkan konteks query dashboard admin dan guru sehingga pemuatan data lebih ringan dan terarah."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.7",
+        "date": "2026-12-04",
+        "summary": "Master Kurikulum & Siklus Tahun Pelajaran",
+        "changed": [
+            "Menambahkan tabel curriculums beserta relasi curriculum_id pada kelompok mapel, mapel, dan rombel (#38).",
+            "Menghadirkan CRUD Master Kurikulum, pemisahan kelompok/mapel/pengampu per kurikulum, dan pewarisan kurikulum per angkatan (#41).",
+            "Menambahkan manajemen siklus tahun pelajaran, pindah semester otomatis (carry-forward), Buka Tahun Ajaran Baru, sinkronisasi role per periode, dan arsip rapor read-only (#40)."
+        ],
+        "improvements": [
+            "Mengganti alur naik kelas manual lama menjadi satu gerbang transisi tahun ajaran yang aman tanpa duplikasi biodata santri."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.6",
+        "date": "2026-12-04",
+        "summary": "Pembaruan Komponen UI, Ikon SVG, & Tata Letak F4",
+        "changed": [
+            "Menambahkan komponen <x-ui.icon> dan menyelaraskan komponen <x-ui.*>, token app.css, serta shell layout app/guest (#37).",
+            "Menyempurnakan tampilan template PDF F4 pada sampul dan legger kelas serta dukungan ekspor XlsxWorkbook (#37).",
+            "Membersihkan berkas draf awal di direktori DOKUMEN/ (#37)."
+        ],
+        "improvements": [
+            "Meningkatkan konsistensi visual antarmuka pengguna di seluruh halaman administrasi, autentikasi, dan cetak."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.5",
+        "date": "2026-12-03",
+        "summary": "Cetak Rapor F4 & Pengaturan Kop/Logo Global",
+        "changed": [
+            "Menambahkan kolom pengaturan template cetak global pada tabel school_profiles (#24).",
+            "Menghadirkan halaman Pengaturan Cetak Global (/rapor/pengaturan-cetak) untuk logo kiri/kanan, kop surat, titimangsa, label tanda tangan, dan kustomisasi judul dokumen (#26).",
+            "Menyelaraskan seluruh template cetak (sampul, identitas, nilai, rapor, rekap 6 semester, lampiran, dan legger) ke ukuran kertas F4 (215mm x 330mm) (#26)."
+        ],
+        "improvements": [
+            "Menyamakan rute cetak massal/per-santri dan menghadirkan pratinjau kop langsung sebelum cetak."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.4",
+        "date": "2026-12-03",
+        "summary": "Super Admin Tunggal NPSN & NIP Kepala Madrasah",
+        "changed": [
+            "Mengunci akun Super Admin tunggal berbasis NPSN madrasah dan menambahkan peran operasional admin (Admin RDM) (#18).",
+            "Menambahkan kolom mudir_nip pada tabel school_profiles (#20).",
+            "Menambahkan input NIP Kepala Madrasah pada Profil Madrasah dan menampilkannya pada cetakan rapor (#22)."
+        ],
+        "improvements": [
+            "Memperkuat keamanan kredensial akun Super Admin dan kelengkapan legalitas tanda tangan rapor."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.3",
+        "date": "2026-12-03",
+        "summary": "Aktivasi Modul Inti, Mode Kerja, & Backup .rdm",
+        "changed": [
+            "Mengaktifkan secara penuh modul Akademik, Santri, Penilaian Guru, Wali Kelas, Cetak Rapor/Leger, dan Impor Excel (#15).",
+            "Memisahkan dashboard admin, menambahkan pengalih mode kerja multi-peran (admin/guru), serta pengelolaan admin dan peran (#16).",
+            "Menambahkan fitur cadangan dan pemulihan data terintegrasi berformat .rdm (#16)."
+        ],
+        "improvements": [
+            "Menjamin ketergantungan searah antar layer (Route -> FormRequest -> Action -> Query/Model) di seluruh modul inti."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.2",
+        "date": "2026-12-03",
+        "summary": "Skema Database Inti RDM & Mesin Excel",
+        "changed": [
+            "Menambahkan dokumen analisis reverse engineering e-Rapor .xlsb madrasah (#9).",
+            "Membuat skema database inti RDM (Akademik, Santri, Penilaian, Wali Kelas, dan Aktivitas) beserta model Eloquent (#13).",
+            "Menambahkan SchoolDataSeeder, CleanSetupSeeder, serta helper XlsxWorkbook dan TerbilangHelper (#13)."
+        ],
+        "improvements": [
+            "Menyiapkan fondasi ekspor/impor .xlsx tanpa dependensi eksternal berat serta pemisahan data fiktif pengujian."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.1",
+        "date": "2026-12-03",
+        "summary": "Autentikasi, RBAC Granular, & Kerangka UI",
+        "changed": [
+            "Menambahkan skema database pengguna dan kontrol akses berbasis permission granular (RBAC) (#6).",
+            "Mengimplementasikan login multi-identitas (Email/NUPTK/NIK), reset kata sandi, dan tema warna rdm (#7).",
+            "Membangun kerangka halaman seluruh modul RDM beserta sidebar dinamis berbasis permission (#8)."
+        ],
+        "improvements": [
+            "Menstandarkan komponen antarmuka terpusat <x-ui.*> dan alur navigasi berbasis peran."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
+        "version": "0.1.0",
+        "date": "2026-12-03",
+        "summary": "Inisialisasi Fondasi & Tata Kelola Proyek",
+        "changed": [
+            "Inisialisasi arsitektur Modular Monolith Laravel 13, tema daisyUI 5, Tailwind CSS v4, dan skrip gerbang composer check.",
+            "Menambahkan dokumentasi awal proyek (PRD, ADR, panduan instalasi lokal/server, dan roadmap).",
+            "Mengalihkan konfigurasi GitHub Actions CI dan dokumentasi proyek dari PostgreSQL ke MariaDB (#5)."
+        ],
+        "improvements": [
+            "Menegakkan 6 Hukum Mekanis otomatis melalui scripts/guardrails.php, Laravel Pint, dan Pest Architecture Tests."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    }
+]
