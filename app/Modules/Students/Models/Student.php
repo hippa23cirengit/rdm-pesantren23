@@ -83,6 +83,25 @@ class Student extends Model
     }
 
     /**
+     * Pastikan nilai kosong NIS disimpan sebagai null agar unique constraint tidak bertabrakan.
+     *
+     * @return Attribute<?string, ?string>
+     */
+    protected function nis(): Attribute
+    {
+        return Attribute::make(
+            set: static function (?string $value): ?string {
+                if ($value === null) {
+                    return null;
+                }
+                $trimmed = trim($value);
+
+                return $trimmed === '' ? null : $trimmed;
+            },
+        );
+    }
+
+    /**
      * @return Attribute<?string, ?string>
      */
     protected function nisn(): Attribute

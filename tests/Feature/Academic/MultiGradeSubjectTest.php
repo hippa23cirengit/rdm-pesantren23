@@ -230,7 +230,12 @@ it('menggabungkan mapel lama per tingkat menjadi satu master mapel saat migrasi 
     $c8a = Classroom::query()->where('name', 'VIII A')->firstOrFail();
     $group = SubjectGroup::query()->firstOrFail();
 
-    $this->artisan('migrate:rollback', ['--step' => 2])->assertExitCode(0);
+    $this->artisan('migrate:rollback', [
+        '--path' => 'database/migrations/2026_12_04_020100_drop_legacy_grade_columns_from_subjects_table.php',
+    ])->assertExitCode(0);
+    $this->artisan('migrate:rollback', [
+        '--path' => 'database/migrations/2026_12_04_020000_create_subject_grade_levels_table.php',
+    ])->assertExitCode(0);
 
     $now = now();
     $id7 = DB::table('subjects')->insertGetId([
