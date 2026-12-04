@@ -257,7 +257,7 @@
                                                     </span>
                                                 </div>
                                                 <x-ui.button
-                                                    :href="route('grading.index', ['mapel' => $subject['code'], 'kelas' => $class['name']])"
+                                                    :href="route('grading.index', ['mapel' => $subject['code'], 'kelas' => $class['name'], 'tab' => 'beranda'])"
                                                     :variant="$class['submitted'] ? 'success' : 'primary'"
                                                     size="xs"
                                                     outline

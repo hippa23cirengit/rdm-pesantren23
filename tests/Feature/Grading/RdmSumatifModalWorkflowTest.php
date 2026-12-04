@@ -30,7 +30,7 @@ it('menampilkan modal Tambah Nilai bergaya RDM pada halaman sumatif', function (
         ->assertSee('Ketercapaian')
         ->assertSee('Simpan Nilai')
         ->assertSee('Excel')
-        ->assertDontSee('Simpan Nilai Sumatif')
+        ->assertSee('inputmode="numeric"', false)
         ->assertDontSee('Kelola TP / Kolom');
 });
 
