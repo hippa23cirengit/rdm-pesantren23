@@ -137,12 +137,26 @@
                             Kembali
                         </x-ui.button>
                         @if ($canEdit)
-                            <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
-                                Download Template / Export Excel
-                            </x-ui.button>
-                            <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sumatif').showModal()">
-                                Import Excel
-                            </x-ui.button>
+                            <x-ui.dropdown id="aksi-excel-sumatif" label="Excel" variant="secondary" size="sm" class="w-56">
+                                <li>
+                                    <a href="{{ route('grading.sumatif.export', $activeAssignment) }}">
+                                        <x-ui.icon name="download" class="h-3.5 w-3.5" />
+                                        Download Template / Export
+                                    </a>
+                                </li>
+                                <li>
+                                    <x-ui.button
+                                        type="button"
+                                        variant="ghost"
+                                        size="xs"
+                                        class="w-full justify-start font-normal"
+                                        onclick="document.getElementById('modal-import-sumatif').showModal()"
+                                    >
+                                        <x-ui.icon name="upload" class="h-3.5 w-3.5" />
+                                        Import Nilai Excel
+                                    </x-ui.button>
+                                </li>
+                            </x-ui.dropdown>
                             <x-ui.button type="button" variant="primary" size="sm" icon="plus" x-on:click="openCreate()">
                                 Tambah Nilai
                             </x-ui.button>
@@ -156,95 +170,75 @@
                     @if ($assessments->isEmpty())
                         <x-ui.alert variant="info">Belum ada penilaian harian / TP. Klik "Tambah Nilai" untuk menambahkan TP/Lingkup Materi pertama beserta nilai santri.</x-ui.alert>
                     @else
-                        <form method="POST" action="{{ route('grading.sumatif.save', $activeAssignment) }}" class="space-y-4">
-                            @csrf
-                            @method('PUT')
-
-                            <x-ui.table zebra pinRows>
-                                <thead>
-                                    <tr>
-                                        <th>No</th>
-                                        <th>NISN</th>
-                                        <th>Nama Santri</th>
-                                        <th>L/P</th>
-                                        @foreach ($assessments as $assessment)
-                                            <th class="min-w-28" title="{{ $assessment->material_summary ?? $assessment->title }}">
-                                                <div class="flex flex-col gap-0.5">
-                                                    <span>{{ $assessment->title }}</span>
-                                                    @if ($assessment->material_summary)
-                                                        <span class="max-w-36 truncate text-[10px] font-normal text-base-content/60">
-                                                            {{ $assessment->material_summary }}
-                                                        </span>
-                                                    @endif
-                                                </div>
-                                            </th>
-                                        @endforeach
-                                        <th>Rerata (RPH)</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @forelse ($rows as $row)
-                                        <tr>
-                                            <td>{{ $row['no'] }}</td>
-                                            <td class="font-mono text-xs">{{ $row['student']->nisn ?? $row['student']->nis }}</td>
-                                            <td class="font-medium">{{ $row['student']->name }}</td>
-                                            <td>{{ $row['student']->gender }}</td>
-                                            @foreach ($assessments as $assessment)
-                                                <td>
-                                                    <x-ui.input
-                                                        name="scores[{{ $assessment->id }}][{{ $row['student']->id }}]"
-                                                        type="number"
+                        <x-ui.table zebra pinRows>
+                            <thead>
+                                <tr>
+                                    <th class="w-10 text-center">No</th>
+                                    <th class="whitespace-nowrap">NISN</th>
+                                    <th class="whitespace-nowrap">Nama Santri</th>
+                                    <th class="w-12 text-center">L/P</th>
+                                    @foreach ($assessments as $assessment)
+                                        <th class="text-center" title="{{ $assessment->material_summary ?? $assessment->title }}">
+                                            <div class="inline-flex items-center justify-center gap-0.5 whitespace-nowrap">
+                                                <span>{{ $assessment->title }}</span>
+                                                @if ($canEdit)
+                                                    <x-ui.button
+                                                        type="button"
+                                                        variant="ghost"
                                                         size="xs"
-                                                        :value="$row['daily_scores'][$assessment->id] ?? ''"
-                                                        min="0"
-                                                        max="100"
-                                                        :disabled="! $canEdit"
-                                                    />
-                                                </td>
-                                            @endforeach
-                                            <td class="font-bold text-primary">{{ $row['rph'] ?? '—' }}</td>
-                                        </tr>
-                                    @empty
-                                        <tr>
-                                            <td colspan="{{ 5 + $assessments->count() }}" class="text-center text-sm text-base-content/60">Belum ada santri aktif di kelas ini.</td>
-                                        </tr>
-                                    @endforelse
-                                </tbody>
-                            </x-ui.table>
-
-                            @if ($canEdit && $rows->isNotEmpty())
-                                <div class="flex justify-end border-t border-base-300 pt-3">
-                                    <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Nilai Sumatif</x-ui.button>
-                                </div>
-                            @endif
-                        </form>
-
-                        @if ($canEdit)
-                            <div class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-3">
-                                <span class="text-xs text-base-content/60">Kelola TP / Kolom:</span>
-                                @foreach ($assessments as $assessment)
-                                    <div class="inline-flex items-center gap-1 rounded-box border border-base-300 bg-base-200/40 px-2 py-1">
-                                        <span class="text-xs font-medium">{{ $assessment->title }}</span>
-                                        <x-ui.button
-                                            type="button"
-                                            variant="ghost"
-                                            size="xs"
-                                            class="text-primary"
-                                            x-on:click="openEdit({{ $assessment->id }})"
-                                        >
-                                            Ubah
-                                        </x-ui.button>
-                                        <form method="POST" action="{{ route('grading.sumatif.assessments.destroy', [$activeAssignment, $assessment]) }}" onsubmit="return confirm('Hapus kolom {{ $assessment->title }} beserta nilainya?')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <x-ui.button type="submit" variant="ghost" size="xs" class="text-error">
-                                                Hapus
-                                            </x-ui.button>
-                                        </form>
-                                    </div>
-                                @endforeach
-                            </div>
-                        @endif
+                                                        class="btn-square h-6 w-6 min-h-0 px-0 text-primary"
+                                                        title="Ubah {{ $assessment->title }}"
+                                                        aria-label="Ubah {{ $assessment->title }}"
+                                                        x-on:click="openEdit({{ $assessment->id }})"
+                                                    >
+                                                        <x-ui.icon name="edit" class="h-3.5 w-3.5" />
+                                                    </x-ui.button>
+                                                    <form method="POST" action="{{ route('grading.sumatif.assessments.destroy', [$activeAssignment, $assessment]) }}" onsubmit="return confirm('Hapus {{ $assessment->title }} beserta seluruh nilainya?')" class="inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <x-ui.button
+                                                            type="submit"
+                                                            variant="ghost"
+                                                            size="xs"
+                                                            class="btn-square h-6 w-6 min-h-0 px-0 text-error"
+                                                            title="Hapus {{ $assessment->title }}"
+                                                            aria-label="Hapus {{ $assessment->title }}"
+                                                        >
+                                                            <x-ui.icon name="trash" class="h-3.5 w-3.5" />
+                                                        </x-ui.button>
+                                                    </form>
+                                                @endif
+                                            </div>
+                                        </th>
+                                    @endforeach
+                                    <th class="whitespace-nowrap text-center">Rerata (RPH)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse ($rows as $row)
+                                    <tr>
+                                        <td class="text-center tabular-nums">{{ $row['no'] }}</td>
+                                        <td class="whitespace-nowrap font-mono text-xs tabular-nums">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</td>
+                                        <td class="whitespace-nowrap font-medium">{{ $row['student']->name }}</td>
+                                        <td class="text-center">{{ $row['student']->gender }}</td>
+                                        @foreach ($assessments as $assessment)
+                                            @php
+                                                $tpScore = $row['daily_scores'][$assessment->id] ?? null;
+                                                $tpThreshold = (int) ($assessment->threshold_score ?? $defaultKkm);
+                                            @endphp
+                                            <td class="text-center font-mono text-xs tabular-nums {{ $tpScore !== null && $tpScore < $tpThreshold ? 'font-semibold text-error' : '' }}">
+                                                {{ $tpScore ?? '—' }}
+                                            </td>
+                                        @endforeach
+                                        <td class="text-center font-bold text-primary tabular-nums">{{ $row['rph'] ?? '—' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="{{ 5 + $assessments->count() }}" class="text-center text-sm text-base-content/60">Belum ada santri aktif di kelas ini.</td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </x-ui.table>
                     @endif
                 </x-ui.card>
 

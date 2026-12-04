@@ -28,7 +28,10 @@ it('menampilkan modal Tambah Nilai bergaya RDM pada halaman sumatif', function (
         ->assertSee('Belum Tercapai')
         ->assertSee('Sangat Baik')
         ->assertSee('Ketercapaian')
-        ->assertSee('Simpan Nilai');
+        ->assertSee('Simpan Nilai')
+        ->assertSee('Excel')
+        ->assertDontSee('Simpan Nilai Sumatif')
+        ->assertDontSee('Kelola TP / Kolom');
 });
 
 it('menambahkan dan mengubah TP/LM bergaya RDM beserta ringkasan materi, batas ketercapaian, dan nilai per santri', function () {
