@@ -18,7 +18,7 @@
             @include('grading.partials.context-tabs', ['section' => $activeTab])
 
             @if ($activeTab === 'beranda')
-                <x-ui.card :title="'Ringkasan Kelas Mengajar — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Informasi penugasan guru pada rombel terpilih">
+                <x-ui.card :title="'Ringkasan Kelas Mengajar — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Informasi penugasan guru pada rombel terpilih" icon="menu_book">
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         <div>
                             <p class="text-xs text-base-content/60">Mata Pelajaran</p>
@@ -48,16 +48,16 @@
                     </div>
                 </x-ui.card>
             @else
-                <x-ui.card :title="'Penilaian ' . $activeAssignment->subject?->name . ' — ' . $activeAssignment->classroom?->name" :subtitle="'Bobot aktif: Sumatif ' . $weights['nh'] . '% • PTS ' . $weights['pts'] . '% • PAS/SAS ' . $weights['pas'] . '%'">
+                <x-ui.card :title="'Penilaian ' . $activeAssignment->subject?->name . ' — ' . $activeAssignment->classroom?->name" :subtitle="'Bobot aktif: Sumatif ' . $weights['nh'] . '% • PTS ' . $weights['pts'] . '% • PAS/SAS ' . $weights['pas'] . '%'" icon="fact_check">
                     <x-slot:actions>
-                        <x-ui.button :href="route('grading.sumatif', $queryParams)" variant="primary" size="sm">
+                        <x-ui.button :href="route('grading.sumatif', $queryParams)" variant="primary" size="sm" icon="edit">
                             Sumatif (Harian)
                         </x-ui.button>
-                        <x-ui.button :href="route('grading.sas', $queryParams)" variant="secondary" size="sm" outline>
+                        <x-ui.button :href="route('grading.sas', $queryParams)" variant="secondary" size="sm" outline icon="assignment">
                             PAS / SAS
                         </x-ui.button>
                         @if ($canEdit)
-                            <x-ui.button variant="success" size="sm" onclick="document.getElementById('modal-kirim-nilai').showModal()">
+                            <x-ui.button variant="success" size="sm" icon="check_circle" onclick="document.getElementById('modal-kirim-nilai').showModal()">
                                 Kirim Nilai
                             </x-ui.button>
                         @endif

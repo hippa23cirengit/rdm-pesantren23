@@ -180,9 +180,16 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
         ->and($final->is_passed)->toBeTrue();
 });
 
-it('tetap memproses impor Excel mapel saat getRealPath mengembalikan false seperti di Windows Temp', function () {
+it('tetap memproses impor Excel saat getRealPath mengembalikan false seperti di Windows Temp', function () {
     $this->seed();
     $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+    $fqh = Subject::query()->where('code', 'FQH')->firstOrFail();
+    $assignment = TeachingAssignment::query()
+        ->where('classroom_id', $c7a->id)
+        ->where('subject_id', $fqh->id)
+        ->firstOrFail();
 
     $subjectsUpload = makeUploadedXlsx(
         ['Kode Mapel *', 'Nama Mata Pelajaran *', 'Kelompok Mapel *', 'Tingkat * (VII/VIII/IX)', 'KKM * (0-100)'],
@@ -211,4 +218,28 @@ it('tetap memproses impor Excel mapel saat getRealPath mengembalikan false seper
         ->assertSessionHas('status');
 
     expect(User::query()->where('email', 'temp.win@contoh.test')->exists())->toBeTrue();
+
+    $sumatifUpload = makeUploadedXlsx(
+        ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Sumatif 1'],
+        [['2025001', '0120000001', 'Ahmad Fulan', 'L', 88]],
+        'sumatif-win.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($guru)
+        ->post(route('grading.sumatif.import', $assignment), ['excel_file' => $sumatifUpload])
+        ->assertRedirect(route('grading.sumatif', ['mapel' => 'FQH', 'kelas' => 'VII A']))
+        ->assertSessionHas('status');
+
+    $sasUpload = makeUploadedXlsx(
+        ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Nilai PTS', 'Nilai PAS / SAS'],
+        [['2025001', '0120000001', 'Ahmad Fulan', 'L', '', 89]],
+        'sas-win.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($guru)
+        ->post(route('grading.sas.import', $assignment), ['excel_file' => $sasUpload])
+        ->assertRedirect(route('grading.sas', ['mapel' => 'FQH', 'kelas' => 'VII A']))
+        ->assertSessionHas('status');
 });

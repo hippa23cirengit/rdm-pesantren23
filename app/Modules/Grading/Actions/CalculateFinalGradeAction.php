@@ -35,8 +35,25 @@ class CalculateFinalGradeAction
             default => (int) round(array_sum($filledDaily) / count($filledDaily)),
         };
 
-        $totalWeight = $weightNh + $weightPts + $weightPas;
-        if ($totalWeight <= 0 || ($rph === null && $ptsScore === null && $pasScore === null)) {
+        $activeWeight = 0;
+        $weightedSum = 0;
+
+        if ($rph !== null && $weightNh > 0) {
+            $activeWeight += $weightNh;
+            $weightedSum += $rph * $weightNh;
+        }
+
+        if ($ptsScore !== null && $weightPts > 0) {
+            $activeWeight += $weightPts;
+            $weightedSum += $ptsScore * $weightPts;
+        }
+
+        if ($pasScore !== null && $weightPas > 0) {
+            $activeWeight += $weightPas;
+            $weightedSum += $pasScore * $weightPas;
+        }
+
+        if ($activeWeight <= 0) {
             return [
                 'rph' => $rph,
                 'pts' => $ptsScore,
@@ -47,11 +64,7 @@ class CalculateFinalGradeAction
             ];
         }
 
-        $weightedSum = (($rph ?? 0) * $weightNh)
-            + (($ptsScore ?? 0) * $weightPts)
-            + (($pasScore ?? 0) * $weightPas);
-
-        $hpa = (int) round($weightedSum / $totalWeight);
+        $hpa = (int) round($weightedSum / $activeWeight);
 
         return [
             'rph' => $rph,

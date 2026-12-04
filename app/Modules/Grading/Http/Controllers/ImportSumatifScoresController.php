@@ -15,7 +15,7 @@ class ImportSumatifScoresController
         ImportSumatifScoresAction $action,
     ): RedirectResponse {
         $file = $request->file('excel_file');
-        $count = $action->execute($assignment, $file->getRealPath(), $file->getClientOriginalExtension());
+        $count = $action->execute($assignment, $file->getPathname(), $file->getClientOriginalExtension());
         $assignment->load(['subject:id,code', 'classroom:id,name']);
 
         return redirect()
