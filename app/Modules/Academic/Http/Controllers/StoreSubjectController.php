@@ -23,8 +23,7 @@ class StoreSubjectController
             'subject_group_id' => (int) $validated['subject_group_id'],
             'code' => (string) $validated['code'],
             'name' => (string) $validated['name'],
-            'grade_level' => (string) $validated['grade_level'],
-            'kkm' => (int) $validated['kkm'],
+            'grade_levels' => $request->gradeLevelKkmMap(),
         ]);
 
         $params = $curriculumId !== $defaultId ? ['kurikulum' => $curriculumId] : [];

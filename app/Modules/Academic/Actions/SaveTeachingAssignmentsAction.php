@@ -22,13 +22,13 @@ class SaveTeachingAssignmentsAction
         $subjectIds = array_map('intval', array_keys($teachersBySubjectId));
         $subjectsById = $subjectIds === []
             ? collect()
-            : Subject::query()->whereIn('id', $subjectIds)->get()->keyBy('id');
+            : Subject::query()->with('gradeLevels')->whereIn('id', $subjectIds)->get()->keyBy('id');
 
         foreach ($subjectIds as $subjectId) {
             $subject = $subjectsById->get($subjectId);
             if ($subject === null
                 || (int) $subject->curriculum_id !== (int) $classroom->curriculum_id
-                || $subject->grade_level !== $classroom->grade_level) {
+                || ! $subject->supportsGradeLevel($classroom->grade_level)) {
                 $subjectName = $subject?->name ?? "#{$subjectId}";
 
                 throw ValidationException::withMessages([

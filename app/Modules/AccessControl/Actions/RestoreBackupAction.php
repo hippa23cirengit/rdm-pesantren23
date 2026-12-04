@@ -17,8 +17,10 @@ class RestoreBackupAction
     private const TABLES = [
         'school_profiles',
         'academic_periods',
+        'curriculums',
         'subject_groups',
         'subjects',
+        'subject_grade_levels',
         'classrooms',
         'teaching_assignments',
         'students',
@@ -51,7 +53,7 @@ class RestoreBackupAction
             ]);
         }
 
-        $tablesData = $decoded['tables'];
+        $tablesData = $this->normalizeLegacySubjectTables($decoded['tables']);
 
         Schema::withoutForeignKeyConstraints(function () use ($tablesData): void {
             DB::transaction(function () use ($tablesData): void {
@@ -90,5 +92,44 @@ class RestoreBackupAction
             'Proktor',
             'Memulihkan data dari file cadangan `.rdm`',
         );
+    }
+
+    /**
+     * Dukung file cadangan lama yang masih menyimpan grade_level & kkm langsung di tabel subjects.
+     *
+     * @param  array<string, mixed>  $tablesData
+     * @return array<string, mixed>
+     */
+    private function normalizeLegacySubjectTables(array $tablesData): array
+    {
+        if (isset($tablesData['subject_grade_levels']) || ! is_array($tablesData['subjects'] ?? null)) {
+            return $tablesData;
+        }
+
+        $subjects = [];
+        $gradeLevels = [];
+        foreach ($tablesData['subjects'] as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            if (isset($row['id'], $row['grade_level'])) {
+                $gradeLevels[] = [
+                    'subject_id' => $row['id'],
+                    'grade_level' => $row['grade_level'],
+                    'kkm' => (int) ($row['kkm'] ?? 75),
+                    'created_at' => $row['created_at'] ?? null,
+                    'updated_at' => $row['updated_at'] ?? null,
+                ];
+            }
+
+            unset($row['grade_level'], $row['kkm']);
+            $subjects[] = $row;
+        }
+
+        $tablesData['subjects'] = $subjects;
+        $tablesData['subject_grade_levels'] = $gradeLevels;
+
+        return $tablesData;
     }
 }

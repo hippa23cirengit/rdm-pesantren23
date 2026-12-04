@@ -46,11 +46,12 @@ class AcademicQuery
             ->with([
                 'curriculum:id,code,name',
                 'group:id,name,sort_order',
+                'gradeLevels:id,subject_id,grade_level,kkm',
                 'teachingAssignments' => static fn ($q) => $activePeriod !== null
                     ? $q->where('academic_period_id', $activePeriod->id)->with(['teacher:id,name', 'classroom:id,name'])
                     : $q->whereRaw('1 = 0'),
             ])
-            ->orderBy('grade_level')
+            ->orderBy('subject_group_id')
             ->orderBy('code')
             ->get();
 
@@ -83,8 +84,11 @@ class AcademicQuery
             $classroomCurriculumId = $selectedClassroom->curriculum_id ?? $selectedCurriculum?->id;
             $classroomSubjects = Subject::query()
                 ->when($classroomCurriculumId !== null, static fn ($q) => $q->where('curriculum_id', $classroomCurriculumId))
-                ->where('grade_level', $selectedClassroom->grade_level)
-                ->with('group:id,name,sort_order')
+                ->whereHas('gradeLevels', static fn ($q) => $q->where('grade_level', $selectedClassroom->grade_level))
+                ->with([
+                    'group:id,name,sort_order',
+                    'gradeLevels' => static fn ($q) => $q->where('grade_level', $selectedClassroom->grade_level),
+                ])
                 ->orderBy('code')
                 ->get();
 

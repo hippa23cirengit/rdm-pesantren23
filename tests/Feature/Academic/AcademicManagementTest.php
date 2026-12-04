@@ -88,14 +88,14 @@ it('mengelola kelompok mapel, mata pelajaran, rombel, wali kelas, pengampu, dan 
     $this->actingAs($proktor)
         ->post(route('academic.subjects.store'), [
             'subject_group_id' => $newGroup->id,
-            'code' => 'MLK-7',
+            'code' => 'MLK',
             'name' => 'Muatan Lokal Contoh',
-            'grade_level' => 'VII',
-            'kkm' => 76,
+            'grade_levels' => ['VII'],
+            'kkm_by_level' => ['VII' => 76],
         ])
         ->assertRedirect(route('academic.subjects'));
 
-    $newSubject = Subject::query()->where('code', 'MLK-7')->firstOrFail();
+    $newSubject = Subject::query()->where('code', 'MLK')->firstOrFail();
 
     $teacher = User::factory()->create(['is_active' => true]);
     $this->actingAs($proktor)

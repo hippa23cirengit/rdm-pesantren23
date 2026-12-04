@@ -13,6 +13,7 @@
                 :href="route('grading.index', array_merge($queryParams, ['tab' => 'beranda']))"
                 :variant="$currentSection === 'beranda' ? 'primary' : 'ghost'"
                 size="sm"
+                icon="menu_book"
             >
                 Beranda Kelas
             </x-ui.button>
@@ -20,6 +21,7 @@
                 :href="route('grading.weights', $queryParams)"
                 :variant="$currentSection === 'bobot' ? 'primary' : 'ghost'"
                 size="sm"
+                icon="sliders"
             >
                 Bobot
             </x-ui.button>
@@ -27,6 +29,7 @@
                 :href="route('grading.index', $queryParams)"
                 :variant="$currentSection === 'penilaian' ? 'primary' : 'ghost'"
                 size="sm"
+                icon="fact_check"
             >
                 Penilaian
             </x-ui.button>
@@ -49,7 +52,7 @@
             @endif
 
             <span class="font-semibold text-base-content">{{ $activeAssignment->subject?->name }} • {{ $activeAssignment->classroom?->name }}</span>
-            <x-ui.badge variant="neutral" size="xs">KKM {{ $activeAssignment->subject?->kkm }}</x-ui.badge>
+            <x-ui.badge variant="neutral" size="xs">KKM {{ $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) }}</x-ui.badge>
             @if ($activeAssignment->status === 'submitted')
                 <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
             @else

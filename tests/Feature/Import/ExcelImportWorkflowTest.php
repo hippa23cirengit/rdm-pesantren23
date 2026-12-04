@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
-function makeUploadedXlsx(array $headers, array $rows, string $name = 'import.xlsx'): UploadedFile
+function makeUploadedXlsx(array $headers, array $rows, string $name = 'import.xlsx', bool $failRealPath = false): UploadedFile
 {
     $binary = XlsxWorkbook::buildBinary(
         title: 'TEST IMPORT RDM',
@@ -26,6 +26,16 @@ function makeUploadedXlsx(array $headers, array $rows, string $name = 'import.xl
 
     $tmpPath = tempnam(sys_get_temp_dir(), 'upl_xlsx_').'.xlsx';
     file_put_contents($tmpPath, $binary);
+
+    if ($failRealPath) {
+        return new class($tmpPath, $name, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true) extends UploadedFile
+        {
+            public function getRealPath(): string|false
+            {
+                return false;
+            }
+        };
+    }
 
     return new UploadedFile(
         $tmpPath,
@@ -79,8 +89,8 @@ it('mengunduh template bergaris dan mengimpor guru, mapel, dan santri via Excel 
         ->assertRedirect(route('academic.subjects'))
         ->assertSessionHas('status');
 
-    $importedSubject = Subject::query()->where('code', 'KLF-7')->firstOrFail();
-    expect($importedSubject->kkm)->toBe(77)
+    $importedSubject = Subject::query()->where('code', 'KLF-7')->with('gradeLevels')->firstOrFail();
+    expect($importedSubject->kkmForGrade('VII'))->toBe(77)
         ->and(SubjectGroup::query()->where('name', 'Seni Pesantren')->exists())->toBeTrue();
 
     // 4. Import Data Lengkap Santri via Excel
@@ -120,10 +130,10 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
     $this->seed();
     $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
     $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
-    $fqh7 = Subject::query()->where('code', 'FQH-7')->firstOrFail();
+    $fqh = Subject::query()->where('code', 'FQH')->firstOrFail();
     $assignment = TeachingAssignment::query()
         ->where('classroom_id', $c7a->id)
-        ->where('subject_id', $fqh7->id)
+        ->where('subject_id', $fqh->id)
         ->firstOrFail();
 
     $this->actingAs($guru)->get(route('grading.sumatif.export', $assignment))->assertOk();
@@ -140,7 +150,7 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
 
     $this->actingAs($guru)
         ->post(route('grading.sumatif.import', $assignment), ['excel_file' => $sumatifUpload])
-        ->assertRedirect(route('grading.sumatif', ['mapel' => 'FQH-7', 'kelas' => 'VII A']))
+        ->assertRedirect(route('grading.sumatif', ['mapel' => 'FQH', 'kelas' => 'VII A']))
         ->assertSessionHas('status');
 
     // Import PAS/SAS: isi nilai PAS = 96 untuk NIS 2025001. Bobot 3:1 -> HPA = round((92*3 + 96*1)/4) = 93 (A)
@@ -154,7 +164,7 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
 
     $this->actingAs($guru)
         ->post(route('grading.sas.import', $assignment), ['excel_file' => $sasUpload])
-        ->assertRedirect(route('grading.sas', ['mapel' => 'FQH-7', 'kelas' => 'VII A']))
+        ->assertRedirect(route('grading.sas', ['mapel' => 'FQH', 'kelas' => 'VII A']))
         ->assertSessionHas('status');
 
     $s1 = Student::query()->where('nis', '2025001')->firstOrFail();
@@ -168,4 +178,23 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
         ->and($final->hpa)->toBe(93)
         ->and($final->predicate)->toBe('A')
         ->and($final->is_passed)->toBeTrue();
+});
+
+it('tetap memproses impor Excel mapel saat getRealPath mengembalikan false seperti di Windows Temp', function () {
+    $this->seed();
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $subjectsUpload = makeUploadedXlsx(
+        ['Kode Mapel *', 'Nama Mata Pelajaran *', 'Kelompok Mapel *', 'Tingkat * (VII/VIII/IX)', 'KKM * (0-100)'],
+        [['WIN-7', 'Uji Windows Temp', 'Umum', 'VII', 76]],
+        'mapel-win.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($proktor)
+        ->post(route('academic.subjects.import'), ['excel_file' => $subjectsUpload])
+        ->assertRedirect(route('academic.subjects'))
+        ->assertSessionHas('status');
+
+    expect(Subject::query()->where('code', 'WIN-7')->exists())->toBeTrue();
 });

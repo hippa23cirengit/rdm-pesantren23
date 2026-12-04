@@ -56,7 +56,7 @@
                                     <td class="font-mono text-xs">{{ $subject->code }}</td>
                                     <td class="font-medium">{{ $subject->name }}</td>
                                     <td><x-ui.badge variant="neutral" size="xs">{{ $subject->group?->name ?? '—' }}</x-ui.badge></td>
-                                    <td class="font-semibold">{{ $subject->kkm }}</td>
+                                    <td class="font-semibold">{{ $subject->kkmForGrade($selectedClassroom->grade_level) }}</td>
                                     <td class="w-72">
                                         <x-ui.select name="teachers[{{ $subject->id }}]" size="xs" placeholder="Belum ditugaskan">
                                             @foreach ($teachers as $teacher)

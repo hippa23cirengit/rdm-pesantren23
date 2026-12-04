@@ -244,7 +244,7 @@ it('mengunci buka TA baru saat masih semester ganjil, mewajibkan konfirmasi keti
     StudentEnrollment::query()->create(['academic_period_id' => $genap->id, 'classroom_id' => $old8a->id, 'student_id' => $s8->id, 'is_active' => true]);
     StudentEnrollment::query()->create(['academic_period_id' => $genap->id, 'classroom_id' => $old9a->id, 'student_id' => $s9->id, 'is_active' => true]);
 
-    $fiqih = Subject::query()->where('name', 'Fiqih')->firstOrFail();
+    $fiqih = Subject::query()->where('code', 'FQH')->firstOrFail();
     $oldAssignment = TeachingAssignment::query()->firstOrCreate(
         ['classroom_id' => $old7a->id, 'subject_id' => $fiqih->id],
         ['academic_period_id' => $genap->id, 'teacher_id' => $walasIbuA?->id, 'weekly_hours' => 2, 'weight_nh' => 70, 'weight_pts' => 0, 'weight_pas' => 30, 'status' => 'submitted'],

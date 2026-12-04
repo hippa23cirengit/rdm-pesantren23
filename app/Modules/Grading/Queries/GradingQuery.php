@@ -41,7 +41,7 @@ class GradingQuery
         $assignmentsQuery = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->whereNotNull('teacher_id')
-            ->with(['subject:id,code,name,kkm', 'classroom:id,name,grade_level', 'teacher:id,name']);
+            ->with(['subject:id,code,name', 'subject.gradeLevels:id,subject_id,grade_level,kkm', 'classroom:id,name,grade_level', 'teacher:id,name']);
 
         $canManageAll = $user?->can('academic.subjects.manage') ?? false;
         if ($user !== null && ! $canManageAll) {
@@ -58,7 +58,7 @@ class GradingQuery
             $assignments = TeachingAssignment::query()
                 ->where('academic_period_id', $activePeriod->id)
                 ->whereNotNull('teacher_id')
-                ->with(['subject:id,code,name,kkm', 'classroom:id,name,grade_level', 'teacher:id,name'])
+                ->with(['subject:id,code,name', 'subject.gradeLevels:id,subject_id,grade_level,kkm', 'classroom:id,name,grade_level', 'teacher:id,name'])
                 ->get();
         }
 

@@ -286,7 +286,7 @@ class ReportCardsQuery
             ): array {
                 $grade = $studentGrades->get($assignment->id);
                 $hpa = $grade?->hpa !== null ? (int) $grade->hpa : null;
-                $kkm = $assignment->subject?->kkmForGrade($classroom->grade_level, (int) ($assignment->subject?->kkm ?? 75)) ?? 75;
+                $kkm = $assignment->subject?->kkmForGrade($classroom->grade_level) ?? 75;
 
                 return [
                     'group' => $assignment->subject?->group?->name ?? 'Umum',

@@ -88,20 +88,20 @@ it('memisahkan kelompok dan mapel per kurikulum dengan kode mapel sama serta men
         ->post(route('academic.subjects.store'), [
             'curriculum_id' => $kurBaru->id,
             'subject_group_id' => $groupBaru->id,
-            'code' => 'FQH-7',
+            'code' => 'FQH',
             'name' => 'Fiqih Lanjutan',
-            'grade_level' => 'VII',
-            'kkm' => 78,
+            'grade_levels' => ['VII'],
+            'kkm_by_level' => ['VII' => 78],
         ])
         ->assertRedirect(route('academic.subjects', ['kurikulum' => $kurBaru->id]));
 
     $subjectBaru = Subject::query()
         ->where('curriculum_id', $kurBaru->id)
-        ->where('code', 'FQH-7')
+        ->where('code', 'FQH')
         ->firstOrFail();
 
     expect($subjectBaru->name)->toBe('Fiqih Lanjutan')
-        ->and(Subject::query()->where('curriculum_id', $kurMed->id)->where('code', 'FQH-7')->value('name'))->toBe('Fiqih');
+        ->and(Subject::query()->where('curriculum_id', $kurMed->id)->where('code', 'FQH')->value('name'))->toBe('Fiqih');
 
     // Filter halaman mapel menampilkan hanya mapel kurikulum yang dipilih
     $this->actingAs($proktor)
@@ -144,11 +144,13 @@ it('mewariskan kurikulum per angkatan saat buka tahun ajaran baru dan membawa ku
         'name' => 'Kelompok Baru',
         'sort_order' => 1,
     ]);
-    Subject::query()->create([
+    $subjectBaru = Subject::query()->create([
         'curriculum_id' => $kurBaru->id,
         'subject_group_id' => $groupBaru->id,
-        'code' => 'FQH-7',
+        'code' => 'FQH',
         'name' => 'Fiqih Baru 7',
+    ]);
+    $subjectBaru->gradeLevels()->create([
         'grade_level' => 'VII',
         'kkm' => 75,
     ]);
@@ -233,37 +235,37 @@ it('melarang ubah tingkat mapel terpakai, ubah kurikulum rombel terpakai, dan si
     ]);
 
     $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
-    $fqh7 = Subject::query()->where('code', 'FQH-7')->firstOrFail();
-    $fqh8 = Subject::query()->where('code', 'FQH-8')->firstOrFail();
+    $fqh = Subject::query()->where('code', 'FQH')->with('gradeLevels')->firstOrFail();
+    $mtk = Subject::query()->where('code', 'MTK')->with('gradeLevels')->firstOrFail();
 
-    // 1. Ditolak ubah tingkat mapel FQH-7 (VII -> VIII) karena sudah dipakai di teaching_assignments VII A
+    // 1. Ditolak hapus tingkat VII dari mapel FQH karena sudah dipakai di teaching_assignments VII A
     $this->actingAs($proktor)
-        ->put(route('academic.subjects.update', $fqh7), [
-            'curriculum_id' => $fqh7->curriculum_id,
-            'subject_group_id' => $fqh7->subject_group_id,
-            'code' => $fqh7->code,
-            'name' => $fqh7->name,
-            'grade_level' => 'VIII',
-            'kkm' => $fqh7->kkm,
+        ->put(route('academic.subjects.update', $fqh), [
+            'curriculum_id' => $fqh->curriculum_id,
+            'subject_group_id' => $fqh->subject_group_id,
+            'code' => $fqh->code,
+            'name' => $fqh->name,
+            'grade_levels' => ['VIII', 'IX'],
+            'kkm_by_level' => ['VIII' => 75, 'IX' => 78],
         ])
-        ->assertSessionHasErrors('grade_level');
+        ->assertSessionHasErrors('grade_levels');
 
-    expect($fqh7->fresh()->grade_level)->toBe('VII');
+    expect($fqh->fresh()->supportsGradeLevel('VII'))->toBeTrue();
 
     // Mengubah nama & KKM mapel yang sudah dipakai tetap diperbolehkan
     $this->actingAs($proktor)
-        ->put(route('academic.subjects.update', $fqh7), [
-            'curriculum_id' => $fqh7->curriculum_id,
-            'subject_group_id' => $fqh7->subject_group_id,
-            'code' => $fqh7->code,
+        ->put(route('academic.subjects.update', $fqh), [
+            'curriculum_id' => $fqh->curriculum_id,
+            'subject_group_id' => $fqh->subject_group_id,
+            'code' => $fqh->code,
             'name' => 'Fiqih Ibadah',
-            'grade_level' => 'VII',
-            'kkm' => 78,
+            'grade_levels' => ['VII', 'VIII', 'IX'],
+            'kkm_by_level' => ['VII' => 78, 'VIII' => 75, 'IX' => 78],
         ])
         ->assertRedirect();
 
-    expect($fqh7->fresh()->name)->toBe('Fiqih Ibadah')
-        ->and($fqh7->fresh()->kkm)->toBe(78);
+    expect($fqh->fresh()->name)->toBe('Fiqih Ibadah')
+        ->and($fqh->fresh()->kkmForGrade('VII'))->toBe(78);
 
     // 2. Ditolak ubah kurikulum rombel VII A karena sudah punya penugasan mengajar
     $this->actingAs($proktor)
@@ -275,13 +277,14 @@ it('melarang ubah tingkat mapel terpakai, ubah kurikulum rombel terpakai, dan si
 
     expect($c7a->fresh()->curriculum_id)->toBe($kurMed->id);
 
-    // 3. Ditolak simpan pengampu untuk mapel tingkat VIII (FQH-8) ke rombel tingkat VII (VII A)
+    // 3. Ditolak simpan pengampu untuk mapel khusus VII (MTK) ke rombel tingkat VIII (VIII A)
+    $c8a = Classroom::query()->where('name', 'VIII A')->firstOrFail();
     $this->actingAs($proktor)
         ->put(route('academic.assignments.update'), [
-            'classroom_id' => $c7a->id,
-            'teachers' => [$fqh8->id => $guru->id],
+            'classroom_id' => $c8a->id,
+            'teachers' => [$mtk->id => $guru->id],
         ])
         ->assertSessionHasErrors('teachers');
 
-    expect(TeachingAssignment::query()->where('classroom_id', $c7a->id)->where('subject_id', $fqh8->id)->exists())->toBeFalse();
+    expect(TeachingAssignment::query()->where('classroom_id', $c8a->id)->where('subject_id', $mtk->id)->exists())->toBeFalse();
 });
