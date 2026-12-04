@@ -30,6 +30,7 @@ class RecordStudentMutationAction
 
             StudentEnrollment::query()
                 ->where('student_id', $student->id)
+                ->when($period !== null, static fn ($q) => $q->where('academic_period_id', $period->id))
                 ->where('is_active', true)
                 ->update(['is_active' => false]);
 

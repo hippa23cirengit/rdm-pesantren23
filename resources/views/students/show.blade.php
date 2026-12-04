@@ -4,10 +4,10 @@
             <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
         @endif
 
-        <x-ui.card :title="$student->name" :subtitle="'NIS: ' . $student->nis . ($student->nisn ? ' • NISN: ' . $student->nisn : '')">
+        <x-ui.card :title="$student->name" :subtitle="'NIS: ' . $student->nis . ($student->nisn ? ' • NISN: ' . $student->nisn : '')" icon="groups">
             <x-slot:actions>
-                <x-ui.button :href="route('students.index')" variant="ghost" size="xs">Kembali</x-ui.button>
-                <x-ui.button :href="route('students.edit', $student)" variant="primary" size="xs">Ubah Data</x-ui.button>
+                <x-ui.button :href="route('students.index')" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>
+                <x-ui.button :href="route('students.edit', $student)" variant="primary" size="xs" icon="edit">Ubah Data</x-ui.button>
             </x-slot:actions>
 
             <div class="grid gap-6 md:grid-cols-2">
