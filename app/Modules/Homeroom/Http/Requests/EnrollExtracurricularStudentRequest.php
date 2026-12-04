@@ -18,7 +18,9 @@ class EnrollExtracurricularStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'student_id' => ['required', 'integer', Rule::exists('students', 'id')],
+            'student_id' => ['required_without:student_ids', 'nullable', 'integer', Rule::exists('students', 'id')],
+            'student_ids' => ['required_without:student_id', 'nullable', 'array', 'min:1'],
+            'student_ids.*' => ['integer', Rule::exists('students', 'id')],
         ];
     }
 
@@ -28,7 +30,9 @@ class EnrollExtracurricularStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'student_id.required' => 'Santri wajib dipilih.',
+            'student_id.required_without' => 'Pilih minimal satu santri untuk didaftarkan.',
+            'student_ids.required_without' => 'Pilih minimal satu santri untuk didaftarkan.',
+            'student_ids.min' => 'Pilih minimal satu santri untuk didaftarkan.',
         ];
     }
 }

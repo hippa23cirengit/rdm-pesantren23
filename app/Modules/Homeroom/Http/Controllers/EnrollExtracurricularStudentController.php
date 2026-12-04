@@ -29,11 +29,24 @@ class EnrollExtracurricularStudentController
                 ->withErrors(['period' => 'Periode akademik aktif belum dikonfigurasi.']);
         }
 
-        $student = Student::query()->findOrFail((int) $request->validated('student_id'));
-        $action->execute($period, $extracurricular, $student);
+        $validated = $request->validated();
+        $rawIds = is_array($validated['student_ids'] ?? null)
+            ? array_values(array_map('intval', $validated['student_ids']))
+            : [(int) $validated['student_id']];
+
+        if (count($rawIds) === 1) {
+            $student = Student::query()->findOrFail($rawIds[0]);
+            $action->execute($period, $extracurricular, $student);
+
+            return redirect()
+                ->route('homeroom.extracurricular-duty', ['ekskul' => $extracurricular->id])
+                ->with('status', 'Santri "'.$student->name.'" berhasil didaftarkan ke '.$extracurricular->name.'.');
+        }
+
+        $added = $action->executeMany($period, $extracurricular, $rawIds);
 
         return redirect()
             ->route('homeroom.extracurricular-duty', ['ekskul' => $extracurricular->id])
-            ->with('status', 'Santri "'.$student->name.'" berhasil didaftarkan ke '.$extracurricular->name.'.');
+            ->with('status', $added.' santri berhasil didaftarkan ke '.$extracurricular->name.'.');
     }
 }

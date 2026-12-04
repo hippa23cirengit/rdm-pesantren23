@@ -85,7 +85,7 @@ class HomeroomQuery
                 ->where('academic_period_id', $activePeriod->id)
                 ->where('extracurricular_id', $activeExtracurricular->id)
                 ->with([
-                    'student:id,nis,name,status',
+                    'student:id,nis,nisn,name,status',
                     'student.enrollments' => static fn ($q) => $q
                         ->where('academic_period_id', $activePeriod->id)
                         ->where('is_active', true)
@@ -103,7 +103,7 @@ class HomeroomQuery
                 ->where('is_active', true)
                 ->whereNotIn('student_id', $memberStudentIds)
                 ->whereHas('student', static fn ($q) => $q->where('status', 'active'))
-                ->with(['student:id,nis,name', 'classroom:id,name'])
+                ->with(['student:id,nis,nisn,name', 'classroom:id,name'])
                 ->get()
                 ->sortBy(static fn (StudentEnrollment $enrollment): string => $enrollment->student?->name ?? '')
                 ->values();
