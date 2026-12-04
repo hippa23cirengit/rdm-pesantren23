@@ -9,6 +9,8 @@ use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
+use App\Modules\Grading\Models\SumatifAssessment;
+use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Homeroom\Models\StudentAchievement;
 use App\Modules\Homeroom\Models\StudentAttendance;
 use App\Modules\Homeroom\Models\StudentExtracurricular;
@@ -120,7 +122,7 @@ class ReportCardsQuery
         $assignments = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('classroom_id', $classroom->id)
-            ->with(['subject.group', 'subject.gradeLevels', 'teacher:id,name'])
+            ->with(['subject.group', 'subject.gradeLevels', 'teacher:id,name', 'sumatifAssessments'])
             ->get()
             ->sortBy(static fn (TeachingAssignment $assignment): string => sprintf(
                 '%04d-%s',
@@ -153,6 +155,19 @@ class ReportCardsQuery
             : FinalGrade::query()
                 ->whereIn('teaching_assignment_id', $assignmentIds)
                 ->whereIn('student_id', $studentIds)
+                ->get()
+                ->groupBy('student_id');
+
+        $allAssessmentIds = $assignments
+            ->flatMap(static fn (TeachingAssignment $assignment) => $assignment->sumatifAssessments->pluck('id'))
+            ->all();
+
+        $sumatifScoresByStudent = $studentIds === [] || $allAssessmentIds === []
+            ? collect()
+            : SumatifScore::query()
+                ->whereIn('sumatif_assessment_id', $allAssessmentIds)
+                ->whereIn('student_id', $studentIds)
+                ->whereNotNull('score')
                 ->get()
                 ->groupBy('student_id');
 
@@ -264,6 +279,7 @@ class ReportCardsQuery
             $classroom,
             $assignments,
             $finalGradesByStudent,
+            $sumatifScoresByStudent,
             $classAvgByAssignment,
             $attendances,
             $personalities,
@@ -275,6 +291,7 @@ class ReportCardsQuery
         ): array {
             $student = $row['student'];
             $studentGrades = $finalGradesByStudent->get($student->id, collect())->keyBy('teaching_assignment_id');
+            $studentSumatif = $sumatifScoresByStudent->get($student->id, collect())->keyBy('sumatif_assessment_id');
             $attendance = $attendances->get($student->id);
             $personality = $personalities->get($student->id);
             $note = $notes->get($student->id);
@@ -282,6 +299,7 @@ class ReportCardsQuery
             $scoreItems = $assignments->map(static function (TeachingAssignment $assignment) use (
                 $classroom,
                 $studentGrades,
+                $studentSumatif,
                 $classAvgByAssignment,
             ): array {
                 $grade = $studentGrades->get($assignment->id);
@@ -302,6 +320,8 @@ class ReportCardsQuery
                         $assignment->subject?->name ?? 'Mata Pelajaran',
                         $hpa,
                         $kkm,
+                        $assignment->sumatifAssessments,
+                        $studentSumatif,
                     ),
                 ];
             });
@@ -522,10 +542,58 @@ class ReportCardsQuery
         ];
     }
 
-    private static function buildCompetencyText(string $subjectName, ?int $score, int $kkm): string
-    {
+    /**
+     * @param  Collection<int, SumatifAssessment>|null  $assessments
+     * @param  Collection<int, SumatifScore>|null  $studentSumatif
+     */
+    private static function buildCompetencyText(
+        string $subjectName,
+        ?int $score,
+        int $kkm,
+        ?Collection $assessments = null,
+        ?Collection $studentSumatif = null,
+    ): string {
         if ($score === null) {
             return '';
+        }
+
+        if ($assessments !== null && $studentSumatif !== null && $assessments->isNotEmpty()) {
+            $evaluated = $assessments
+                ->filter(static fn (SumatifAssessment $assessment): bool => trim((string) ($assessment->material_summary ?? '')) !== ''
+                    && $studentSumatif->has($assessment->id))
+                ->map(static function (SumatifAssessment $assessment) use ($studentSumatif, $kkm): array {
+                    $tpScore = (int) $studentSumatif->get($assessment->id)->score;
+                    $threshold = (int) ($assessment->threshold_score ?? $kkm);
+
+                    return [
+                        'summary' => rtrim(trim((string) $assessment->material_summary), '.'),
+                        'score' => $tpScore,
+                        'threshold' => $threshold,
+                        'label' => SumatifAssessment::achievementLabel($tpScore, $threshold),
+                    ];
+                })
+                ->values();
+
+            if ($evaluated->isNotEmpty()) {
+                $highest = $evaluated->sortByDesc('score')->first();
+                $lowest = $evaluated->sortBy('score')->first();
+                $parts = [];
+
+                if ($highest !== null && $highest['score'] >= $highest['threshold']) {
+                    $qualifier = $highest['label'] === 'Sangat Baik' ? 'sangat baik' : 'baik';
+                    $parts[] = "Menunjukkan penguasaan yang {$qualifier} dalam {$highest['summary']}.";
+                }
+
+                if ($lowest !== null && $lowest['score'] < $lowest['threshold']) {
+                    $parts[] = "Perlu bimbingan dan pendampingan lebih lanjut dalam {$lowest['summary']}.";
+                } elseif ($lowest !== null && $highest !== null && $lowest['summary'] !== $highest['summary']) {
+                    $parts[] = "Perlu penguatan lebih lanjut dalam {$lowest['summary']}.";
+                }
+
+                if ($parts !== []) {
+                    return implode(' ', $parts);
+                }
+            }
         }
 
         if ($score >= 90) {

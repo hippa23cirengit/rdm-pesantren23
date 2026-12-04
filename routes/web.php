@@ -75,6 +75,7 @@ use App\Modules\Grading\Http\Controllers\StoreSumatifAssessmentController;
 use App\Modules\Grading\Http\Controllers\SubmitAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UnlockAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UpdateAssignmentWeightsController;
+use App\Modules\Grading\Http\Controllers\UpdateSumatifAssessmentController;
 use App\Modules\Homeroom\Http\Controllers\DeleteExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\DeleteStudentAchievementController;
 use App\Modules\Homeroom\Http\Controllers\EditExtracurricularController;
@@ -303,6 +304,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/penilaian/{assignment}/sumatif/kolom', StoreSumatifAssessmentController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.sumatif.assessments.store');
+    Route::put('/penilaian/{assignment}/sumatif/{assessment}', UpdateSumatifAssessmentController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.sumatif.assessments.update');
     Route::put('/penilaian/{assignment}/sumatif', SaveSumatifScoresController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.sumatif.save');

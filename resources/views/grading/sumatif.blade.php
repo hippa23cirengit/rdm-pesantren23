@@ -1,127 +1,427 @@
 <x-layouts::app title="Nilai Sumatif / Harian">
     <div class="space-y-4">
         @if ($activeAssignment !== null)
-            @php($queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name])
+            @php
+                $queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name];
+                $defaultKkm = $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) ?? 75;
+                $nextTpNumber = ((int) ($assessments->max('sort_order') ?? 0)) + 1;
+
+                $assessmentsPayload = $assessments->map(static function ($assessment) use ($activeAssignment, $rows, $defaultKkm): array {
+                    $scoresMap = [];
+                    foreach ($rows as $row) {
+                        $sid = (string) $row['student']->id;
+                        $val = $row['daily_scores'][$assessment->id] ?? null;
+                        $scoresMap[$sid] = $val !== null ? (string) $val : '';
+                    }
+
+                    return [
+                        'id' => $assessment->id,
+                        'title' => $assessment->title,
+                        'tp_number' => (int) ($assessment->sort_order ?? 1),
+                        'material_summary' => (string) ($assessment->material_summary ?? ''),
+                        'threshold_score' => (int) ($assessment->threshold_score ?? $defaultKkm),
+                        'update_url' => route('grading.sumatif.assessments.update', [$activeAssignment, $assessment]),
+                        'scores' => $scoresMap,
+                    ];
+                })->keyBy('id');
+
+                $emptyScoresMap = $rows->mapWithKeys(static fn (array $row): array => [(string) $row['student']->id => ''])->all();
+            @endphp
+
             @include('grading.partials.context-tabs', ['section' => 'penilaian'])
 
-            <x-ui.card :title="'Nilai Sumatif / Harian — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai per lingkup materi / ulangan harian sebelum dirata-rata menjadi RPH" icon="edit">
-                <x-slot:actions>
-                    <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm" icon="arrow_left">
-                        Kembali
-                    </x-ui.button>
-                    @if ($canEdit)
-                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
-                            Download Template / Export Excel
+            <div
+                x-data="{
+                    storeUrl: @js(route('grading.sumatif.assessments.store', $activeAssignment)),
+                    defaultKkm: @js($defaultKkm),
+                    nextTpNumber: @js($nextTpNumber),
+                    emptyScores: @js($emptyScoresMap),
+                    assessmentsById: @js($assessmentsPayload),
+                    studentIds: @js($rows->map(static fn (array $row): string => (string) $row['student']->id)->values()->all()),
+                    studentSearchMap: @js($rows->mapWithKeys(static fn (array $row): array => [(string) $row['student']->id => mb_strtolower(($row['student']->nisn ?? $row['student']->nis ?? '') . ' ' . $row['student']->name)])->all()),
+                    isEditing: false,
+                    editingTitle: '',
+                    formAction: @js(route('grading.sumatif.assessments.store', $activeAssignment)),
+                    tpNumber: @js($nextTpNumber),
+                    materialSummary: '',
+                    thresholdScore: @js($defaultKkm),
+                    bulkScore: '',
+                    search: '',
+                    scores: { ...@js($emptyScoresMap) },
+                    openCreate() {
+                        this.isEditing = false;
+                        this.editingTitle = '';
+                        this.formAction = this.storeUrl;
+                        this.tpNumber = this.nextTpNumber;
+                        this.materialSummary = '';
+                        this.thresholdScore = this.defaultKkm;
+                        this.bulkScore = '';
+                        this.search = '';
+                        this.scores = { ...this.emptyScores };
+                        document.getElementById('modal-tambah-nh').showModal();
+                    },
+                    openEdit(id) {
+                        const item = this.assessmentsById[id];
+                        if (!item) return;
+                        this.isEditing = true;
+                        this.editingTitle = item.title;
+                        this.formAction = item.update_url;
+                        this.tpNumber = item.tp_number;
+                        this.materialSummary = item.material_summary;
+                        this.thresholdScore = item.threshold_score;
+                        this.bulkScore = '';
+                        this.search = '';
+                        this.scores = { ...this.emptyScores, ...item.scores };
+                        document.getElementById('modal-tambah-nh').showModal();
+                    },
+                    get intervals() {
+                        const raw = parseInt(this.thresholdScore, 10);
+                        const kktp = isNaN(raw) ? this.defaultKkm : Math.max(1, Math.min(98, raw));
+                        const totalPassed = 100 - kktp + 1;
+                        const cukupWidth = Math.max(1, Math.floor(totalPassed / 3));
+                        const cukupMax = Math.min(98, kktp + cukupWidth - 1);
+                        const baikMin = cukupMax + 1;
+                        const remaining = Math.max(2, 100 - cukupMax);
+                        const baikWidth = Math.max(1, Math.round(remaining / 2));
+                        const baikMax = Math.min(99, baikMin + baikWidth - 1);
+                        const sangatBaikMin = baikMax + 1;
+                        return {
+                            belumMax: kktp - 1,
+                            cukupMin: kktp,
+                            cukupMax,
+                            baikMin,
+                            baikMax,
+                            sangatBaikMin,
+                        };
+                    },
+                    matchesStudent(studentId) {
+                        const q = this.search.trim().toLowerCase();
+                        if (q === '') return true;
+                        return (this.studentSearchMap[studentId] || '').includes(q);
+                    },
+                    applyBulkScore() {
+                        const raw = String(this.bulkScore ?? '').trim();
+                        if (raw === '') return;
+                        const num = parseInt(raw, 10);
+                        if (isNaN(num) || num < 0 || num > 100) return;
+                        this.studentIds.forEach((sid) => {
+                            if (this.matchesStudent(sid)) {
+                                this.scores[sid] = String(num);
+                            }
+                        });
+                    },
+                    achievementLabel(raw) {
+                        if (raw === '' || raw === null || raw === undefined) return '—';
+                        const val = parseInt(raw, 10);
+                        if (isNaN(val)) return '—';
+                        const iv = this.intervals;
+                        if (val <= iv.belumMax) return 'Belum Tercapai';
+                        if (val <= iv.cukupMax) return 'Cukup';
+                        if (val <= iv.baikMax) return 'Baik';
+                        return 'Sangat Baik';
+                    },
+                    achievementBadgeClass(raw) {
+                        const label = this.achievementLabel(raw);
+                        if (label === 'Belum Tercapai') return 'badge-error';
+                        if (label === 'Cukup') return 'badge-warning';
+                        if (label === 'Baik') return 'badge-info';
+                        if (label === 'Sangat Baik') return 'badge-success';
+                        return 'badge-ghost';
+                    }
+                }"
+                class="space-y-4"
+            >
+                <x-ui.card :title="'Nilai Sumatif / Harian — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai per TP / Lingkup Materi sebelum dirata-rata menjadi RPH" icon="edit">
+                    <x-slot:actions>
+                        <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm" icon="arrow_left">
+                            Kembali
                         </x-ui.button>
-                        <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sumatif').showModal()">
-                            Import Excel
-                        </x-ui.button>
-                        <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-nh').showModal()">
-                            Tambah Nilai Harian
-                        </x-ui.button>
+                        @if ($canEdit)
+                            <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
+                                Download Template / Export Excel
+                            </x-ui.button>
+                            <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sumatif').showModal()">
+                                Import Excel
+                            </x-ui.button>
+                            <x-ui.button type="button" variant="primary" size="sm" icon="plus" x-on:click="openCreate()">
+                                Tambah Nilai
+                            </x-ui.button>
+                        @else
+                            <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
+                                Export Excel
+                            </x-ui.button>
+                        @endif
+                    </x-slot:actions>
+
+                    @if ($assessments->isEmpty())
+                        <x-ui.alert variant="info">Belum ada penilaian harian / TP. Klik "Tambah Nilai" untuk menambahkan TP/Lingkup Materi pertama beserta nilai santri.</x-ui.alert>
                     @else
-                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
-                            Export Excel
-                        </x-ui.button>
-                    @endif
-                </x-slot:actions>
+                        <form method="POST" action="{{ route('grading.sumatif.save', $activeAssignment) }}" class="space-y-4">
+                            @csrf
+                            @method('PUT')
 
-                @if ($assessments->isEmpty())
-                    <x-ui.alert variant="info">Belum ada kolom penilaian harian. Klik "Tambah Nilai Harian" untuk membuat kolom pertama.</x-ui.alert>
-                @else
-                    <form method="POST" action="{{ route('grading.sumatif.save', $activeAssignment) }}" class="space-y-4">
-                        @csrf
-                        @method('PUT')
-
-                        <x-ui.table zebra pinRows>
-                            <thead>
-                                <tr>
-                                    <th>No</th>
-                                    <th>NISN</th>
-                                    <th>Nama Santri</th>
-                                    <th>L/P</th>
-                                    @foreach ($assessments as $assessment)
-                                        <th class="min-w-28">
-                                            <div class="flex items-center justify-between gap-1">
-                                                <span>{{ $assessment->title }}</span>
-                                            </div>
-                                        </th>
-                                    @endforeach
-                                    <th>Rerata (RPH)</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @forelse ($rows as $row)
+                            <x-ui.table zebra pinRows>
+                                <thead>
                                     <tr>
-                                        <td>{{ $row['no'] }}</td>
-                                        <td class="font-mono text-xs">{{ $row['student']->nisn ?? $row['student']->nis }}</td>
-                                        <td class="font-medium">{{ $row['student']->name }}</td>
-                                        <td>{{ $row['student']->gender }}</td>
+                                        <th>No</th>
+                                        <th>NISN</th>
+                                        <th>Nama Santri</th>
+                                        <th>L/P</th>
                                         @foreach ($assessments as $assessment)
-                                            <td>
-                                                <x-ui.input
-                                                    name="scores[{{ $assessment->id }}][{{ $row['student']->id }}]"
-                                                    type="number"
-                                                    size="xs"
-                                                    :value="$row['daily_scores'][$assessment->id] ?? ''"
-                                                    min="0"
-                                                    max="100"
-                                                    :disabled="! $canEdit"
-                                                />
-                                            </td>
+                                            <th class="min-w-28" title="{{ $assessment->material_summary ?? $assessment->title }}">
+                                                <div class="flex flex-col gap-0.5">
+                                                    <span>{{ $assessment->title }}</span>
+                                                    @if ($assessment->material_summary)
+                                                        <span class="max-w-36 truncate text-[10px] font-normal text-base-content/60">
+                                                            {{ $assessment->material_summary }}
+                                                        </span>
+                                                    @endif
+                                                </div>
+                                            </th>
                                         @endforeach
-                                        <td class="font-bold text-primary">{{ $row['rph'] ?? '—' }}</td>
+                                        <th>Rerata (RPH)</th>
                                     </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="{{ 5 + $assessments->count() }}" class="text-center text-sm text-base-content/60">Belum ada santri aktif di kelas ini.</td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </x-ui.table>
+                                </thead>
+                                <tbody>
+                                    @forelse ($rows as $row)
+                                        <tr>
+                                            <td>{{ $row['no'] }}</td>
+                                            <td class="font-mono text-xs">{{ $row['student']->nisn ?? $row['student']->nis }}</td>
+                                            <td class="font-medium">{{ $row['student']->name }}</td>
+                                            <td>{{ $row['student']->gender }}</td>
+                                            @foreach ($assessments as $assessment)
+                                                <td>
+                                                    <x-ui.input
+                                                        name="scores[{{ $assessment->id }}][{{ $row['student']->id }}]"
+                                                        type="number"
+                                                        size="xs"
+                                                        :value="$row['daily_scores'][$assessment->id] ?? ''"
+                                                        min="0"
+                                                        max="100"
+                                                        :disabled="! $canEdit"
+                                                    />
+                                                </td>
+                                            @endforeach
+                                            <td class="font-bold text-primary">{{ $row['rph'] ?? '—' }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="{{ 5 + $assessments->count() }}" class="text-center text-sm text-base-content/60">Belum ada santri aktif di kelas ini.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </x-ui.table>
 
-                        @if ($canEdit && $rows->isNotEmpty())
-                            <div class="flex justify-end border-t border-base-300 pt-3">
-                                <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Nilai Sumatif</x-ui.button>
+                            @if ($canEdit && $rows->isNotEmpty())
+                                <div class="flex justify-end border-t border-base-300 pt-3">
+                                    <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Nilai Sumatif</x-ui.button>
+                                </div>
+                            @endif
+                        </form>
+
+                        @if ($canEdit)
+                            <div class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-3">
+                                <span class="text-xs text-base-content/60">Kelola TP / Kolom:</span>
+                                @foreach ($assessments as $assessment)
+                                    <div class="inline-flex items-center gap-1 rounded-box border border-base-300 bg-base-200/40 px-2 py-1">
+                                        <span class="text-xs font-medium">{{ $assessment->title }}</span>
+                                        <x-ui.button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            class="text-primary"
+                                            x-on:click="openEdit({{ $assessment->id }})"
+                                        >
+                                            Ubah
+                                        </x-ui.button>
+                                        <form method="POST" action="{{ route('grading.sumatif.assessments.destroy', [$activeAssignment, $assessment]) }}" onsubmit="return confirm('Hapus kolom {{ $assessment->title }} beserta nilainya?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <x-ui.button type="submit" variant="ghost" size="xs" class="text-error">
+                                                Hapus
+                                            </x-ui.button>
+                                        </form>
+                                    </div>
+                                @endforeach
                             </div>
                         @endif
-                    </form>
-
-                    @if ($canEdit)
-                        <div class="flex flex-wrap items-center gap-2 border-t border-base-300 pt-3">
-                            <span class="text-xs text-base-content/60">Kelola Kolom:</span>
-                            @foreach ($assessments as $assessment)
-                                <form method="POST" action="{{ route('grading.sumatif.assessments.destroy', [$activeAssignment, $assessment]) }}" onsubmit="return confirm('Hapus kolom {{ $assessment->title }} beserta nilainya?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <x-ui.button type="submit" variant="ghost" size="xs" class="text-error">
-                                        Hapus {{ $assessment->title }}
-                                    </x-ui.button>
-                                </form>
-                            @endforeach
-                        </div>
                     @endif
-                @endif
-            </x-ui.card>
+                </x-ui.card>
 
-            <x-ui.modal id="modal-tambah-nh" title="Tambah Kolom Nilai Harian / Sumatif">
-                <form method="POST" action="{{ route('grading.sumatif.assessments.store', $activeAssignment) }}" class="space-y-3">
-                    @csrf
-                    <x-ui.input label="Judul Penilaian / Materi" name="title" :value="old('title')" placeholder="Contoh: Sumatif 4 - Bab Thaharah" required />
-                    <x-ui.input label="Nilai Awal Default (Opsional)" name="default_score" type="number" :value="old('default_score')" min="0" max="100" placeholder="Kosongkan jika ingin diisi manual" />
+                <x-ui.modal id="modal-tambah-nh" title="Tambah Nilai" maxWidth="5xl">
+                    <form method="POST" x-bind:action="formAction" class="space-y-4">
+                        @csrf
+                        <x-ui.input type="hidden" name="_method" value="PUT" x-bind:disabled="!isEditing" />
 
-                    <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
-                        <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-tambah-nh').close()">Tutup</x-ui.button>
-                        <x-ui.button type="submit" variant="primary">Buat Kolom</x-ui.button>
-                    </div>
-                </form>
-            </x-ui.modal>
+                        <div x-cloak x-show="isEditing" class="flex items-center gap-2">
+                            <x-ui.badge variant="info" size="xs">
+                                <span x-text="'Mode Ubah — ' + editingTitle"></span>
+                            </x-ui.badge>
+                        </div>
+
+                        <div class="grid gap-5 md:grid-cols-2">
+                            <div class="space-y-3">
+                                <div class="grid items-center gap-2 sm:grid-cols-3">
+                                    <span class="text-xs font-medium text-base-content">TP/LM Ke <span class="text-error">*</span></span>
+                                    <div class="sm:col-span-2">
+                                        <x-ui.input
+                                            name="tp_number"
+                                            type="number"
+                                            size="sm"
+                                            min="1"
+                                            max="99"
+                                            x-model="tpNumber"
+                                            required
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="grid items-start gap-2 sm:grid-cols-3">
+                                    <span class="pt-2 text-xs font-medium text-base-content">Ringkasan TP/Lingkup Materi</span>
+                                    <div class="sm:col-span-2">
+                                        <x-ui.textarea
+                                            name="material_summary"
+                                            rows="3"
+                                            x-model="materialSummary"
+                                            placeholder="Contoh: kondisi bangsa arab sebelum adanya islam"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div class="grid items-center gap-2 sm:grid-cols-3">
+                                    <span class="text-xs font-medium text-base-content">Nilai Batas Ketercapaian</span>
+                                    <div class="sm:col-span-2">
+                                        <x-ui.input
+                                            name="threshold_score"
+                                            type="number"
+                                            size="sm"
+                                            min="1"
+                                            max="98"
+                                            x-model.number="thresholdScore"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div class="grid items-start gap-2 sm:grid-cols-3">
+                                    <span class="pt-1 text-xs font-medium text-base-content">Interval</span>
+                                    <div class="space-y-1 rounded-box border border-base-300 bg-base-200/40 p-3 text-xs sm:col-span-2">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-error">Belum Tercapai</span>
+                                            <span class="font-mono font-semibold tabular-nums" x-text="'0 - ' + intervals.belumMax">0 - 74</span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-warning">Cukup</span>
+                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.cukupMin + ' - ' + intervals.cukupMax">75 - 82</span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-info">Baik</span>
+                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.baikMin + ' - ' + intervals.baikMax">83 - 91</span>
+                                        </div>
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-semibold text-success">Sangat Baik</span>
+                                            <span class="font-mono font-semibold tabular-nums" x-text="intervals.sangatBaikMin + ' - 100'">92 - 100</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-3">
+                            <span class="text-xs text-base-content/70">
+                                Isi kotak pada kolom <strong>Nilai</strong> untuk mengisi nilai serentak ke seluruh santri yang tampil.
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-medium text-base-content/80">Cari:</span>
+                                <div class="w-56">
+                                    <x-ui.input
+                                        size="xs"
+                                        x-model="search"
+                                        x-on:keydown.enter.prevent
+                                        placeholder="NISN atau nama santri..."
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="max-h-96 overflow-y-auto rounded-box border border-base-300">
+                            <x-ui.table zebra pinRows>
+                                <thead>
+                                    <tr>
+                                        <th class="w-12">No</th>
+                                        <th class="w-32">NISN</th>
+                                        <th>Nama</th>
+                                        <th class="w-16">L/P</th>
+                                        <th class="w-44">
+                                            <div class="flex items-center gap-2">
+                                                <span>Nilai</span>
+                                                <div class="w-24">
+                                                    <x-ui.input
+                                                        type="number"
+                                                        size="xs"
+                                                        min="0"
+                                                        max="100"
+                                                        placeholder="00"
+                                                        x-model="bulkScore"
+                                                        x-on:input="applyBulkScore()"
+                                                        x-on:keydown.enter.prevent
+                                                    />
+                                                </div>
+                                            </div>
+                                        </th>
+                                        <th class="w-36">Ketercapaian</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @forelse ($rows as $row)
+                                        @php($sid = (string) $row['student']->id)
+                                        <tr x-show="matchesStudent('{{ $sid }}')">
+                                            <td class="tabular-nums">{{ $row['no'] }}</td>
+                                            <td class="font-mono text-xs tabular-nums">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</td>
+                                            <td class="font-medium">{{ $row['student']->name }}</td>
+                                            <td>{{ $row['student']->gender }}</td>
+                                            <td>
+                                                <x-ui.input
+                                                    name="scores[{{ $row['student']->id }}]"
+                                                    type="number"
+                                                    size="xs"
+                                                    min="0"
+                                                    max="100"
+                                                    placeholder="0 - 100"
+                                                    x-model="scores['{{ $sid }}']"
+                                                />
+                                            </td>
+                                            <td>
+                                                <span
+                                                    class="badge badge-xs font-medium"
+                                                    x-bind:class="achievementBadgeClass(scores['{{ $sid }}'])"
+                                                    x-text="achievementLabel(scores['{{ $sid }}'])"
+                                                >—</span>
+                                            </td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center text-sm text-base-content/60">Belum ada santri aktif pada rombel ini.</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </x-ui.table>
+                        </div>
+
+                        <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
+                            <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-tambah-nh').close()">Tutup</x-ui.button>
+                            <x-ui.button type="submit" variant="primary" icon="save">Simpan Nilai</x-ui.button>
+                        </div>
+                    </form>
+                </x-ui.modal>
+            </div>
 
             <x-ui.modal id="modal-import-sumatif" title="Import Nilai Sumatif via Excel">
                 <form method="POST" action="{{ route('grading.sumatif.import', $activeAssignment) }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     <x-ui.alert variant="info">
-                        Unduh template Excel terlebih dahulu agar NIS santri dan kolom Sumatif terpasang rapi. Kolom sumatif baru pada Excel akan dibuat otomatis saat impor.
+                        Unduh template Excel terlebih dahulu agar NISN santri dan kolom Sumatif terpasang rapi. Kolom sumatif baru pada Excel akan dibuat otomatis saat impor.
                     </x-ui.alert>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200/40 p-3">
