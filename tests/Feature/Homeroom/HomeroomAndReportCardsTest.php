@@ -50,7 +50,21 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
 
     expect($record->fresh()->score)->toBe(92);
 
-    // Wali kelas menyimpan absensi & 6 aspek kepribadian
+    // Wali kelas menyimpan absensi (SIA) saja tanpa kolom kepribadian
+    $this->actingAs($guruWalas)
+        ->put(route('homeroom.attendance.save'), [
+            'classroom_id' => $c7a->id,
+            'attendances' => [
+                $s1->id => ['sick' => 2, 'permission' => 1, 'absent' => 0],
+            ],
+        ])
+        ->assertRedirect(route('homeroom.attendance', ['kelas' => $c7a->id]));
+
+    expect(StudentAttendance::query()->where('student_id', $s1->id)->value('sick'))->toBe(2)
+        ->and(StudentAttendance::query()->where('student_id', $s1->id)->value('permission'))->toBe(1)
+        ->and(StudentAttendance::query()->where('student_id', $s1->id)->value('absent'))->toBe(0);
+
+    // Tetap dukung payload kepribadian bila disimpan secara terprogram
     $this->actingAs($guruWalas)
         ->put(route('homeroom.attendance.save'), [
             'classroom_id' => $c7a->id,
@@ -90,12 +104,11 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertRedirect();
     expect(StudentAchievement::query()->find($achievement->id))->toBeNull();
 
-    // Wali kelas menyimpan catatan & keputusan kenaikan
+    // Wali kelas menyimpan catatan wali kelas (cukup field notes tanpa status kenaikan)
     $this->actingAs($guruWalas)
         ->put(route('homeroom.notes.save'), [
             'classroom_id' => $c7a->id,
             'notes' => [$s1->id => 'Pertahankan prestasi dan akhlaq mulia.'],
-            'promotion_statuses' => [$s1->id => 'promoted'],
         ])
         ->assertRedirect();
 
@@ -109,6 +122,7 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->get(route('report-cards.index', ['tingkat' => 'VII', 'kelas' => $c7a->id, 'q' => 'Ahmad']))
         ->assertOk()
         ->assertSee('Cetak Rapor Siswa')
+        ->assertSee('belum dikirim/dikunci')
         ->assertSee('Semua Rapor')
         ->assertSee('Semua Nilai')
         ->assertSee('Legger PDF')
@@ -120,6 +134,7 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
     // Proktor & Wali Kelas dapat melihat leger, cetak F4, dan ekspor Excel
     $this->actingAs($guruWalas)->get(route('report-cards.print.student', $s1))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('CAPAIAN HASIL BELAJAR')
         ->assertSee('Capaian Kompetensi')
         ->assertSee('Tanggapan Orang Tua/Wali')
@@ -127,6 +142,7 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertSee('NIP. 197501012005011001');
     $this->actingAs($guruWalas)->get(route('report-cards.print.scores', $c7a))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('CAPAIAN HASIL BELAJAR')
         ->assertSee('Nilai Akhir')
         ->assertSee('AHMAD FULAN');
@@ -135,11 +151,13 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertSee('Cetak Lembar Nilai Rapor F4 (1 santri)');
     $this->actingAs($guruWalas)->get(route('report-cards.print.recap', $s1))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('REKAP HASIL BELAJAR')
         ->assertSee('AHMAD FULAN')
         ->assertSee('86');
     $this->actingAs($guruWalas)->get(route('report-cards.print.attachment', $s1))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('PETUNJUK PENGISIAN')
         ->assertSee('KETERANGAN PINDAH MADRASAH')
         ->assertSee('AHMAD FULAN');
@@ -148,16 +166,26 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertSee('Cetak Rapor Siswa F4');
     $this->actingAs($guruWalas)->get(route('report-cards.print.covers', $c7a))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('LAPORAN HASIL BELAJAR')
-        ->assertSee('NIS MADRASAH');
+        ->assertSee('MADRASAH TSANAWIYAH')
+        ->assertSee('(MTs)')
+        ->assertSee('NIS MADRASAH')
+        ->assertSee('Logo PPI 23.png')
+        ->assertDontSee('kemenag', false);
     $this->actingAs($guruWalas)->get(route('report-cards.print.biodata', $c7a))
         ->assertOk()
+        ->assertSee('Times New Roman')
         ->assertSee('IDENTITAS PESERTA DIDIK')
         ->assertSee('Foto')
         ->assertSee('NIP. 197501012005011001');
     $this->actingAs($proktor)->get(route('report-cards.print.ledger', $c7a))
         ->assertOk()
-        ->assertSee('LEGER NILAI RAPOR');
+        ->assertSee('Times New Roman')
+        ->assertSee('LEGGER KELAS')
+        ->assertSee('LEGER NILAI RAPOR')
+        ->assertSee('Rata-rata Kelas')
+        ->assertSee('NIP. 197501012005011001');
 
     $xlsxResponse = $this->actingAs($proktor)->get(route('report-cards.export.ledger', $c7a));
     $xlsxResponse->assertOk();

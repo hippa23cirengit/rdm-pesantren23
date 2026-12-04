@@ -7,42 +7,101 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Master Kegiatan Ekstrakurikuler" subtitle="Daftar kegiatan ekstrakurikuler beserta pembina dan jadwal latihan">
+        <x-ui.card title="Master Kegiatan Ekstrakurikuler" subtitle="Kelola daftar kegiatan ekstrakurikuler dan pilih pembina langsung dari data guru" icon="sports_martial_arts">
             <x-slot:actions>
-                <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-ekskul').showModal()">
+                <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-ekskul').showModal()">
                     Tambah Ekstrakurikuler
                 </x-ui.button>
             </x-slot:actions>
 
-            <x-ui.table zebra>
-                <thead>
-                    <tr>
-                        <th>Nama Ekstrakurikuler</th>
-                        <th>Pembina / Koordinator</th>
-                        <th>Jadwal</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($extracurricularsMaster as $item)
+            @php($ekskulSearchIndex = $extracurricularsMaster->map(static fn ($item): string => mb_strtolower(trim($item->name.' '.($item->coordinator?->name ?? '').' '.($item->schedule ?? ''))))->values())
+            <div
+                x-data="{
+                    keyword: '',
+                    items: @js($ekskulSearchIndex),
+                    matches(text) {
+                        const q = this.keyword.trim().toLowerCase();
+                        return q === '' || text.includes(q);
+                    },
+                    get hasMatch() {
+                        const q = this.keyword.trim().toLowerCase();
+                        return q === '' ? this.items.length > 0 : this.items.some((text) => text.includes(q));
+                    }
+                }"
+                class="space-y-4"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <x-ui.badge variant="neutral" size="xs">{{ $extracurricularsMaster->count() }} kegiatan</x-ui.badge>
+                    <div class="w-full sm:w-72">
+                        <x-ui.input id="cari-ekskul" size="sm" x-model="keyword" x-on:keydown.enter.prevent placeholder="Cari nama ekskul atau pembina..." />
+                    </div>
+                </div>
+
+                <x-ui.table zebra>
+                    <thead>
                         <tr>
-                            <td class="font-medium">{{ $item->name }}</td>
-                            <td>{{ $item->coordinator?->name ?? 'Belum ditentukan' }}</td>
-                            <td class="text-xs text-base-content/70">{{ $item->schedule ?? '—' }}</td>
-                            <td>
-                                <x-ui.dropdown :id="'aksi-ekskul-' . $item->id" label="Aksi" size="xs">
-                                    <li><a href="{{ route('homeroom.extracurriculars.edit', $item) }}">Ubah Ekstrakurikuler</a></li>
-                                    <li><a href="{{ route('homeroom.extracurricular-duty', ['ekskul' => $item->id]) }}">Input Nilai Ekskul</a></li>
-                                </x-ui.dropdown>
-                            </td>
+                            <th class="w-12">No</th>
+                            <th>Nama Ekstrakurikuler</th>
+                            <th>Pembina</th>
+                            <th class="w-40">Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="text-center text-sm text-base-content/60">Belum ada data ekstrakurikuler.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </x-ui.table>
+                    </thead>
+                    <tbody>
+                        @forelse ($extracurricularsMaster as $item)
+                            @php($rowText = mb_strtolower(trim($item->name.' '.($item->coordinator?->name ?? '').' '.($item->schedule ?? ''))))
+                            <tr x-show="matches(@js($rowText))">
+                                <td class="text-xs font-semibold text-base-content/70">{{ $loop->iteration }}</td>
+                                <td>
+                                    <div class="font-medium">{{ $item->name }}</div>
+                                    @if ($item->schedule)
+                                        <div class="text-xs text-base-content/60">{{ $item->schedule }}</div>
+                                    @endif
+                                </td>
+                                <td class="min-w-64">
+                                    <form method="POST" action="{{ route('homeroom.extracurriculars.update', $item) }}">
+                                        @csrf
+                                        @method('PUT')
+                                        <x-ui.input type="hidden" name="name" :value="$item->name" />
+                                        <x-ui.input type="hidden" name="schedule" :value="$item->schedule" />
+                                        <x-ui.select name="coordinator_id" size="xs" placeholder="Pilih pembina dari data guru" onchange="this.form.submit()">
+                                            @foreach ($teachers as $teacher)
+                                                <option value="{{ $teacher->id }}" @selected((int) $item->coordinator_id === $teacher->id)>
+                                                    {{ $teacher->name }}
+                                                </option>
+                                            @endforeach
+                                        </x-ui.select>
+                                    </form>
+                                </td>
+                                <td class="whitespace-nowrap">
+                                    <div class="flex items-center gap-1.5">
+                                        <x-ui.button :href="route('homeroom.extracurriculars.edit', $item)" variant="info" size="xs" outline icon="edit">
+                                            Edit
+                                        </x-ui.button>
+                                        @if ($item->records_count === 0)
+                                            <form method="POST" action="{{ route('homeroom.extracurriculars.destroy', $item) }}" onsubmit="return confirm('Hapus ekstrakurikuler {{ $item->name }}?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-ui.button type="submit" variant="error" size="xs" outline icon="trash">
+                                                    Hapus
+                                                </x-ui.button>
+                                            </form>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-sm text-base-content/60">Belum ada data ekstrakurikuler.</td>
+                            </tr>
+                        @endforelse
+                        @if ($extracurricularsMaster->isNotEmpty())
+                            <tr x-cloak x-show="!hasMatch">
+                                <td colspan="4" class="text-center text-sm text-base-content/60">Tidak ada ekstrakurikuler yang sesuai kata kunci.</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </x-ui.table>
+            </div>
         </x-ui.card>
 
         <x-ui.modal id="modal-tambah-ekskul" title="Tambah Ekstrakurikuler">

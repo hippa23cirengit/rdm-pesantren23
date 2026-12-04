@@ -69,6 +69,7 @@ use App\Modules\Grading\Http\Controllers\StoreSumatifAssessmentController;
 use App\Modules\Grading\Http\Controllers\SubmitAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UnlockAssignmentScoresController;
 use App\Modules\Grading\Http\Controllers\UpdateAssignmentWeightsController;
+use App\Modules\Homeroom\Http\Controllers\DeleteExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\DeleteStudentAchievementController;
 use App\Modules\Homeroom\Http\Controllers\EditExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\EditHomeroomStudentController;
@@ -357,6 +358,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/rapor/ekstrakurikuler/{extracurricular}', UpdateExtracurricularController::class)
         ->middleware('can:homeroom.extracurricular.manage')
         ->name('homeroom.extracurriculars.update');
+    Route::delete('/rapor/ekstrakurikuler/{extracurricular}', DeleteExtracurricularController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurriculars.destroy');
     Route::get('/rapor/pengaturan-cetak', ShowReportSettingsController::class)
         ->middleware('can:academic.settings.manage')
         ->name('report-cards.settings');

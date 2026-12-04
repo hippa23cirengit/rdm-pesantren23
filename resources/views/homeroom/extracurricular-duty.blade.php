@@ -12,7 +12,7 @@
                 <x-ui.alert variant="warning">Belum ada kegiatan ekstrakurikuler yang terdaftar.</x-ui.alert>
             </x-ui.card>
         @else
-            <x-ui.card :title="'Penilaian Pembina Ekstrakurikuler — ' . $activeExtracurricular->name" subtitle="Input nilai dan predikat peserta kegiatan ekstrakurikuler">
+            <x-ui.card :title="'Penilaian Pembina Ekstrakurikuler — ' . $activeExtracurricular->name" subtitle="Input nilai dan predikat peserta kegiatan ekstrakurikuler" icon="sports_martial_arts">
                 <x-slot:actions>
                     @if ($myExtracurriculars->count() > 1)
                         <form method="GET" action="{{ route('homeroom.extracurricular-duty') }}" class="flex items-center gap-2">
