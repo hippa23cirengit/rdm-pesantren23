@@ -7,76 +7,102 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Daftar Santri Aktif & Riwayat Mutasi" subtitle="Kelola biodata lengkap santri aktif dan penempatan rombel sesuai periode berjalan">
+        <x-ui.card title="Daftar Santri Aktif & Riwayat Mutasi" subtitle="Kelola biodata lengkap santri aktif dan penempatan rombel sesuai periode berjalan" icon="groups">
             <x-slot:actions>
-                <x-ui.button :href="route('students.alumni')" variant="secondary" size="sm" outline>
+                <x-ui.button :href="route('students.alumni')" variant="secondary" size="sm" outline icon="school">
                     Alumni & Mutasi
                 </x-ui.button>
-                <x-ui.button variant="secondary" size="sm" outline onclick="document.getElementById('modal-import-santri').showModal()">
+                <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-santri').showModal()">
                     Import Excel
                 </x-ui.button>
-                <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-santri').showModal()">
+                <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-santri').showModal()">
                     Tambah Santri
                 </x-ui.button>
             </x-slot:actions>
 
-            <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-end gap-3">
-                <div class="w-full max-w-xs">
-                    <x-ui.select label="Filter Rombel" name="rombel" placeholder="Semua Rombel">
-                        @foreach ($classrooms as $classroom)
-                            <option value="{{ $classroom->id }}" @selected($selectedClassroomId === $classroom->id)>{{ $classroom->name }}</option>
-                        @endforeach
-                    </x-ui.select>
-                </div>
-                <div class="w-full max-w-xs">
-                    <x-ui.input label="Cari Santri" name="q" :value="$search" placeholder="NIS, NISN, atau nama..." />
-                </div>
-                <x-ui.button type="submit" variant="neutral" size="sm">Terapkan Filter</x-ui.button>
-                @if ($selectedClassroomId !== null || $search !== '')
-                    <x-ui.button :href="route('students.index')" variant="ghost" size="sm">Reset</x-ui.button>
-                @endif
-            </form>
+            @php($studentSearchIndex = $enrollments->map(static fn ($enrollment): string => mb_strtolower($enrollment->student->nis.' '.($enrollment->student->nisn ?? '').' '.$enrollment->student->name))->values())
+            <div
+                x-data="{
+                    keyword: @js($search),
+                    items: @js($studentSearchIndex),
+                    matches(text) {
+                        const q = this.keyword.trim().toLowerCase();
+                        return q === '' || text.includes(q);
+                    },
+                    get hasMatch() {
+                        const q = this.keyword.trim().toLowerCase();
+                        return q === '' ? this.items.length > 0 : this.items.some((text) => text.includes(q));
+                    }
+                }"
+                class="space-y-4"
+            >
+                <form method="GET" action="{{ route('students.index') }}" class="flex flex-wrap items-end gap-3">
+                    <div class="w-full max-w-xs">
+                        <x-ui.select label="Filter Rombel" name="rombel" placeholder="Semua Rombel" onchange="this.form.submit()">
+                            @foreach ($classrooms as $classroom)
+                                <option value="{{ $classroom->id }}" @selected($selectedClassroomId === $classroom->id)>{{ $classroom->name }}</option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
+                    <div class="w-full max-w-xs">
+                        <x-ui.input label="Cari Santri" id="cari-santri" x-model="keyword" x-on:keydown.enter.prevent placeholder="NIS, NISN, atau nama..." />
+                    </div>
+                    @if ($selectedClassroomId !== null || $search !== '')
+                        <x-ui.button :href="route('students.index')" variant="ghost" size="sm">Reset</x-ui.button>
+                    @else
+                        <x-ui.button type="button" variant="ghost" size="sm" x-cloak x-show="keyword.trim() !== ''" x-on:click="keyword = ''">
+                            Reset
+                        </x-ui.button>
+                    @endif
+                </form>
 
-            <x-ui.table zebra>
-                <thead>
-                    <tr>
-                        <th>NIS</th>
-                        <th>NISN</th>
-                        <th>Nama Santri</th>
-                        <th>L/P</th>
-                        <th>TTL</th>
-                        <th>Rombel</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($enrollments as $enrollment)
-                        @php($student = $enrollment->student)
+                <x-ui.table zebra>
+                    <thead>
                         <tr>
-                            <td class="font-mono text-xs">{{ $student->nis }}</td>
-                            <td class="font-mono text-xs">{{ $student->nisn ?? '—' }}</td>
-                            <td class="font-medium">{{ $student->name }}</td>
-                            <td>{{ $student->gender }}</td>
-                            <td class="text-xs text-base-content/70">{{ $student->birthLabel() }}</td>
-                            <td><x-ui.badge variant="neutral" size="xs">{{ $enrollment->classroom?->name ?? '—' }}</x-ui.badge></td>
-                            <td>
-                                <x-ui.badge variant="success" size="xs">Aktif</x-ui.badge>
-                            </td>
-                            <td>
-                                <x-ui.dropdown :id="'aksi-santri-' . $student->id" label="Aksi" size="xs">
-                                    <li><a href="{{ route('students.show', $student) }}">Lihat Detail</a></li>
-                                    <li><a href="{{ route('students.edit', $student) }}">Ubah Data</a></li>
-                                </x-ui.dropdown>
-                            </td>
+                            <th>NIS</th>
+                            <th>NISN</th>
+                            <th>Nama Santri</th>
+                            <th>L/P</th>
+                            <th>TTL</th>
+                            <th>Rombel</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="8" class="text-center text-sm text-base-content/60">Belum ada data santri aktif yang sesuai filter.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </x-ui.table>
+                    </thead>
+                    <tbody>
+                        @forelse ($enrollments as $enrollment)
+                            @php($student = $enrollment->student)
+                            @php($searchHaystack = mb_strtolower($student->nis.' '.($student->nisn ?? '').' '.$student->name))
+                            <tr x-show="matches(@js($searchHaystack))">
+                                <td class="font-mono text-xs">{{ $student->nis }}</td>
+                                <td class="font-mono text-xs">{{ $student->nisn ?? '—' }}</td>
+                                <td class="font-medium">{{ $student->name }}</td>
+                                <td>{{ $student->gender }}</td>
+                                <td class="text-xs text-base-content/70">{{ $student->birthLabel() }}</td>
+                                <td><x-ui.badge variant="neutral" size="xs">{{ $enrollment->classroom?->name ?? '—' }}</x-ui.badge></td>
+                                <td>
+                                    <x-ui.badge variant="success" size="xs">Aktif</x-ui.badge>
+                                </td>
+                                <td>
+                                    <x-ui.dropdown :id="'aksi-santri-' . $student->id" label="Aksi" size="xs">
+                                        <li><a href="{{ route('students.show', $student) }}">Lihat Detail</a></li>
+                                        <li><a href="{{ route('students.edit', $student) }}">Ubah Data</a></li>
+                                    </x-ui.dropdown>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="8" class="text-center text-sm text-base-content/60">Belum ada data santri aktif yang sesuai filter.</td>
+                            </tr>
+                        @endforelse
+                        @if ($enrollments->isNotEmpty())
+                            <tr x-cloak x-show="!hasMatch">
+                                <td colspan="8" class="text-center text-sm text-base-content/60">Tidak ada santri yang sesuai dengan kata kunci pencarian.</td>
+                            </tr>
+                        @endif
+                    </tbody>
+                </x-ui.table>
+            </div>
         </x-ui.card>
 
         <x-ui.modal id="modal-tambah-santri" title="Tambah Santri Baru" maxWidth="5xl">

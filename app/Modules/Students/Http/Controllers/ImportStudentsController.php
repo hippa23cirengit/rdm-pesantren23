@@ -19,7 +19,7 @@ class ImportStudentsController
         }
 
         $file = $request->file('excel_file');
-        $stats = $action->execute($period, $file->getRealPath(), $file->getClientOriginalExtension());
+        $stats = $action->execute($period, $file->getPathname(), $file->getClientOriginalExtension());
 
         return redirect()
             ->route('students.index')

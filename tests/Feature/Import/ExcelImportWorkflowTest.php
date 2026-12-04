@@ -180,7 +180,7 @@ it('mengekspor template dan mengimpor nilai sumatif serta PAS/SAS via Excel lalu
         ->and($final->is_passed)->toBeTrue();
 });
 
-it('tetap memproses impor Excel saat getRealPath mengembalikan false seperti di Windows Temp', function () {
+it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false seperti di Windows Temp', function () {
     $this->seed();
     $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
     $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
@@ -218,6 +218,20 @@ it('tetap memproses impor Excel saat getRealPath mengembalikan false seperti di 
         ->assertSessionHas('status');
 
     expect(User::query()->where('email', 'temp.win@contoh.test')->exists())->toBeTrue();
+
+    $studentsUpload = makeUploadedXlsx(
+        ['NIS *', 'NISN', 'Nama Lengkap Santri *', 'L/P *', 'Rombel *'],
+        [['2026999', '', 'Santri Temp Win', 'L', 'VII A']],
+        'santri-win.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($proktor)
+        ->post(route('students.import'), ['excel_file' => $studentsUpload])
+        ->assertRedirect(route('students.index'))
+        ->assertSessionHas('status');
+
+    expect(Student::query()->where('nis', '2026999')->exists())->toBeTrue();
 
     $sumatifUpload = makeUploadedXlsx(
         ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Sumatif 1'],

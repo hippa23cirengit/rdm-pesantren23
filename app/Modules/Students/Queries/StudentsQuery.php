@@ -33,12 +33,6 @@ class StudentsQuery
                 ->get()
             : collect();
 
-        $allClassrooms = Classroom::query()
-            ->with('period:id,academic_year,semester,is_active')
-            ->orderBy('grade_level')
-            ->orderBy('name')
-            ->get();
-
         $activeEnrollments = collect();
         $allActiveEnrollments = collect();
 
@@ -96,7 +90,6 @@ class StudentsQuery
             'activePeriod' => $activePeriod,
             'periods' => $periods,
             'classrooms' => $classrooms,
-            'allClassrooms' => $allClassrooms,
             'selectedClassroomId' => $classroomId,
             'search' => $search,
             'enrollments' => $activeEnrollments,
