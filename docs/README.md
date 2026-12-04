@@ -18,4 +18,5 @@ Dokumentasi ini disusun mengikuti kerangka **Diataxis** agar seluruh keputusan a
   - [Menambah Irisan Fitur (Feature Slice)](how-to/adding-a-feature-slice.md)
   - [Alur Kerja 1 Issue = 1 Branch & PR](how-to/workflow-issue-dan-pr.md)
   - [Pengembangan Lokal (Laragon & MariaDB)](how-to/local-development.md)
+  - [Skenario Testing Manual Seluruh Modul](how-to/skenario-testing-manual.md)
 - **[Peta Jalan Proyek (Roadmap)](ROADMAP.md)**: Urutan fase pembangunan aplikasi RDM internal.
