@@ -197,4 +197,18 @@ it('tetap memproses impor Excel mapel saat getRealPath mengembalikan false seper
         ->assertSessionHas('status');
 
     expect(Subject::query()->where('code', 'WIN-7')->exists())->toBeTrue();
+
+    $usersUpload = makeUploadedXlsx(
+        ['Nama Lengkap *', 'Alamat Email *', 'NUPTK', 'NIK', 'Status Aktif (YA/TIDAK)'],
+        [['Ustadz Temp Win', 'temp.win@contoh.test', '', '', 'YA']],
+        'guru-win.xlsx',
+        failRealPath: true,
+    );
+
+    $this->actingAs($proktor)
+        ->post(route('users.import'), ['excel_file' => $usersUpload])
+        ->assertRedirect(route('users.index'))
+        ->assertSessionHas('status');
+
+    expect(User::query()->where('email', 'temp.win@contoh.test')->exists())->toBeTrue();
 });

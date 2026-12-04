@@ -12,7 +12,7 @@ class ImportUsersController
     {
         $file = $request->file('excel_file');
         $stats = $action->execute(
-            $file->getRealPath(),
+            $file->getPathname(),
             $file->getClientOriginalExtension(),
             $request->user(),
         );

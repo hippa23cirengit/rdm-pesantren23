@@ -32,7 +32,7 @@ class StoreUserRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email'), Rule::notIn([User::SUPERADMIN_EMAIL])],
             'nuptk' => ['nullable', 'string', 'max:30', Rule::unique('users', 'nuptk'), Rule::notIn([User::SUPERADMIN_NUPTK])],
             'nik' => ['nullable', 'string', 'max:20', Rule::unique('users', 'nik')],
             'password' => ['nullable', 'string', 'min:8', 'confirmed'],
@@ -50,6 +50,7 @@ class StoreUserRequest extends FormRequest
             'email.required' => 'Alamat email wajib diisi.',
             'email.email' => 'Format alamat email tidak valid.',
             'email.unique' => 'Alamat email sudah terdaftar pada pengguna lain.',
+            'email.not_in' => 'Email '.User::SUPERADMIN_EMAIL.' dikhususkan untuk Super Admin Tunggal.',
             'nuptk.unique' => 'NUPTK sudah terdaftar pada pengguna lain.',
             'nuptk.not_in' => 'NUPTK 121232040168 dikhususkan untuk Super Admin Tunggal.',
             'nuptk.max' => 'NUPTK maksimal 30 karakter.',

@@ -2,9 +2,9 @@
     @php($isLockedSuperAdmin = $targetUser->isLockedSuperAdmin())
 
     <div class="mx-auto max-w-2xl space-y-4">
-        <x-ui.card title="Ubah Data Guru & Akun" subtitle="Perbarui biodata dan status aktif pengguna tanpa mengubah penugasan peran aktif">
+        <x-ui.card title="Ubah Data Guru & Akun" subtitle="Perbarui biodata dan status aktif pengguna tanpa mengubah penugasan peran aktif" icon="badge">
             <x-slot:actions>
-                <x-ui.button :href="route('users.index')" variant="ghost" size="sm">Kembali</x-ui.button>
+                <x-ui.button :href="route('users.index')" variant="ghost" size="sm" icon="arrow_left">Kembali</x-ui.button>
             </x-slot:actions>
 
             @if ($errors->has('is_active') || $errors->has('login'))

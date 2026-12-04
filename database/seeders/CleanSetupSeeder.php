@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\AccessControl\Models\Role;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -22,7 +23,7 @@ class CleanSetupSeeder extends Seeder
             ['nuptk' => User::SUPERADMIN_NUPTK],
             [
                 'name' => 'Super Admin MTs Persis 23',
-                'email' => 'superadmin@contoh.test',
+                'email' => User::SUPERADMIN_EMAIL,
                 'nik' => null,
                 'password' => Hash::make(User::DEFAULT_PASSWORD),
                 'is_active' => true,
@@ -33,5 +34,7 @@ class CleanSetupSeeder extends Seeder
         if ($superadminRole !== null) {
             $superadmin->roles()->sync([$superadminRole->id]);
         }
+
+        Curriculum::ensureDefaultExists();
     }
 }

@@ -5,6 +5,7 @@ namespace App\Modules\AccessControl\Http\Controllers;
 use App\Modules\AccessControl\Actions\ResolveWorkspaceModeAction;
 use App\Modules\AccessControl\Queries\AdminDashboardQuery;
 use App\Modules\AccessControl\Queries\SidebarNavigationQuery;
+use App\Modules\AccessControl\Queries\TeacherDashboardQuery;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 
@@ -15,6 +16,7 @@ class ShowDashboardController
         ResolveWorkspaceModeAction $modeResolver,
         AdminDashboardQuery $adminQuery,
         SidebarNavigationQuery $sidebarQuery,
+        TeacherDashboardQuery $teacherQuery,
     ): View {
         $user = $request->user()->load('roles');
         $preferredMode = $request->session()->get('workspace_mode');
@@ -32,7 +34,9 @@ class ShowDashboardController
             'adminData' => $workspaceContext['mode'] === 'admin'
                 ? $adminQuery->get(is_string($search) ? $search : null)
                 : null,
-            'teacherData' => $sidebarQuery->forTeacherSidebar($user),
+            'teacherData' => $workspaceContext['mode'] !== 'admin'
+                ? $teacherQuery->get($user)
+                : $sidebarQuery->forTeacherSidebar($user),
         ]);
     }
 }

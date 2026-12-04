@@ -24,6 +24,8 @@ class User extends Authenticatable
 
     public const SUPERADMIN_NUPTK = '121232040168';
 
+    public const SUPERADMIN_EMAIL = 'adminrapordigitalmts@ppi23.com';
+
     /**
      * Cache daftar slug izin per instance selama satu siklus request.
      *
