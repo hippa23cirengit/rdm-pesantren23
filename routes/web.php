@@ -1,5 +1,8 @@
 <?php
 
+use App\Modules\Academic\Http\Controllers\ActivateAcademicPeriodController;
+use App\Modules\Academic\Http\Controllers\ActivateSelectedAcademicPeriodController;
+use App\Modules\Academic\Http\Controllers\DeleteMasterAcademicYearController;
 use App\Modules\Academic\Http\Controllers\DeleteSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\DownloadSubjectTemplateController;
 use App\Modules\Academic\Http\Controllers\EditSubjectController;
@@ -14,8 +17,11 @@ use App\Modules\Academic\Http\Controllers\ShowSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\ShowSubjectsController;
 use App\Modules\Academic\Http\Controllers\ShowTeachingAssignmentsController;
 use App\Modules\Academic\Http\Controllers\StoreClassroomController;
+use App\Modules\Academic\Http\Controllers\StoreMasterAcademicYearController;
 use App\Modules\Academic\Http\Controllers\StoreSubjectController;
 use App\Modules\Academic\Http\Controllers\StoreSubjectGroupController;
+use App\Modules\Academic\Http\Controllers\SwitchAcademicSemesterController;
+use App\Modules\Academic\Http\Controllers\TransitionAcademicYearController;
 use App\Modules\Academic\Http\Controllers\UpdatePrintSettingsController;
 use App\Modules\Academic\Http\Controllers\UpdateSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\UpdateSubjectController;
@@ -91,7 +97,6 @@ use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
 use App\Modules\Students\Http\Controllers\DownloadStudentTemplateController;
 use App\Modules\Students\Http\Controllers\EditStudentController;
 use App\Modules\Students\Http\Controllers\ImportStudentsController;
-use App\Modules\Students\Http\Controllers\PromoteStudentsController;
 use App\Modules\Students\Http\Controllers\RecordStudentMutationController;
 use App\Modules\Students\Http\Controllers\ShowAlumniMutationsController;
 use App\Modules\Students\Http\Controllers\ShowStudentDetailController;
@@ -133,6 +138,24 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/akademik/periode', SaveAcademicPeriodController::class)
         ->middleware('can:academic.settings.manage')
         ->name('academic.periods.store');
+    Route::post('/akademik/periode/ganti-semester', SwitchAcademicSemesterController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.switch-semester');
+    Route::post('/akademik/periode/{period}/aktifkan', ActivateAcademicPeriodController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.activate');
+    Route::post('/akademik/periode/aktifkan-pilihan', ActivateSelectedAcademicPeriodController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.activate-selection');
+    Route::post('/akademik/tahun-pelajaran', StoreMasterAcademicYearController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.master.store');
+    Route::delete('/akademik/tahun-pelajaran/{period}', DeleteMasterAcademicYearController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.master.destroy');
+    Route::post('/akademik/tahun-ajaran-baru', TransitionAcademicYearController::class)
+        ->middleware('can:academic.settings.manage')
+        ->name('academic.periods.transition');
     Route::get('/lembaga/mapel', ShowSubjectsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects');
@@ -199,11 +222,8 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('can:students.records.manage')
         ->name('students.transfers.store');
     Route::get('/santri/naik-kelas', ShowStudentPromotionsController::class)
-        ->middleware('can:students.records.manage')
+        ->middleware('can:academic.settings.manage')
         ->name('students.promotions');
-    Route::post('/santri/naik-kelas', PromoteStudentsController::class)
-        ->middleware('can:students.records.manage')
-        ->name('students.promotions.store');
     Route::get('/santri/alumni-mutasi', ShowAlumniMutationsController::class)
         ->middleware('can:students.records.manage')
         ->name('students.alumni');

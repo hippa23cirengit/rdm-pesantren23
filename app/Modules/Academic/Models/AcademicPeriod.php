@@ -49,6 +49,20 @@ class AcademicPeriod extends Model
         return "{$this->academic_year} • {$semesterLabel}";
     }
 
+    public function startYear(): int
+    {
+        return self::parseStartYear($this->academic_year);
+    }
+
+    public static function parseStartYear(string $academicYear): int
+    {
+        if (preg_match('/^(\d{4})\/(\d{4})$/', trim($academicYear), $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        return 0;
+    }
+
     /**
      * @return HasMany<Classroom, $this>
      */

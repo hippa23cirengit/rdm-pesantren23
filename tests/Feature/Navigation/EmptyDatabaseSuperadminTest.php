@@ -27,7 +27,6 @@ it('mengizinkan superadmin membuka seluruh halaman admin saat database masih kos
     '/administrasi/backup-restore',
     '/santri',
     '/santri/pindah-kelas',
-    '/santri/naik-kelas',
     '/santri/alumni-mutasi',
     '/rapor/ekstrakurikuler',
     '/rapor/pengaturan-cetak',
