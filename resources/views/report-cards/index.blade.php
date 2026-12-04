@@ -37,17 +37,6 @@
                 @endif
 
                 <form method="GET" action="{{ route('report-cards.index') }}" class="grid gap-3 md:grid-cols-12 md:items-end">
-                    @if (($periods ?? collect())->count() > 1)
-                        <div class="md:col-span-3">
-                            <x-ui.select label="Periode Rapor" name="periode" onchange="this.form.submit()">
-                                @foreach ($periods as $periodOption)
-                                    <option value="{{ $periodOption->id }}" @selected($periodOption->id === $activePeriod->id)>
-                                        {{ $periodOption->label() }}{{ $periodOption->is_active ? ' (Aktif)' : ' (Arsip)' }}
-                                    </option>
-                                @endforeach
-                            </x-ui.select>
-                        </div>
-                    @endif
                     <div class="md:col-span-2">
                         <x-ui.select label="Tingkat" name="tingkat" onchange="this.form.submit()">
                             @foreach ($gradeLevels as $level)
@@ -66,13 +55,13 @@
                             @endforeach
                         </x-ui.select>
                     </div>
-                    <div class="{{ ($periods ?? collect())->count() > 1 ? 'md:col-span-2' : 'md:col-span-4' }}">
+                    <div class="md:col-span-5">
                         <x-ui.input label="Cari Santri" name="q" :value="$search" placeholder="Nama, NIS, atau NISN..." />
                     </div>
                     <div class="flex gap-2 md:col-span-2">
                         <x-ui.button type="submit" variant="neutral" size="sm" icon="search">Cari</x-ui.button>
                         @if ($search !== '')
-                            <x-ui.button :href="route('report-cards.index', ['periode' => $activePeriod->id, 'tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id])" variant="ghost" size="sm">Reset</x-ui.button>
+                            <x-ui.button :href="route('report-cards.index', ['tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id])" variant="ghost" size="sm">Reset</x-ui.button>
                         @endif
                     </div>
                 </form>
@@ -112,9 +101,6 @@
                                             </li>
                                             <li>
                                                 <a href="{{ route('report-cards.print.attachment', ['student' => $student, 'periode' => $activePeriod->id]) }}" target="_blank">Lampiran</a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('report-cards.index', ['periode' => $activePeriod->id, 'tingkat' => $selectedGradeLevel, 'kelas' => $classroom->id, 'santri' => $student->id, 'q' => $search]) }}">Pratinjau Web</a>
                                             </li>
                                         </x-ui.dropdown>
                                     </div>
@@ -165,100 +151,6 @@
                     </tbody>
                 </x-ui.table>
             </x-ui.card>
-
-            @if ($previewPacket !== null)
-                <x-ui.card title="Pratinjau Lembar Rapor Santri" subtitle="Tampilan data rapor langsung dari database">
-                    <div class="grid gap-3 rounded-box border border-base-300 bg-base-200/40 p-3 sm:grid-cols-4">
-                        <div>
-                            <p class="text-xs text-base-content/60">Nama Santri</p>
-                            <p class="text-sm font-semibold">{{ $previewPacket['student']->name }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-base-content/60">NIS / NISN</p>
-                            <p class="text-sm font-medium">{{ $previewPacket['student']->nis ?? '—' }} / {{ $previewPacket['student']->nisn ?? '—' }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-base-content/60">Kelas / Semester</p>
-                            <p class="text-sm font-medium">{{ $classroom->name }} • {{ $activePeriod->label() }}</p>
-                        </div>
-                        <div>
-                            <p class="text-xs text-base-content/60">Peringkat Kelas</p>
-                            <p class="text-sm font-semibold text-primary">{{ $previewPacket['rank_label'] }}</p>
-                        </div>
-                    </div>
-
-                    <x-ui.table>
-                        <thead>
-                            <tr>
-                                <th>Kelompok</th>
-                                <th>Mata Pelajaran</th>
-                                <th>KKM</th>
-                                <th>Nilai Angka</th>
-                                <th>Nilai Huruf</th>
-                                <th>Predikat</th>
-                                <th>Rata Kelas</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($previewPacket['scores'] as $score)
-                                <tr>
-                                    <td class="text-xs text-base-content/70">{{ $score['group'] }}</td>
-                                    <td class="font-medium">{{ $score['subject'] }}</td>
-                                    <td>{{ $score['kkm'] }}</td>
-                                    <td class="font-bold">{{ $score['score'] ?? '—' }}</td>
-                                    <td class="text-xs">{{ $score['words'] }}</td>
-                                    <td><x-ui.badge variant="primary" size="xs">{{ $score['predicate'] }}</x-ui.badge></td>
-                                    <td>{{ $score['class_avg'] }}</td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </x-ui.table>
-
-                    <div class="grid gap-4 lg:grid-cols-2">
-                        <x-ui.table>
-                            <thead>
-                                <tr>
-                                    <th>Aspek Kepribadian</th>
-                                    <th>Nilai</th>
-                                    <th>Predikat</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach ($previewPacket['personalities'] as $personality)
-                                    <tr>
-                                        <td>{{ $personality['aspect'] }}</td>
-                                        <td class="font-semibold">{{ $personality['score'] }}</td>
-                                        <td>{{ $personality['predicate'] }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </x-ui.table>
-
-                        <div class="space-y-3 rounded-box border border-base-300 p-3 text-sm">
-                            <div>
-                                <p class="text-xs font-semibold text-base-content/70">Ekstrakurikuler</p>
-                                @forelse ($previewPacket['extracurriculars'] as $ekskul)
-                                    <p class="mt-1 text-xs">{{ $ekskul['name'] }} — Nilai {{ $ekskul['score'] }} ({{ $ekskul['predicate'] }})</p>
-                                @empty
-                                    <p class="mt-1 text-xs text-base-content/60">Tidak ada catatan ekstrakurikuler.</p>
-                                @endforelse
-                            </div>
-                            <div class="border-t border-base-300 pt-2">
-                                <p class="text-xs font-semibold text-base-content/70">Ketidakhadiran</p>
-                                <p class="mt-1 text-xs">
-                                    Sakit: {{ $previewPacket['attendance']['sick'] }} hari •
-                                    Izin: {{ $previewPacket['attendance']['permission'] }} hari •
-                                    Tanpa Keterangan: {{ $previewPacket['attendance']['absent'] }} hari
-                                </p>
-                            </div>
-                            <div class="border-t border-base-300 pt-2">
-                                <p class="text-xs font-semibold text-base-content/70">Catatan Wali Kelas</p>
-                                <p class="mt-1 text-xs text-base-content/80">{{ $previewPacket['homeroom_note'] }}</p>
-                            </div>
-                        </div>
-                    </div>
-                </x-ui.card>
-            @endif
         @endif
     </div>
 </x-layouts::app>

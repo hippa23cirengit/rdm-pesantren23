@@ -112,9 +112,7 @@
                                             <x-ui.button type="submit" variant="ghost" size="xs" class="text-error" icon="trash">Hapus</x-ui.button>
                                         </form>
                                     @else
-                                        <x-ui.button :href="route('report-cards.index', ['periode' => $period->id])" variant="ghost" size="xs" icon="print">
-                                            Arsip Rapor
-                                        </x-ui.button>
+                                        <x-ui.badge variant="neutral" size="xs">Tersimpan</x-ui.badge>
                                     @endif
                                 </td>
                             </tr>

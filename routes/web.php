@@ -105,6 +105,7 @@ use App\Modules\ReportCards\Http\Controllers\PrintClassroomScoresController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentAttachmentController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentRecapController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentReportCardController;
+use App\Modules\ReportCards\Http\Controllers\ShowReportCardArchiveController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
 use App\Modules\Students\Http\Controllers\DeleteStudentController;
@@ -407,6 +408,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/rapor', ShowReportCardsController::class)
         ->middleware('can:report_cards.ledger.view')
         ->name('report-cards.index');
+    Route::get('/rapor/arsip', ShowReportCardArchiveController::class)
+        ->middleware('can:report_cards.ledger.view')
+        ->name('report-cards.archive');
     Route::get('/rapor/cetak/santri/{student}', PrintStudentReportCardController::class)
         ->middleware('can:report_cards.pdf.export')
         ->name('report-cards.print.student');

@@ -24,7 +24,7 @@ class SwitchAcademicPeriodAction
 
             if ($currentActive !== null && $targetPeriod->startYear() < $currentActive->startYear()) {
                 throw ValidationException::withMessages([
-                    'academic_year' => "Tahun pelajaran tidak dapat dimundurkan dari {$currentActive->academic_year} ke {$targetPeriod->academic_year}. Gunakan menu Leger & Cetak Rapor untuk melihat arsip rapor tahun lalu.",
+                    'academic_year' => "Tahun pelajaran tidak dapat dimundurkan dari {$currentActive->academic_year} ke {$targetPeriod->academic_year}. Gunakan menu Arsip Rapor untuk melihat dan mencetak rapor tahun lalu.",
                 ]);
             }
 

@@ -219,6 +219,7 @@
                                         @endcan
                                         @can('report_cards.ledger.view')
                                             <li><a href="{{ route('report-cards.index') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">Leger &amp; Cetak Rapor</a></li>
+                                            <li><a href="{{ route('report-cards.archive') }}" class="rdm-nav-item {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">Arsip Rapor</a></li>
                                         @endcan
                                     </ul>
                                 </details>

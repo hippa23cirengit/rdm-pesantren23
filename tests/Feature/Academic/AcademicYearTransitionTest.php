@@ -330,7 +330,14 @@ it('mengunci buka TA baru saat masih semester ganjil, mewajibkan konfirmasi keti
 
     expect(AcademicPeriod::active()?->id)->toBe($newPeriod->id);
 
-    // 5. Arsip rapor TA lama tetap dapat dibuka & dicetak (read-only) di Leger & Cetak Rapor tanpa mengubah TA aktif
+    // 5. Arsip rapor TA lama tetap dapat dibuka & dicetak (read-only) di halaman khusus Arsip Rapor tanpa mengubah TA aktif
+    $this->actingAs($proktor)
+        ->get(route('report-cards.archive', ['periode' => $genap->id, 'tingkat' => 'IX', 'kelas' => $old9a->id]))
+        ->assertOk()
+        ->assertSee('Mode')
+        ->assertSee('Arsip Rapor')
+        ->assertSee('Dina Sembilan');
+
     $this->actingAs($proktor)
         ->get(route('report-cards.index', ['periode' => $genap->id, 'tingkat' => 'IX', 'kelas' => $old9a->id]))
         ->assertOk()
