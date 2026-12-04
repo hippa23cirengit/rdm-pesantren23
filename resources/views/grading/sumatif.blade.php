@@ -204,7 +204,10 @@
                                                             class="btn-square h-6 w-6 min-h-0 px-0 text-error"
                                                             title="Hapus {{ $assessment->title }}"
                                                             aria-label="Hapus {{ $assessment->title }}"
-                                                            onclick="if (confirm('Hapus {{ $assessment->title }} beserta seluruh nilainya?')) document.getElementById('hapus-tp-{{ $assessment->id }}').submit()"
+                                                            data-confirm-target="hapus-tp-{{ $assessment->id }}"
+                                                            data-confirm="Hapus {{ $assessment->title }} beserta seluruh nilainya?"
+                                                            data-confirm-title="Hapus Penilaian Sumatif"
+                                                            data-confirm-label="Ya, Hapus"
                                                         >
                                                             <x-ui.icon name="trash" class="h-3.5 w-3.5" />
                                                         </x-ui.button>

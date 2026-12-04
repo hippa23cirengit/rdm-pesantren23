@@ -22,6 +22,7 @@
 </head>
 <body class="min-h-screen bg-base-200 text-base-content antialiased">
     <x-ui.toast-stack />
+    <x-ui.confirm-dialog />
 
     <div class="drawer lg:drawer-open">
         <input id="rdm-sidebar" type="checkbox" class="drawer-toggle" />

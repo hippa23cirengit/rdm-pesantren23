@@ -92,7 +92,13 @@
                                         </li>
                                         @if (! $curriculum->is_default && $curriculum->groups_count === 0 && $curriculum->subjects_count === 0 && $curriculum->classrooms_count === 0)
                                             <li>
-                                                <form method="POST" action="{{ route('academic.curriculums.destroy', $curriculum) }}" onsubmit="return confirm('Hapus kurikulum ini?')">
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('academic.curriculums.destroy', $curriculum) }}"
+                                                    data-confirm="Hapus kurikulum {{ $curriculum->name }}?"
+                                                    data-confirm-title="Hapus Kurikulum"
+                                                    data-confirm-label="Ya, Hapus"
+                                                >
                                                     @csrf
                                                     @method('DELETE')
                                                     <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start text-error">
@@ -163,7 +169,13 @@
                                         </li>
                                         @if ($group->subjects_count === 0)
                                             <li>
-                                                <form method="POST" action="{{ route('academic.subject-groups.destroy', $group) }}" onsubmit="return confirm('Hapus kelompok mapel ini?')">
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('academic.subject-groups.destroy', $group) }}"
+                                                    data-confirm="Hapus kelompok mapel {{ $group->name }}?"
+                                                    data-confirm-title="Hapus Kelompok Mapel"
+                                                    data-confirm-label="Ya, Hapus"
+                                                >
                                                     @csrf
                                                     @method('DELETE')
                                                     <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start text-error">
@@ -243,7 +255,13 @@
                                         </li>
                                         @if (($subject->teaching_assignments_count ?? 0) === 0)
                                             <li>
-                                                <form method="POST" action="{{ route('academic.subjects.destroy', $subject) }}" onsubmit="return confirm('Hapus mata pelajaran ini?')">
+                                                <form
+                                                    method="POST"
+                                                    action="{{ route('academic.subjects.destroy', $subject) }}"
+                                                    data-confirm="Hapus mata pelajaran {{ $subject->name }}?"
+                                                    data-confirm-title="Hapus Mata Pelajaran"
+                                                    data-confirm-label="Ya, Hapus"
+                                                >
                                                     @csrf
                                                     @method('DELETE')
                                                     <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start text-error">

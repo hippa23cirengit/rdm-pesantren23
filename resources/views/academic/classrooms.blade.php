@@ -58,7 +58,10 @@
                                                     variant="ghost"
                                                     size="xs"
                                                     class="w-full justify-start text-error"
-                                                    onclick="if (confirm('Hapus rombel ini?')) document.getElementById('hapus-rombel-{{ $classroom->id }}').submit()"
+                                                    data-confirm-target="hapus-rombel-{{ $classroom->id }}"
+                                                    data-confirm="Hapus rombel {{ $classroom->name }}?"
+                                                    data-confirm-title="Hapus Rombel"
+                                                    data-confirm-label="Ya, Hapus"
                                                 >
                                                     Hapus Rombel
                                                 </x-ui.button>

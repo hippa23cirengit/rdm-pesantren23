@@ -214,6 +214,11 @@ $walkFiles($repoRoot.DIRECTORY_SEPARATOR.'resources'.DIRECTORY_SEPARATOR.'views'
     $isWelcomeStub = str_ends_with($normalized, '/resources/views/welcome.blade.php');
 
     if (! $isPdfTemplate && ! $isWelcomeStub) {
+        // Hukum 1: Larangan dialog native browser (confirm / alert / prompt)
+        if (preg_match('/\b(?:window\.)?(?:confirm|alert|prompt)\s*\(/', $content)) {
+            $addViolation(1, $file, 'Dialog native browser (confirm/alert/prompt) dilarang. Gunakan atribut data-confirm pada <x-ui.confirm-dialog /> global.');
+        }
+
         // Hukum 6: Versi aplikasi hardcoded di Blade view
         if (preg_match('/\b(?:Versi|RDM Internal\s+v)\s*\d+\.\d+|\bv\d+\.\d+\.\d+\b/i', $content)) {
             $addViolation(6, $file, "Nomor versi aplikasi tidak boleh hardcoded di Blade view. Gunakan config('app.version').");

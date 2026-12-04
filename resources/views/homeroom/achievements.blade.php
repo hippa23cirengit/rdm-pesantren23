@@ -32,7 +32,13 @@
                                 <td>{{ $achievement->title }}</td>
                                 <td>{{ $achievement->year }}</td>
                                 <td>
-                                    <form method="POST" action="{{ route('homeroom.achievements.destroy', $achievement) }}" onsubmit="return confirm('Hapus catatan prestasi ini?')">
+                                    <form
+                                        method="POST"
+                                        action="{{ route('homeroom.achievements.destroy', $achievement) }}"
+                                        data-confirm="Hapus catatan prestasi ini?"
+                                        data-confirm-title="Hapus Prestasi"
+                                        data-confirm-label="Ya, Hapus"
+                                    >
                                         @csrf
                                         @method('DELETE')
                                         <x-ui.button type="submit" variant="ghost" size="xs" class="text-error">Hapus</x-ui.button>

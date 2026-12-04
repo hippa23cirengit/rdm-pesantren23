@@ -81,7 +81,14 @@
                                         <li><a href="{{ route('students.show', $student) }}">Lihat Detail</a></li>
                                         <li><a href="{{ route('students.edit', $student) }}">Ubah Data</a></li>
                                         <li>
-                                            <form method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('Hapus data santri ini? Hanya santri tanpa riwayat nilai atau akademik yang dapat dihapus.')" class="block p-0">
+                                            <form
+                                                method="POST"
+                                                action="{{ route('students.destroy', $student) }}"
+                                                data-confirm="Hapus data santri {{ $student->name }}? Hanya santri tanpa riwayat nilai atau akademik yang dapat dihapus."
+                                                data-confirm-title="Hapus Data Santri"
+                                                data-confirm-label="Ya, Hapus Santri"
+                                                class="block p-0"
+                                            >
                                                 @csrf
                                                 @method('DELETE')
                                                 <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start font-normal text-error">

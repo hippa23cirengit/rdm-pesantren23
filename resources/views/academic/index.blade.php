@@ -106,7 +106,14 @@
                                             <x-ui.button type="submit" variant="secondary" size="xs" outline>Aktifkan</x-ui.button>
                                         </form>
                                     @elseif ($period->classrooms_count === 0)
-                                        <form method="POST" action="{{ route('academic.periods.master.destroy', $period) }}" class="inline" onsubmit="return confirm('Hapus tahun pelajaran terdaftar ini?')">
+                                        <form
+                                            method="POST"
+                                            action="{{ route('academic.periods.master.destroy', $period) }}"
+                                            class="inline"
+                                            data-confirm="Hapus tahun pelajaran terdaftar ini?"
+                                            data-confirm-title="Hapus Tahun Pelajaran"
+                                            data-confirm-label="Ya, Hapus"
+                                        >
                                             @csrf
                                             @method('DELETE')
                                             <x-ui.button type="submit" variant="ghost" size="xs" class="text-error" icon="trash">Hapus</x-ui.button>
@@ -151,7 +158,10 @@
                             method="POST"
                             action="{{ route('academic.periods.transition') }}"
                             class="space-y-4"
-                            onsubmit="return confirm('Buka tahun ajaran baru? Santri kelas VII & VIII akan naik tingkat otomatis, kelas IX lulus menjadi Alumni, dan arsip tahun berjalan tetap tersimpan aman.')"
+                            data-confirm="Buka tahun ajaran baru? Santri kelas VII & VIII akan naik tingkat otomatis, kelas IX lulus menjadi Alumni, dan arsip tahun berjalan tetap tersimpan aman."
+                            data-confirm-title="Buka Tahun Ajaran Baru"
+                            data-confirm-label="Ya, Buka Tahun Ajaran"
+                            data-confirm-variant="warning"
                         >
                             @csrf
 
