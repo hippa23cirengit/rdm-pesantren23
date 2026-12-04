@@ -103,3 +103,21 @@ it('menampilkan halaman ekstrakurikuler dan wali kelas untuk guru walas tanpa er
 
     expect($queries)->not->toMatch('/["`]kkm["`]\s+from\s+["`]subjects["`]/i');
 });
+
+it('mendaftarkan banyak santri sekaligus ke ekstrakurikuler oleh pembina terkait', function () {
+    $this->seed();
+
+    $pembina = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $pramuka = Extracurricular::query()->where('name', 'Pramuka')->firstOrFail();
+    $s2 = Student::query()->where('nis', '2025002')->firstOrFail();
+    $s3 = Student::query()->where('nis', '2025003')->firstOrFail();
+
+    $this->actingAs($pembina)
+        ->post(route('homeroom.extracurricular-duty.enroll', $pramuka), [
+            'student_ids' => [$s2->id, $s3->id],
+        ])
+        ->assertRedirect(route('homeroom.extracurricular-duty', ['ekskul' => $pramuka->id]));
+
+    expect(StudentExtracurricular::query()->where('extracurricular_id', $pramuka->id)->where('student_id', $s2->id)->exists())->toBeTrue()
+        ->and(StudentExtracurricular::query()->where('extracurricular_id', $pramuka->id)->where('student_id', $s3->id)->exists())->toBeTrue();
+});
