@@ -20,6 +20,8 @@ class SaveClassroomHomeroomsRequest extends FormRequest
         return [
             'homerooms' => ['required', 'array'],
             'homerooms.*' => ['nullable', 'integer', Rule::exists('users', 'id')],
+            'curriculums' => ['nullable', 'array'],
+            'curriculums.*' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
         ];
     }
 }

@@ -7,19 +7,31 @@
             <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
         @endif
 
-        <x-ui.card title="Penugasan Guru Mengajar per Kelas" subtitle="Pilih kelas terlebih dahulu untuk menampilkan mata pelajaran dan menentukan guru pengampunya">
-            <form method="GET" action="{{ route('academic.assignments') }}" class="flex flex-wrap items-end gap-3">
-                <div class="w-full max-w-xs">
-                    <x-ui.select label="Pilih Kelas / Rombel" name="kelas">
-                        @foreach ($classrooms as $classroom)
-                            <option value="{{ $classroom->id }}" @selected($selectedClassroom?->id === $classroom->id)>
-                                {{ $classroom->name }} (Wali: {{ $classroom->homeroomTeacher?->name ?? 'Belum ada' }})
-                            </option>
-                        @endforeach
-                    </x-ui.select>
-                </div>
-                <x-ui.button type="submit" variant="neutral" size="sm">Tampilkan Mapel Kelas</x-ui.button>
-            </form>
+        <x-ui.card title="Penugasan Guru Mengajar per Kelas" subtitle="Pilih kelas terlebih dahulu untuk menampilkan mata pelajaran dan menentukan guru pengampunya" icon="badge">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+                <form method="GET" action="{{ route('academic.assignments') }}" class="flex flex-wrap items-end gap-3">
+                    <div class="w-full max-w-xs">
+                        <x-ui.select label="Pilih Kelas / Rombel" name="kelas" onchange="this.form.submit()">
+                            @foreach ($classrooms as $classroom)
+                                <option value="{{ $classroom->id }}" @selected($selectedClassroom?->id === $classroom->id)>
+                                    {{ $classroom->name }} — {{ $classroom->curriculum?->name ?? 'Kurikulum Merdeka' }}
+                                </option>
+                            @endforeach
+                        </x-ui.select>
+                    </div>
+                </form>
+
+                @if ($selectedClassroom !== null)
+                    <div class="flex flex-wrap items-center gap-2 pb-1">
+                        <x-ui.badge variant="info" size="xs">
+                            Kurikulum: {{ $selectedClassroom->curriculum?->name ?? 'Kurikulum Merdeka' }}
+                        </x-ui.badge>
+                        <x-ui.badge variant="neutral" size="xs">
+                            Wali: {{ $selectedClassroom->homeroomTeacher?->name ?? 'Belum ada' }}
+                        </x-ui.badge>
+                    </div>
+                @endif
+            </div>
 
             @if ($selectedClassroom !== null)
                 <form method="POST" action="{{ route('academic.assignments.update') }}" class="space-y-4">
@@ -57,7 +69,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="text-center text-sm text-base-content/60">Belum ada mata pelajaran untuk tingkat {{ $selectedClassroom->grade_level }}.</td>
+                                    <td colspan="5" class="text-center text-sm text-base-content/60">Belum ada mata pelajaran untuk tingkat {{ $selectedClassroom->grade_level }} pada kurikulum rombel ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -65,7 +77,7 @@
 
                     @if ($assignmentRows->isNotEmpty())
                         <div class="flex justify-end border-t border-base-300 pt-3">
-                            <x-ui.button type="submit" variant="primary" size="sm">Simpan Pengampu {{ $selectedClassroom->name }}</x-ui.button>
+                            <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Pengampu {{ $selectedClassroom->name }}</x-ui.button>
                         </div>
                     @endif
                 </form>

@@ -3,6 +3,7 @@
 namespace App\Modules\Academic\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ImportSubjectsRequest extends FormRequest
 {
@@ -12,11 +13,12 @@ class ImportSubjectsRequest extends FormRequest
     }
 
     /**
-     * @return array<string, list<string>>
+     * @return array<string, list<mixed>>
      */
     public function rules(): array
     {
         return [
+            'curriculum_id' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
             'excel_file' => ['required', 'file', 'mimes:xlsx,csv,txt', 'max:5120'],
         ];
     }

@@ -19,20 +19,32 @@ class AcademicQuery
      *
      * @return array<string, mixed>
      */
-    public function get(?int $selectedClassroomId = null): array
+    public function get(?int $selectedClassroomId = null, ?int $selectedCurriculumId = null): array
     {
         $school = SchoolProfile::current();
         $activePeriod = AcademicPeriod::active();
         $periods = AcademicPeriod::query()->orderByDesc('is_active')->orderByDesc('id')->get();
+        $curriculums = Curriculum::query()
+            ->withCount(['groups', 'subjects', 'classrooms'])
+            ->orderByDesc('is_default')
+            ->orderBy('id')
+            ->get();
+
+        $selectedCurriculum = ($selectedCurriculumId !== null ? $curriculums->firstWhere('id', $selectedCurriculumId) : null)
+            ?? $curriculums->firstWhere('is_default', true)
+            ?? $curriculums->first();
 
         $subjectGroups = SubjectGroup::query()
+            ->when($selectedCurriculum !== null, static fn ($q) => $q->where('curriculum_id', $selectedCurriculum->id))
             ->withCount('subjects')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
 
         $subjects = Subject::query()
+            ->when($selectedCurriculum !== null, static fn ($q) => $q->where('curriculum_id', $selectedCurriculum->id))
             ->with([
+                'curriculum:id,code,name',
                 'group:id,name,sort_order',
                 'teachingAssignments' => static fn ($q) => $activePeriod !== null
                     ? $q->where('academic_period_id', $activePeriod->id)->with(['teacher:id,name', 'classroom:id,name'])
@@ -45,7 +57,7 @@ class AcademicQuery
         $classrooms = $activePeriod !== null
             ? Classroom::query()
                 ->where('academic_period_id', $activePeriod->id)
-                ->with('homeroomTeacher:id,name')
+                ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
                 ->withCount(['enrollments' => static fn ($q) => $q->where('is_active', true)])
                 ->orderBy('grade_level')
                 ->orderBy('name')
@@ -68,9 +80,15 @@ class AcademicQuery
                 ->get()
                 ->keyBy('subject_id');
 
-            $assignmentRows = $subjects
+            $classroomCurriculumId = $selectedClassroom->curriculum_id ?? $selectedCurriculum?->id;
+            $classroomSubjects = Subject::query()
+                ->when($classroomCurriculumId !== null, static fn ($q) => $q->where('curriculum_id', $classroomCurriculumId))
                 ->where('grade_level', $selectedClassroom->grade_level)
-                ->values()
+                ->with('group:id,name,sort_order')
+                ->orderBy('code')
+                ->get();
+
+            $assignmentRows = $classroomSubjects
                 ->map(static function (Subject $subject) use ($existingBySubject): array {
                     $existing = $existingBySubject->get($subject->id);
 
@@ -86,6 +104,8 @@ class AcademicQuery
             'school' => $school,
             'activePeriod' => $activePeriod,
             'periods' => $periods,
+            'curriculums' => $curriculums,
+            'selectedCurriculum' => $selectedCurriculum,
             'subjectGroups' => $subjectGroups,
             'subjects' => $subjects,
             'classrooms' => $classrooms,

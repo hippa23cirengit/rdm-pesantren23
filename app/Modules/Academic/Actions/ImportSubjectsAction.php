@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Actions;
 
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
 use App\Shared\Support\XlsxWorkbook;
@@ -16,7 +17,7 @@ class ImportSubjectsAction
      *
      * @return array{created: int, updated: int}
      */
-    public function execute(string $filePath, ?string $extension): array
+    public function execute(string $filePath, ?string $extension, ?int $curriculumId = null): array
     {
         $rows = XlsxWorkbook::readRows($filePath, $extension);
         $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['Kode Mapel', 'Nama Mata Pelajaran']);
@@ -75,26 +76,36 @@ class ImportSubjectsAction
             ]);
         }
 
-        return DB::transaction(function () use ($parsedRows): array {
+        $resolvedCurriculumId = $curriculumId ?? Curriculum::ensureDefaultExists()->id;
+
+        return DB::transaction(function () use ($parsedRows, $resolvedCurriculumId): array {
             $created = 0;
             $updated = 0;
-            $nextSort = ((int) SubjectGroup::query()->max('sort_order')) + 1;
+            $nextSort = ((int) SubjectGroup::query()
+                ->where('curriculum_id', $resolvedCurriculumId)
+                ->max('sort_order')) + 1;
 
             foreach ($parsedRows as $item) {
                 $group = SubjectGroup::query()
+                    ->where('curriculum_id', $resolvedCurriculumId)
                     ->whereRaw('LOWER(name) = ?', [Str::lower($item['group_name'])])
                     ->first();
 
                 if ($group === null) {
                     $group = SubjectGroup::query()->create([
+                        'curriculum_id' => $resolvedCurriculumId,
                         'name' => $item['group_name'],
                         'sort_order' => $nextSort++,
                     ]);
                 }
 
-                $existing = Subject::query()->where('code', $item['code'])->first();
+                $existing = Subject::query()
+                    ->where('curriculum_id', $resolvedCurriculumId)
+                    ->where('code', $item['code'])
+                    ->first();
                 if ($existing === null) {
                     Subject::query()->create([
+                        'curriculum_id' => $resolvedCurriculumId,
                         'subject_group_id' => $group->id,
                         'code' => $item['code'],
                         'name' => $item['name'],

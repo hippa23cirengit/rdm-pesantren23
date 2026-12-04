@@ -10,9 +10,11 @@ class ShowSubjectsController
 {
     public function __invoke(Request $request, AcademicQuery $query): View
     {
-        $tab = $request->query('tab') === 'kelompok' ? 'kelompok' : 'mapel';
+        $requestedTab = (string) $request->query('tab', 'mapel');
+        $tab = in_array($requestedTab, ['kurikulum', 'kelompok', 'mapel'], true) ? $requestedTab : 'mapel';
+        $selectedCurriculumId = $request->integer('kurikulum') ?: null;
 
-        return view('academic.subjects', array_merge($query->get(), [
+        return view('academic.subjects', array_merge($query->get(selectedCurriculumId: $selectedCurriculumId), [
             'activeTab' => $tab,
         ]));
     }

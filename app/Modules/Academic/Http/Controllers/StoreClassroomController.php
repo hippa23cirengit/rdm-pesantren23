@@ -21,6 +21,9 @@ class StoreClassroomController
         $validated = $request->validated();
 
         $classroom = $action->execute($period, [
+            'curriculum_id' => isset($validated['curriculum_id']) && $validated['curriculum_id'] !== ''
+                ? (int) $validated['curriculum_id']
+                : null,
             'grade_level' => (string) $validated['grade_level'],
             'name' => (string) $validated['name'],
             'homeroom_teacher_id' => isset($validated['homeroom_teacher_id']) && $validated['homeroom_teacher_id'] !== ''

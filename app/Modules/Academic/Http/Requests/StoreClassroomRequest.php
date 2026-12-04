@@ -21,6 +21,7 @@ class StoreClassroomRequest extends FormRequest
         $activePeriodId = AcademicPeriod::active()?->id;
 
         return [
+            'curriculum_id' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
             'grade_level' => ['required', 'string', Rule::in(['VII', 'VIII', 'IX'])],
             'name' => [
                 'required',

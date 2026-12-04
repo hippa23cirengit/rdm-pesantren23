@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
@@ -100,24 +101,29 @@ class SchoolDataSeeder extends Seeder
             ],
         );
 
-        $gSyariah = SubjectGroup::query()->updateOrCreate(['name' => "Al-Ulum Asy-Syar'iyyah"], ['sort_order' => 1]);
-        $gInsaniyah = SubjectGroup::query()->updateOrCreate(['name' => 'Al-Ulum Al-Insaniyah'], ['sort_order' => 2]);
-        $gKauniyah = SubjectGroup::query()->updateOrCreate(['name' => 'Al-Ulum Al-Kauniyah'], ['sort_order' => 3]);
-        $gUnggulan = SubjectGroup::query()->updateOrCreate(['name' => 'Program Unggulan'], ['sort_order' => 4]);
+        $kurikulumMerdeka = Curriculum::query()->updateOrCreate(
+            ['code' => 'KURMED'],
+            ['name' => 'Kurikulum Merdeka', 'is_default' => true],
+        );
 
-        $fqh7 = Subject::query()->updateOrCreate(['code' => 'FQH-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VII', 'kkm' => 75]);
-        $aqd7 = Subject::query()->updateOrCreate(['code' => 'AQD-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Aqidah Akhlaq', 'grade_level' => 'VII', 'kkm' => 75]);
-        $arb7 = Subject::query()->updateOrCreate(['code' => 'ARB-7'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VII', 'kkm' => 72]);
-        $mtk7 = Subject::query()->updateOrCreate(['code' => 'MTK-7'], ['subject_group_id' => $gKauniyah->id, 'name' => 'Matematika', 'grade_level' => 'VII', 'kkm' => 70]);
-        $thf7 = Subject::query()->updateOrCreate(['code' => 'THF-7'], ['subject_group_id' => $gUnggulan->id, 'name' => 'Tahfidz Al-Quran', 'grade_level' => 'VII', 'kkm' => 78]);
+        $gSyariah = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => "Al-Ulum Asy-Syar'iyyah"], ['sort_order' => 1]);
+        $gInsaniyah = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => 'Al-Ulum Al-Insaniyah'], ['sort_order' => 2]);
+        $gKauniyah = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => 'Al-Ulum Al-Kauniyah'], ['sort_order' => 3]);
+        $gUnggulan = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => 'Program Unggulan'], ['sort_order' => 4]);
 
-        $fqh8 = Subject::query()->updateOrCreate(['code' => 'FQH-8'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VIII', 'kkm' => 75]);
-        Subject::query()->updateOrCreate(['code' => 'ARB-8'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VIII', 'kkm' => 75]);
-        Subject::query()->updateOrCreate(['code' => 'FQH-9'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'IX', 'kkm' => 78]);
+        $fqh7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VII', 'kkm' => 75]);
+        $aqd7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'AQD-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Aqidah Akhlaq', 'grade_level' => 'VII', 'kkm' => 75]);
+        $arb7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'ARB-7'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VII', 'kkm' => 72]);
+        $mtk7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'MTK-7'], ['subject_group_id' => $gKauniyah->id, 'name' => 'Matematika', 'grade_level' => 'VII', 'kkm' => 70]);
+        $thf7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'THF-7'], ['subject_group_id' => $gUnggulan->id, 'name' => 'Tahfidz Al-Quran', 'grade_level' => 'VII', 'kkm' => 78]);
 
-        $c7a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VII A'], ['grade_level' => 'VII', 'homeroom_teacher_id' => $guruSalman->id]);
-        $c8a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VIII A'], ['grade_level' => 'VIII', 'homeroom_teacher_id' => $guruFatimah->id]);
-        $c9a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'IX A'], ['grade_level' => 'IX', 'homeroom_teacher_id' => $guruRidwan->id]);
+        $fqh8 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-8'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VIII', 'kkm' => 75]);
+        Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'ARB-8'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VIII', 'kkm' => 75]);
+        Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-9'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'IX', 'kkm' => 78]);
+
+        $c7a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VII A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'VII', 'homeroom_teacher_id' => $guruSalman->id]);
+        $c8a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VIII A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'VIII', 'homeroom_teacher_id' => $guruFatimah->id]);
+        $c9a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'IX A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'IX', 'homeroom_teacher_id' => $guruRidwan->id]);
 
         $taFqh7 = TeachingAssignment::query()->updateOrCreate(
             ['classroom_id' => $c7a->id, 'subject_id' => $fqh7->id],

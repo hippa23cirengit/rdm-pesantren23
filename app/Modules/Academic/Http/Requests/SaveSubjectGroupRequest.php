@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SubjectGroup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -20,9 +21,20 @@ class SaveSubjectGroupRequest extends FormRequest
     {
         $group = $this->route('subjectGroup');
         $groupId = $group instanceof SubjectGroup ? $group->id : null;
+        $curriculumId = (int) ($this->input('curriculum_id')
+            ?: ($group instanceof SubjectGroup ? $group->curriculum_id : 0)
+            ?: Curriculum::ensureDefaultExists()->id);
 
         return [
-            'name' => ['required', 'string', 'max:120', Rule::unique('subject_groups', 'name')->ignore($groupId)],
+            'curriculum_id' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
+            'name' => [
+                'required',
+                'string',
+                'max:120',
+                Rule::unique('subject_groups', 'name')
+                    ->where('curriculum_id', $curriculumId)
+                    ->ignore($groupId),
+            ],
             'sort_order' => ['required', 'integer', 'min:1', 'max:999'],
         ];
     }
