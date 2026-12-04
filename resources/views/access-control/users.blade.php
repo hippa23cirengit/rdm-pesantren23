@@ -86,6 +86,20 @@
                                                 </x-ui.button>
                                             </form>
                                         </li>
+                                        <li>
+                                            <form method="POST" action="{{ route('users.destroy', $account) }}" onsubmit="return confirm('Hapus akun ini secara permanen? Hanya akun tanpa penugasan akademik yang dapat dihapus.')" class="block p-0">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-ui.button
+                                                    type="submit"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    class="w-full justify-start font-normal text-error"
+                                                >
+                                                    Hapus Akun
+                                                </x-ui.button>
+                                            </form>
+                                        </li>
                                     @endif
                                 </x-ui.dropdown>
                             </td>

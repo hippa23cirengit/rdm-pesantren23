@@ -2,10 +2,13 @@
 
 use App\Modules\Academic\Http\Controllers\ActivateAcademicPeriodController;
 use App\Modules\Academic\Http\Controllers\ActivateSelectedAcademicPeriodController;
+use App\Modules\Academic\Http\Controllers\DeleteClassroomController;
 use App\Modules\Academic\Http\Controllers\DeleteCurriculumController;
 use App\Modules\Academic\Http\Controllers\DeleteMasterAcademicYearController;
+use App\Modules\Academic\Http\Controllers\DeleteSubjectController;
 use App\Modules\Academic\Http\Controllers\DeleteSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\DownloadSubjectTemplateController;
+use App\Modules\Academic\Http\Controllers\EditClassroomController;
 use App\Modules\Academic\Http\Controllers\EditCurriculumController;
 use App\Modules\Academic\Http\Controllers\EditSubjectController;
 use App\Modules\Academic\Http\Controllers\EditSubjectGroupController;
@@ -25,12 +28,14 @@ use App\Modules\Academic\Http\Controllers\StoreSubjectController;
 use App\Modules\Academic\Http\Controllers\StoreSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\SwitchAcademicSemesterController;
 use App\Modules\Academic\Http\Controllers\TransitionAcademicYearController;
+use App\Modules\Academic\Http\Controllers\UpdateClassroomController;
 use App\Modules\Academic\Http\Controllers\UpdateCurriculumController;
 use App\Modules\Academic\Http\Controllers\UpdatePrintSettingsController;
 use App\Modules\Academic\Http\Controllers\UpdateSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\UpdateSubjectController;
 use App\Modules\Academic\Http\Controllers\UpdateSubjectGroupController;
 use App\Modules\AccessControl\Http\Controllers\CreateBackupController;
+use App\Modules\AccessControl\Http\Controllers\DeleteUserController;
 use App\Modules\AccessControl\Http\Controllers\DownloadBackupController;
 use App\Modules\AccessControl\Http\Controllers\DownloadUserTemplateController;
 use App\Modules\AccessControl\Http\Controllers\EditUserController;
@@ -75,6 +80,7 @@ use App\Modules\Homeroom\Http\Controllers\DeleteStudentAchievementController;
 use App\Modules\Homeroom\Http\Controllers\EditExtracurricularController;
 use App\Modules\Homeroom\Http\Controllers\EditHomeroomStudentController;
 use App\Modules\Homeroom\Http\Controllers\EnrollExtracurricularStudentController;
+use App\Modules\Homeroom\Http\Controllers\RemoveExtracurricularStudentController;
 use App\Modules\Homeroom\Http\Controllers\SaveAttendancesAndPersonalitiesController;
 use App\Modules\Homeroom\Http\Controllers\SaveExtracurricularScoresController;
 use App\Modules\Homeroom\Http\Controllers\SaveHomeroomNotesController;
@@ -100,6 +106,7 @@ use App\Modules\ReportCards\Http\Controllers\PrintStudentRecapController;
 use App\Modules\ReportCards\Http\Controllers\PrintStudentReportCardController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportCardsController;
 use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
+use App\Modules\Students\Http\Controllers\DeleteStudentController;
 use App\Modules\Students\Http\Controllers\DownloadStudentTemplateController;
 use App\Modules\Students\Http\Controllers\EditStudentController;
 use App\Modules\Students\Http\Controllers\ImportStudentsController;
@@ -193,6 +200,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/lembaga/mapel/{subject}', UpdateSubjectController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects.update');
+    Route::delete('/lembaga/mapel/{subject}', DeleteSubjectController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.destroy');
     Route::post('/lembaga/kelompok-mapel', StoreSubjectGroupController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subject-groups.store');
@@ -214,6 +224,15 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/lembaga/kelas/wali', SaveClassroomHomeroomsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.classrooms.homerooms.update');
+    Route::get('/lembaga/kelas/{classroom}/edit', EditClassroomController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.classrooms.edit');
+    Route::put('/lembaga/kelas/{classroom}', UpdateClassroomController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.classrooms.update');
+    Route::delete('/lembaga/kelas/{classroom}', DeleteClassroomController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.classrooms.destroy');
     Route::get('/guru/mengajar', ShowTeachingAssignmentsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.assignments');
@@ -258,6 +277,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/santri/{student}', UpdateStudentController::class)
         ->middleware('can:students.records.manage')
         ->name('students.update');
+    Route::delete('/santri/{student}', DeleteStudentController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.destroy');
 
     // Penilaian Guru Pengampu (Beranda, Bobot, Penilaian, Sumatif, PAS/SAS)
     Route::get('/penilaian', ShowGradingController::class)
@@ -310,6 +332,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/tugas-tambahan/ekstrakurikuler/{extracurricular}/peserta', EnrollExtracurricularStudentController::class)
         ->middleware('can:homeroom.extracurricular.manage')
         ->name('homeroom.extracurricular-duty.enroll');
+    Route::delete('/tugas-tambahan/ekstrakurikuler/{extracurricular}/peserta/{record}', RemoveExtracurricularStudentController::class)
+        ->middleware('can:homeroom.extracurricular.manage')
+        ->name('homeroom.extracurricular-duty.remove');
     Route::put('/tugas-tambahan/ekstrakurikuler/{extracurricular}/nilai', SaveExtracurricularScoresController::class)
         ->middleware('can:homeroom.extracurricular.manage')
         ->name('homeroom.extracurricular-duty.save');
@@ -428,6 +453,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/pengguna/{user}', UpdateUserController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.update');
+    Route::delete('/pengguna/{user}', DeleteUserController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.destroy');
     Route::patch('/pengguna/{user}/status', ToggleUserStatusController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.toggle-status');

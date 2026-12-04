@@ -51,6 +51,7 @@ class AcademicQuery
                     ? $q->where('academic_period_id', $activePeriod->id)->with(['teacher:id,name', 'classroom:id,name'])
                     : $q->whereRaw('1 = 0'),
             ])
+            ->withCount('teachingAssignments')
             ->orderBy('subject_group_id')
             ->orderBy('code')
             ->get();
@@ -59,7 +60,11 @@ class AcademicQuery
             ? Classroom::query()
                 ->where('academic_period_id', $activePeriod->id)
                 ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
-                ->withCount(['enrollments' => static fn ($q) => $q->where('is_active', true)])
+                ->withCount([
+                    'enrollments' => static fn ($q) => $q->where('is_active', true),
+                    'enrollments as total_enrollments_count',
+                    'teachingAssignments',
+                ])
                 ->orderBy('grade_level')
                 ->orderBy('name')
                 ->get()
