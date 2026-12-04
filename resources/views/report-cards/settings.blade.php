@@ -25,13 +25,7 @@
             line4: @js(old('print_kop_line4', $school->print_kop_line4 ?? $syncLine4)),
             syncName: @js($school->name),
             syncAddress: @js($school->address ?? ''),
-            syncContact: @js($syncLine4),
-            copyFromProfile() {
-                this.kopMode = 'custom';
-                this.line2 = this.syncName;
-                this.line3 = this.syncAddress;
-                this.line4 = this.syncContact;
-            }
+            syncContact: @js($syncLine4)
         }"
     >
         @if (session('status'))
@@ -42,21 +36,21 @@
         @endif
 
         @if ($activePeriod === null)
-            <x-ui.alert variant="warning">Periode akademik aktif belum dikonfigurasi. Silakan atur di menu Pengaturan Akademik terlebih dahulu.</x-ui.alert>
+            <x-ui.alert variant="warning">Periode akademik aktif belum dikonfigurasi. Silakan atur di menu Lembaga → Pengaturan terlebih dahulu.</x-ui.alert>
         @else
             <form method="POST" action="{{ route('report-cards.settings.update') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 @method('PUT')
 
-                <x-ui.card title="Kop Surat & Logo Global" subtitle="Pengaturan ini berlaku serempak untuk Sampul, Identitas, Nilai, Rapor, Rekap, dan Leger. Data Kepala Madrasah dan Wali Kelas otomatis diambil dari database.">
+                <x-ui.card title="Kop Surat & Logo Global" subtitle="Pengaturan ini berlaku serempak untuk Sampul, Identitas, Nilai, Rapor, Rekap, dan Leger. Data Kepala Madrasah dan Wali Kelas otomatis diambil dari database." icon="account_balance">
                     <div class="rounded-box border border-base-300 bg-base-200/40 p-4">
                         <p class="mb-2 text-xs font-medium text-base-content/60">Pratinjau Kop Surat</p>
                         <div class="flex items-center justify-between gap-4 border-b-2 border-base-content/70 bg-base-100 px-4 py-3">
-                            <div class="flex h-12 w-12 shrink-0 items-center justify-center">
+                            <div class="flex h-16 w-16 shrink-0 items-center justify-center">
                                 @if ($school->resolvedLogoUrl('left'))
-                                    <img src="{{ $school->resolvedLogoUrl('left') }}" alt="Logo Kiri" class="h-12 w-12 object-contain" x-show="leftMode !== 'none'" />
+                                    <img src="{{ $school->resolvedLogoUrl('left') }}" alt="Logo Kiri" class="h-16 w-16 object-contain" x-show="leftMode !== 'none'" />
                                 @elseif ($defaultLogoUrl !== '')
-                                    <img src="{{ $defaultLogoUrl }}" alt="Logo Kiri" class="h-12 w-12 object-contain" x-show="leftMode === 'default'" />
+                                    <img src="{{ $defaultLogoUrl }}" alt="Logo Kiri" class="h-16 w-16 object-contain" x-show="leftMode === 'default'" />
                                 @endif
                             </div>
                             <div class="min-w-0 flex-1 text-center">
@@ -65,11 +59,11 @@
                                 <p class="text-xs italic text-base-content/70" x-show="kopMode === 'sync' ? syncAddress : line3" x-text="kopMode === 'sync' ? syncAddress : line3"></p>
                                 <p class="text-[11px] text-base-content/60" x-show="kopMode === 'sync' ? syncContact : line4" x-text="kopMode === 'sync' ? syncContact : line4"></p>
                             </div>
-                            <div class="flex h-12 w-12 shrink-0 items-center justify-center">
+                            <div class="flex h-16 w-16 shrink-0 items-center justify-center">
                                 @if ($school->resolvedLogoUrl('right'))
-                                    <img src="{{ $school->resolvedLogoUrl('right') }}" alt="Logo Kanan" class="h-12 w-12 object-contain" x-show="rightMode !== 'none'" />
+                                    <img src="{{ $school->resolvedLogoUrl('right') }}" alt="Logo Kanan" class="h-16 w-16 object-contain" x-show="rightMode !== 'none'" />
                                 @elseif ($defaultLogoUrl !== '')
-                                    <img src="{{ $defaultLogoUrl }}" alt="Logo Kanan" class="h-12 w-12 object-contain" x-show="rightMode === 'default'" />
+                                    <img src="{{ $defaultLogoUrl }}" alt="Logo Kanan" class="h-16 w-16 object-contain" x-show="rightMode === 'default'" />
                                 @endif
                             </div>
                         </div>
@@ -99,33 +93,21 @@
                         </div>
                     </div>
 
-                    <div class="grid gap-3 md:grid-cols-12 md:items-end">
-                        <div class="md:col-span-5">
-                            <x-ui.select label="Sumber Teks Kop Surat" name="print_kop_mode" x-model="kopMode">
-                                <option value="sync">Sinkron Otomatis dari Profil Madrasah</option>
-                                <option value="custom">Ketik Manual (Kustom)</option>
-                            </x-ui.select>
-                        </div>
-                        <div class="md:col-span-7 flex flex-wrap gap-2">
-                            <x-ui.button type="button" variant="secondary" size="sm" outline x-on:click="copyFromProfile()">
-                                Salin Data dari Profil Madrasah ke Mode Manual
-                            </x-ui.button>
-                            <x-ui.button :href="route('academic.school')" variant="ghost" size="sm">
-                                Buka Profil Madrasah
-                            </x-ui.button>
-                        </div>
-                    </div>
-
-                    <div class="grid gap-3 md:grid-cols-2">
+                    <div class="grid gap-3 md:grid-cols-2 md:items-end">
+                        <x-ui.select label="Sumber Teks Kop Surat" name="print_kop_mode" x-model="kopMode">
+                            <option value="sync">Sinkron Otomatis dari Profil Madrasah</option>
+                            <option value="custom">Ketik Manual (Kustom)</option>
+                        </x-ui.select>
                         <x-ui.input
                             label="Baris 1 Kop (Instansi / Naungan, Opsional)"
                             name="print_kop_line1"
                             x-model="line1"
                             placeholder="Kosongkan jika tidak perlu baris naungan di atas nama madrasah"
                         />
-                        <div x-show="kopMode === 'sync'" class="rounded-box border border-base-300 bg-base-200/30 p-3 text-xs text-base-content/70">
-                            Mode <strong>Sinkron</strong> aktif: Nama madrasah, alamat, dan kontak otomatis mengikuti menu <strong>Profil Madrasah</strong> ({{ $school->name }}).
-                        </div>
+                    </div>
+
+                    <div x-show="kopMode === 'sync'" class="rounded-box border border-base-300 rdm-surface-low p-3 text-xs text-base-content/70">
+                        Mode <strong>Sinkron</strong> aktif: Nama madrasah, alamat, dan kontak otomatis mengikuti menu <strong>Profil Madrasah</strong> ({{ $school->name }}).
                     </div>
 
                     <div x-show="kopMode === 'custom'" x-cloak class="grid gap-3 md:grid-cols-2">
@@ -140,7 +122,7 @@
                     </div>
                 </x-ui.card>
 
-                <x-ui.card title="Titimangsa & Label Tanda Tangan" subtitle="Pilih tanggal pembagian rapor melalui kalender dan sesuaikan label jabatan pada seluruh lembar cetak">
+                <x-ui.card title="Titimangsa & Label Tanda Tangan" subtitle="Pilih tanggal pembagian rapor melalui kalender dan sesuaikan label jabatan pada seluruh lembar cetak" icon="calendar">
                     <div class="grid gap-3 md:grid-cols-2">
                         <x-ui.input label="Tempat Cetak (Titimangsa)" name="report_place" :value="old('report_place', $activePeriod->report_place ?? 'Bandung')" required />
                         <x-ui.input label="Tanggal Pembagian Rapor" name="report_date" type="date" :value="old('report_date', $activePeriod->report_date?->format('Y-m-d'))" hint="Otomatis diformat tanggal Indonesia (contoh: 19 Desember 2026)" />
@@ -180,7 +162,7 @@
                     <x-ui.button type="submit" name="reset_defaults" value="1" variant="ghost" size="sm">
                         Kembalikan ke Standar Default
                     </x-ui.button>
-                    <x-ui.button type="submit" variant="primary" size="sm">
+                    <x-ui.button type="submit" variant="primary" size="sm" icon="save">
                         Simpan Pengaturan Cetak
                     </x-ui.button>
                 </div>

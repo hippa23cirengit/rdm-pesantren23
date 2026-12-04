@@ -24,7 +24,7 @@
     };
 
     $classes = trim(implode(' ', array_filter([
-        'badge font-medium',
+        'badge rounded-full font-medium whitespace-nowrap shrink-0',
         $variantClass,
         $sizeClass,
         $soft ? 'badge-soft' : null,

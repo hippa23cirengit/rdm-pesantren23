@@ -1,43 +1,91 @@
-<x-layouts::guest title="Masuk">
-    <x-ui.card title="Masuk ke Aplikasi" subtitle="Gunakan Email, NUPTK, NIK, atau NPSN yang terdaftar">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
+<x-layouts::guest title="Masuk" split>
+    <div class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-sm">
+        <div class="grid md:grid-cols-2">
+            <div class="space-y-4 p-6 sm:p-8">
+                <div class="flex items-start gap-2.5 border-b border-base-300 pb-3">
+                    <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-base-300 rdm-surface-low text-primary">
+                        <x-ui.icon name="admin_panel_settings" class="h-4 w-4" />
+                    </div>
+                    <div>
+                        <h2 class="text-base font-semibold text-base-content">Masuk ke Aplikasi</h2>
+                        <p class="mt-0.5 text-xs text-base-content/65">Gunakan Email, NUPTK, NIK, atau NPSN yang terdaftar</p>
+                    </div>
+                </div>
 
-        <form method="POST" action="{{ route('login.store') }}" class="space-y-3">
-            @csrf
+                @if (session('status'))
+                    <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
+                @endif
 
-            <x-ui.input
-                label="Email, NUPTK, NIK, atau NPSN"
-                name="login"
-                type="text"
-                :value="old('login')"
-                placeholder="Contoh: 121232040168 atau nama@contoh.test"
-                autocomplete="username"
-                required
-                autofocus
-            />
+                <form method="POST" action="{{ route('login.store') }}" class="space-y-3.5">
+                    @csrf
 
-            <x-ui.input
-                label="Kata Sandi"
-                name="password"
-                type="password"
-                placeholder="Masukkan kata sandi"
-                autocomplete="current-password"
-                required
-            />
+                    <x-ui.input
+                        label="Email, NUPTK, NIK, atau NPSN"
+                        name="login"
+                        type="text"
+                        size="md"
+                        :value="old('login')"
+                        placeholder="Masukkan Email, NUPTK, atau NIK"
+                        autocomplete="username"
+                        required
+                        autofocus
+                    />
 
-            <div class="flex items-center justify-between gap-2">
-                <x-ui.checkbox name="remember" label="Ingat saya di perangkat ini" :checked="(bool) old('remember')" />
+                    <x-ui.input
+                        label="Kata Sandi"
+                        name="password"
+                        type="password"
+                        size="md"
+                        placeholder="Masukkan kata sandi"
+                        autocomplete="current-password"
+                        revealable
+                        required
+                    />
 
-                <a href="{{ route('password.request') }}" class="link link-primary text-xs font-medium">
-                    Lupa kata sandi?
-                </a>
+                    <div class="flex justify-end pt-0.5">
+                        <x-ui.button
+                            type="button"
+                            variant="ghost"
+                            size="xs"
+                            class="text-primary"
+                            onclick="document.getElementById('modal-lupa-sandi').showModal()"
+                        >
+                            Lupa kata sandi?
+                        </x-ui.button>
+                    </div>
+
+                    <x-ui.button type="submit" variant="primary" size="md" class="w-full">
+                        Masuk
+                    </x-ui.button>
+                </form>
             </div>
 
-            <x-ui.button type="submit" variant="primary" size="md" class="w-full">
-                Masuk
-            </x-ui.button>
-        </form>
-    </x-ui.card>
+            <div class="order-first flex flex-col items-center justify-center gap-4 border-b border-base-300 rdm-surface-low p-6 text-center md:order-last md:border-b-0 md:border-l sm:p-8">
+                <img
+                    src="{{ asset('images/Logo PPI 23.png') }}"
+                    alt="Logo Pesantren Persis 23 Cirengit"
+                    class="h-24 w-24 object-contain"
+                />
+                <div class="space-y-1">
+                    <p class="text-xs font-normal uppercase tracking-widest text-base-content/60">RAPOR DIGITAL</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-primary">MTs Persis 23 Cirengit</h1>
+                    <p class="text-xs text-base-content/65">Sistem Pengolahan Rapor Pesantren</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <x-ui.modal id="modal-lupa-sandi" title="Lupa Kata Sandi">
+        <div class="space-y-4">
+            <x-ui.alert variant="info">
+                Silahkan menghubungi Admin Raport Digital MTs Persis 23 untuk reset Password
+            </x-ui.alert>
+
+            <div class="flex justify-end border-t border-base-300 pt-3">
+                <x-ui.button type="button" variant="primary" size="sm" onclick="document.getElementById('modal-lupa-sandi').close()">
+                    Mengerti
+                </x-ui.button>
+            </div>
+        </div>
+    </x-ui.modal>
 </x-layouts::guest>

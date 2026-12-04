@@ -6,7 +6,7 @@
     }
     * { box-sizing: border-box; }
     body {
-        font-family: Arial, Helvetica, sans-serif;
+        font-family: 'Times New Roman', Times, serif;
         color: #111;
         font-size: {{ $isLandscape ? '9pt' : '10pt' }};
         line-height: 1.35;
@@ -14,6 +14,7 @@
         background: #f5f5f5;
     }
     .no-print {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
         background: #1f2937;
         color: #fff;
         padding: 10px 18px;
@@ -55,8 +56,8 @@
         padding-bottom: 6px;
     }
     .kop-logo {
-        width: 58px;
-        height: 58px;
+        width: 72px;
+        height: 72px;
         object-fit: contain;
     }
     .kop-center {
@@ -173,6 +174,11 @@
     @media print {
         body { background: #fff; }
         .no-print { display: none; }
+        thead { display: table-header-group; }
+        table.grid tr {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
         .sheet {
             width: auto;
             min-height: {{ $isLandscape ? '185mm' : '295mm' }};
