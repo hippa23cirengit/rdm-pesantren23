@@ -1,9 +1,5 @@
 <x-layouts::app title="Ubah Data Santri">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Ubah Biodata Santri" :subtitle="'Perbarui data induk lengkap ' . $student->name" icon="groups">
             <x-slot:actions>
                 <x-ui.button :href="route('students.show', $student)" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>

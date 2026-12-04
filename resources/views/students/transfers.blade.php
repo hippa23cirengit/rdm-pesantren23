@@ -1,12 +1,5 @@
 <x-layouts::app title="Pindah Kelas">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Perpindahan Rombel Dalam Periode Berjalan" subtitle="Gunakan saat santri berpindah antar rombel setingkat (misal VII A ke VII B) pada periode akademik aktif" icon="arrow_right">
             <form
                 method="POST"

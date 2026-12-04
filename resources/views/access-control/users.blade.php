@@ -1,13 +1,5 @@
 <x-layouts::app title="Data Guru & Akun">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
-        @if ($errors->has('status') || $errors->has('excel_file'))
-            <x-ui.alert variant="error">{{ $errors->first('status') ?: $errors->first('excel_file') }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK serta memegang multi-peran" icon="badge">
             <x-slot:actions>
                 <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-pengguna').showModal()">

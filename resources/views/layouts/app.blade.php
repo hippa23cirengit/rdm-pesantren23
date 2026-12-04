@@ -21,6 +21,8 @@
     @livewireStyles
 </head>
 <body class="min-h-screen bg-base-200 text-base-content antialiased">
+    <x-ui.toast-stack />
+
     <div class="drawer lg:drawer-open">
         <input id="rdm-sidebar" type="checkbox" class="drawer-toggle" />
 

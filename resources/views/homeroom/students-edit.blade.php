@@ -1,9 +1,5 @@
 <x-layouts::app title="Wali Kelas — Lengkapi Biodata Santri">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Lengkapi Biodata Santri" :subtitle="$student->name . ($classroom ? ' • Kelas ' . $classroom->name : '')" icon="groups">
             <x-slot:actions>
                 <x-ui.button :href="route('homeroom.students', $classroom ? ['kelas' => $classroom->id] : [])" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>

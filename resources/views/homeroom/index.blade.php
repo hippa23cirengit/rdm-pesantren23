@@ -1,9 +1,5 @@
 <x-layouts::app title="Workspace Wali Kelas">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
         @if ($classroom === null)
             <x-ui.card title="Workspace Wali Kelas">
                 <x-ui.alert variant="warning">Belum ada rombel aktif untuk ditampilkan.</x-ui.alert>

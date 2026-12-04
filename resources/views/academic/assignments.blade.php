@@ -1,12 +1,5 @@
 <x-layouts::app title="Mengajar (Pengampu)">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Penugasan Guru Mengajar per Kelas" subtitle="Pilih kelas terlebih dahulu untuk menampilkan mata pelajaran dan menentukan guru pengampunya" icon="badge">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <form method="GET" action="{{ route('academic.assignments') }}" class="flex flex-wrap items-end gap-3">

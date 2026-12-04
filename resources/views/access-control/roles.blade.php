@@ -1,12 +1,5 @@
 <x-layouts::app title="Kelola Admin & Peran">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Tunggal (NPSN 121232040168) dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing." icon="admin_panel_settings">
             <form method="POST" action="{{ route('access-control.roles.update') }}" class="space-y-4">
                 @csrf

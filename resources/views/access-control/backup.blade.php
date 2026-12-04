@@ -1,12 +1,5 @@
 <x-layouts::app title="Backup & Restore">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <div class="grid gap-4 lg:grid-cols-3">
             <x-ui.card title="Buat Cadangan Data (.rdm)" subtitle="Simpan salinan nilai dan konfigurasi sebelum perubahan besar" icon="database" class="lg:col-span-2">
                 <x-slot:actions>

@@ -1,12 +1,5 @@
 <x-layouts::app title="Tugas Tambahan — Ekstrakurikuler">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @if ($activeExtracurricular === null)
             <x-ui.card title="Penilaian Pembina Ekstrakurikuler">
                 <x-ui.alert variant="warning">Belum ada kegiatan ekstrakurikuler yang terdaftar.</x-ui.alert>

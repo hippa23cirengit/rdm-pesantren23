@@ -1,9 +1,5 @@
 <x-layouts::app title="Ubah Ekstrakurikuler">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Ubah Ekstrakurikuler" :subtitle="'Perbarui data ' . $extracurricular->name" icon="sports_martial_arts">
             <x-slot:actions>
                 <x-ui.button :href="route('homeroom.extracurriculars')" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>

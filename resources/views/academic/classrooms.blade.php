@@ -1,12 +1,5 @@
 <x-layouts::app title="Kelas / Rombel">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Daftar Rombongan Belajar & Wali Kelas" subtitle="Pilih kurikulum dan wali kelas langsung pada kolom dropdown lalu klik simpan" icon="domain">
             <x-slot:actions>
                 <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-kelas').showModal()">

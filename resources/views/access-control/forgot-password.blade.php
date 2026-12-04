@@ -1,8 +1,5 @@
 <x-layouts::guest title="Lupa Kata Sandi">
     <x-ui.card title="Lupa Kata Sandi" subtitle="Tautan pengaturan ulang akan dikirim ke alamat email Anda" icon="info">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
 
         <form method="POST" action="{{ route('password.email') }}" class="space-y-3.5">
             @csrf

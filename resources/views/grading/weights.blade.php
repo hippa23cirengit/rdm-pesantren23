@@ -1,12 +1,5 @@
 <x-layouts::app title="Bobot Penilaian">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @if ($activeAssignment !== null)
             @php($weights = $activeAssignment->weightPercentages())
             @include('grading.partials.context-tabs', ['section' => 'bobot'])

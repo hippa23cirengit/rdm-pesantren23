@@ -1,9 +1,5 @@
 <x-layouts::app title="Ubah Mata Pelajaran">
     <div class="space-y-4">
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         @php
             $backParams = $subject->curriculum_id ? ['kurikulum' => $subject->curriculum_id] : [];
             $kkmMap = $subject->orderedGradeLevels()->pluck('kkm', 'grade_level')->all();

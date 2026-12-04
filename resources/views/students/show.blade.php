@@ -1,9 +1,5 @@
 <x-layouts::app title="Detail Santri">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
         <x-ui.card :title="$student->name" :subtitle="'NIS: ' . $student->nis . ($student->nisn ? ' • NISN: ' . $student->nisn : '')" icon="groups">
             <x-slot:actions>
                 <x-ui.button :href="route('students.index')" variant="ghost" size="xs" icon="arrow_left">Kembali</x-ui.button>

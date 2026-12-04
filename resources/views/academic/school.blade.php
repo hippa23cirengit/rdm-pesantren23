@@ -1,12 +1,5 @@
 <x-layouts::app title="Profil Madrasah">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Identitas Lembaga & Pimpinan" subtitle="Data ini tercetak pada sampul, kop leger, dan halaman biodata rapor" icon="account_balance">
             <div class="flex flex-wrap items-center gap-4 border-b border-base-300 pb-4">
                 <img

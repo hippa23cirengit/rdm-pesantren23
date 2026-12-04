@@ -1,9 +1,5 @@
 <x-layouts::app title="Wali Kelas — Data Santri Kelas">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-
         @if ($classroom === null)
             <x-ui.card title="Data Santri Kelas Binaan">
                 <x-ui.alert variant="warning">Belum ada rombel binaan pada periode aktif.</x-ui.alert>

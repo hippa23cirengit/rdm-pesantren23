@@ -1,12 +1,5 @@
 <x-layouts::app title="Status Nilai">
     <div class="space-y-4">
-        @if (session('status'))
-            <x-ui.alert variant="success">{{ session('status') }}</x-ui.alert>
-        @endif
-        @if ($errors->any())
-            <x-ui.alert variant="error">{{ $errors->first() }}</x-ui.alert>
-        @endif
-
         <x-ui.card title="Monitoring Status Pengisian & Pengiriman Nilai" subtitle="Pantau progres input nilai guru mapel per rombel" icon="fact_check">
             <x-slot:actions>
                 @if ($totalSubjects > 0 && $submittedCount === $totalSubjects)
