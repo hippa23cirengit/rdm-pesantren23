@@ -22,10 +22,12 @@ class SaveClassroomHomeroomsController
 
         /** @var array<int|string, int|string|null> $homerooms */
         $homerooms = $request->validated('homerooms');
-        $action->execute($period, $homerooms);
+        /** @var array<int|string, int|string|null> $curriculums */
+        $curriculums = $request->validated('curriculums') ?? [];
+        $action->execute($period, $homerooms, $curriculums);
 
         return redirect()
             ->route('academic.classrooms')
-            ->with('status', 'Penugasan wali kelas berhasil disimpan.');
+            ->with('status', 'Pengaturan rombel dan wali kelas berhasil disimpan.');
     }
 }

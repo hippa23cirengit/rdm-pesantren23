@@ -2,9 +2,11 @@
 
 use App\Modules\Academic\Http\Controllers\ActivateAcademicPeriodController;
 use App\Modules\Academic\Http\Controllers\ActivateSelectedAcademicPeriodController;
+use App\Modules\Academic\Http\Controllers\DeleteCurriculumController;
 use App\Modules\Academic\Http\Controllers\DeleteMasterAcademicYearController;
 use App\Modules\Academic\Http\Controllers\DeleteSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\DownloadSubjectTemplateController;
+use App\Modules\Academic\Http\Controllers\EditCurriculumController;
 use App\Modules\Academic\Http\Controllers\EditSubjectController;
 use App\Modules\Academic\Http\Controllers\EditSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\ImportSubjectsController;
@@ -17,11 +19,13 @@ use App\Modules\Academic\Http\Controllers\ShowSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\ShowSubjectsController;
 use App\Modules\Academic\Http\Controllers\ShowTeachingAssignmentsController;
 use App\Modules\Academic\Http\Controllers\StoreClassroomController;
+use App\Modules\Academic\Http\Controllers\StoreCurriculumController;
 use App\Modules\Academic\Http\Controllers\StoreMasterAcademicYearController;
 use App\Modules\Academic\Http\Controllers\StoreSubjectController;
 use App\Modules\Academic\Http\Controllers\StoreSubjectGroupController;
 use App\Modules\Academic\Http\Controllers\SwitchAcademicSemesterController;
 use App\Modules\Academic\Http\Controllers\TransitionAcademicYearController;
+use App\Modules\Academic\Http\Controllers\UpdateCurriculumController;
 use App\Modules\Academic\Http\Controllers\UpdatePrintSettingsController;
 use App\Modules\Academic\Http\Controllers\UpdateSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\UpdateSubjectController;
@@ -156,6 +160,18 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/akademik/tahun-ajaran-baru', TransitionAcademicYearController::class)
         ->middleware('can:academic.settings.manage')
         ->name('academic.periods.transition');
+    Route::post('/lembaga/kurikulum', StoreCurriculumController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.curriculums.store');
+    Route::get('/lembaga/kurikulum/{curriculum}/edit', EditCurriculumController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.curriculums.edit');
+    Route::put('/lembaga/kurikulum/{curriculum}', UpdateCurriculumController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.curriculums.update');
+    Route::delete('/lembaga/kurikulum/{curriculum}', DeleteCurriculumController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.curriculums.destroy');
     Route::get('/lembaga/mapel', ShowSubjectsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects');

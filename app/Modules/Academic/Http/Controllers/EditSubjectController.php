@@ -13,9 +13,15 @@ class EditSubjectController
     {
         Gate::authorize('academic.subjects.manage');
 
+        $curriculumId = (int) $subject->curriculum_id;
+
         return view('academic.subjects-edit', [
-            'subject' => $subject,
-            'subjectGroups' => SubjectGroup::query()->orderBy('sort_order')->orderBy('id')->get(),
+            'subject' => $subject->loadMissing('curriculum'),
+            'subjectGroups' => SubjectGroup::query()
+                ->when($curriculumId > 0, fn ($q) => $q->where('curriculum_id', $curriculumId))
+                ->orderBy('sort_order')
+                ->orderBy('id')
+                ->get(),
         ]);
     }
 }

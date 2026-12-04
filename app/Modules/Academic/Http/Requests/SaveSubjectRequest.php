@@ -2,7 +2,9 @@
 
 namespace App\Modules\Academic\Http\Requests;
 
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
+use App\Modules\Academic\Models\SubjectGroup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -20,10 +22,35 @@ class SaveSubjectRequest extends FormRequest
     {
         $subject = $this->route('subject');
         $subjectId = $subject instanceof Subject ? $subject->id : null;
+        $curriculumId = $this->integer('curriculum_id');
+
+        if ($curriculumId <= 0 && $this->filled('subject_group_id')) {
+            $curriculumId = (int) (SubjectGroup::query()
+                ->whereKey($this->integer('subject_group_id'))
+                ->value('curriculum_id') ?? 0);
+        }
+
+        if ($curriculumId <= 0) {
+            $curriculumId = $subject instanceof Subject
+                ? (int) $subject->curriculum_id
+                : Curriculum::ensureDefaultExists()->id;
+        }
 
         return [
-            'subject_group_id' => ['required', 'integer', Rule::exists('subject_groups', 'id')],
-            'code' => ['required', 'string', 'max:30', Rule::unique('subjects', 'code')->ignore($subjectId)],
+            'curriculum_id' => ['nullable', 'integer', Rule::exists('curriculums', 'id')],
+            'subject_group_id' => [
+                'required',
+                'integer',
+                Rule::exists('subject_groups', 'id')->where('curriculum_id', $curriculumId),
+            ],
+            'code' => [
+                'required',
+                'string',
+                'max:30',
+                Rule::unique('subjects', 'code')
+                    ->where('curriculum_id', $curriculumId)
+                    ->ignore($subjectId),
+            ],
             'name' => ['required', 'string', 'max:120'],
             'grade_level' => ['required', 'string', Rule::in(['VII', 'VIII', 'IX'])],
             'kkm' => ['required', 'integer', 'min:0', 'max:100'],

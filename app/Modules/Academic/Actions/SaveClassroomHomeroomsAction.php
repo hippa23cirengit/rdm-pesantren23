@@ -2,56 +2,64 @@
 
 namespace App\Modules\Academic\Actions;
 
-use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
-use App\Modules\AccessControl\Models\Role;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SaveClassroomHomeroomsAction
 {
+    public function __construct(
+        private readonly SyncPeriodAcademicRolesAction $syncRoles,
+    ) {}
+
     /**
-     * Perbarui seluruh penugasan wali kelas pada periode aktif dan sinkronkan izinnya.
+     * Perbarui seluruh penugasan wali kelas dan kurikulum rombel pada periode aktif serta sinkronkan izinnya.
      *
      * @param  array<int|string, int|string|null>  $homeroomsByClassroomId
+     * @param  array<int|string, int|string|null>  $curriculumsByClassroomId
      */
-    public function execute(AcademicPeriod $period, array $homeroomsByClassroomId): void
-    {
-        DB::transaction(function () use ($period, $homeroomsByClassroomId): void {
+    public function execute(
+        AcademicPeriod $period,
+        array $homeroomsByClassroomId,
+        array $curriculumsByClassroomId = [],
+    ): void {
+        DB::transaction(function () use ($period, $homeroomsByClassroomId, $curriculumsByClassroomId): void {
             $assignedTeacherIds = [];
 
             foreach ($homeroomsByClassroomId as $classroomId => $teacherId) {
                 $normalizedTeacherId = $teacherId !== null && $teacherId !== '' ? (int) $teacherId : null;
+                $updates = ['homeroom_teacher_id' => $normalizedTeacherId];
 
-                Classroom::query()
+                $rawCurriculum = $curriculumsByClassroomId[$classroomId] ?? null;
+                $classroom = Classroom::query()
                     ->where('id', (int) $classroomId)
                     ->where('academic_period_id', $period->id)
-                    ->update(['homeroom_teacher_id' => $normalizedTeacherId]);
+                    ->first();
+
+                if ($classroom === null) {
+                    continue;
+                }
+
+                if ($rawCurriculum !== null && $rawCurriculum !== '') {
+                    $targetCurriculumId = (int) $rawCurriculum;
+                    if ($targetCurriculumId !== (int) $classroom->curriculum_id && $classroom->teachingAssignments()->exists()) {
+                        throw ValidationException::withMessages([
+                            'curriculums' => "Kurikulum rombel {$classroom->name} tidak dapat diubah karena sudah memiliki penugasan guru atau nilai.",
+                        ]);
+                    }
+
+                    $updates['curriculum_id'] = $targetCurriculumId;
+                }
+
+                $classroom->update($updates);
 
                 if ($normalizedTeacherId !== null) {
                     $assignedTeacherIds[] = $normalizedTeacherId;
                 }
             }
 
-            $walasRole = Role::query()->where('slug', 'wali_kelas')->first();
-            if ($walasRole === null) {
-                return;
-            }
-
-            $allHomeroomTeacherIds = Classroom::query()
-                ->where('academic_period_id', $period->id)
-                ->whereNotNull('homeroom_teacher_id')
-                ->pluck('homeroom_teacher_id')
-                ->map(static fn ($id): int => (int) $id)
-                ->unique()
-                ->values()
-                ->all();
-
-            $walasRole->users()->sync($allHomeroomTeacherIds);
-
-            foreach (array_unique(array_merge($assignedTeacherIds, $allHomeroomTeacherIds)) as $uid) {
-                User::query()->find($uid)?->flushPermissionCache();
-            }
+            $this->syncRoles->execute($period, $assignedTeacherIds);
         });
     }
 }

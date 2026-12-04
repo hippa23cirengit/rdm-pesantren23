@@ -13,7 +13,7 @@ class EditSubjectGroupController
         Gate::authorize('academic.subjects.manage');
 
         return view('academic.subject-groups-edit', [
-            'group' => $subjectGroup,
+            'group' => $subjectGroup->loadMissing('curriculum'),
         ]);
     }
 }
