@@ -1,7 +1,11 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\AccessControl\Actions\CreateBackupAction;
 use App\Modules\AccessControl\Models\ActivityLog;
+use App\Modules\Homeroom\Models\Extracurricular;
 use App\Modules\Students\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -72,4 +76,38 @@ it('membuat cadangan .rdm, mengunduhnya, dan memulihkan data melalui restore', f
 
     // Bersihkan file backup uji agar workspace bersih
     File::delete($backupPath);
+});
+
+it('menetralkan referensi user yang sudah tidak ada saat restore file cadangan .rdm', function () {
+    $this->seed();
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $backupFilename = app(CreateBackupAction::class)->execute($proktor);
+    $backupPath = storage_path('app/backups/'.$backupFilename);
+    $payload = json_decode(File::get($backupPath), true);
+
+    $payload['tables']['classrooms'][0]['homeroom_teacher_id'] = 999999;
+    $payload['tables']['teaching_assignments'][0]['teacher_id'] = 999998;
+    $payload['tables']['extracurriculars'][0]['coordinator_id'] = 999997;
+
+    $tamperedPath = storage_path('app/backups/tampered-'.$backupFilename);
+    File::put($tamperedPath, json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+    $upload = new UploadedFile($tamperedPath, 'tampered.rdm', 'application/json', null, true);
+
+    $this->actingAs($proktor)
+        ->post(route('access-control.backup.restore'), [
+            'backup_file' => $upload,
+        ])
+        ->assertRedirect(route('access-control.backup'));
+
+    $restoredClassroomId = $payload['tables']['classrooms'][0]['id'];
+    $restoredAssignmentId = $payload['tables']['teaching_assignments'][0]['id'];
+    $restoredEkskulId = $payload['tables']['extracurriculars'][0]['id'];
+
+    expect(Classroom::query()->findOrFail($restoredClassroomId)->homeroom_teacher_id)->toBeNull()
+        ->and(TeachingAssignment::query()->findOrFail($restoredAssignmentId)->teacher_id)->toBeNull()
+        ->and(Extracurricular::query()->findOrFail($restoredEkskulId)->coordinator_id)->toBeNull();
+
+    File::delete([$backupPath, $tamperedPath]);
 });

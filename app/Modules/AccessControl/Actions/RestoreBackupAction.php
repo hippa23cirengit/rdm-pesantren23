@@ -39,6 +39,12 @@ class RestoreBackupAction
         'student_homeroom_notes',
     ];
 
+    private const USER_FK_COLUMNS = [
+        'classrooms' => 'homeroom_teacher_id',
+        'teaching_assignments' => 'teacher_id',
+        'extracurriculars' => 'coordinator_id',
+    ];
+
     public function __construct(private readonly RecordActivityAction $activity) {}
 
     /**
@@ -53,7 +59,9 @@ class RestoreBackupAction
             ]);
         }
 
-        $tablesData = $this->normalizeLegacySubjectTables($decoded['tables']);
+        $tablesData = $this->sanitizeMissingUserReferences(
+            $this->normalizeLegacySubjectTables($decoded['tables']),
+        );
 
         Schema::withoutForeignKeyConstraints(function () use ($tablesData): void {
             DB::transaction(function () use ($tablesData): void {
@@ -129,6 +137,31 @@ class RestoreBackupAction
 
         $tablesData['subjects'] = $subjects;
         $tablesData['subject_grade_levels'] = $gradeLevels;
+
+        return $tablesData;
+    }
+
+    /**
+     * Netralkan referensi user yang tidak ada di DB tujuan agar restore lintas perangkat tetap valid.
+     *
+     * @param  array<string, mixed>  $tablesData
+     * @return array<string, mixed>
+     */
+    private function sanitizeMissingUserReferences(array $tablesData): array
+    {
+        $validUserIds = array_flip(User::query()->pluck('id')->map(static fn ($id): int => (int) $id)->all());
+
+        foreach (self::USER_FK_COLUMNS as $table => $column) {
+            if (! is_array($tablesData[$table] ?? null)) {
+                continue;
+            }
+
+            foreach ($tablesData[$table] as $index => $row) {
+                if (is_array($row) && isset($row[$column]) && ! isset($validUserIds[(int) $row[$column]])) {
+                    $tablesData[$table][$index][$column] = null;
+                }
+            }
+        }
 
         return $tablesData;
     }

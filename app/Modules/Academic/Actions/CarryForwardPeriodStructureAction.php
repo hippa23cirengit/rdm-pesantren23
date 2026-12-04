@@ -2,6 +2,7 @@
 
 namespace App\Modules\Academic\Actions;
 
+use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Curriculum;
@@ -19,6 +20,8 @@ class CarryForwardPeriodStructureAction
             return;
         }
 
+        $validUserIds = $this->existingUserIdsMap();
+
         $sourceClassrooms = Classroom::query()
             ->where('academic_period_id', $sourcePeriod->id)
             ->orderBy('grade_level')
@@ -34,12 +37,12 @@ class CarryForwardPeriodStructureAction
                 [
                     'curriculum_id' => $sourceClassroom->curriculum_id ?? Curriculum::ensureDefaultExists()->id,
                     'grade_level' => $sourceClassroom->grade_level,
-                    'homeroom_teacher_id' => $sourceClassroom->homeroom_teacher_id,
+                    'homeroom_teacher_id' => $this->resolveExistingUserId($sourceClassroom->homeroom_teacher_id, $validUserIds),
                 ],
             );
 
             $this->copyActiveEnrollments($sourceClassroom, $targetClassroom, $targetPeriod);
-            $this->copyTeachingAssignments($sourceClassroom, $targetClassroom, $targetPeriod);
+            $this->copyTeachingAssignments($sourceClassroom, $targetClassroom, $targetPeriod, $validUserIds);
         }
     }
 
@@ -65,8 +68,16 @@ class CarryForwardPeriodStructureAction
         }
     }
 
-    public function copyTeachingAssignments(Classroom $sourceClassroom, Classroom $targetClassroom, AcademicPeriod $targetPeriod): void
-    {
+    /**
+     * @param  array<int, int>|null  $validUserIds
+     */
+    public function copyTeachingAssignments(
+        Classroom $sourceClassroom,
+        Classroom $targetClassroom,
+        AcademicPeriod $targetPeriod,
+        ?array $validUserIds = null,
+    ): void {
+        $validUserIds ??= $this->existingUserIdsMap();
         $assignments = TeachingAssignment::query()
             ->where('classroom_id', $sourceClassroom->id)
             ->get();
@@ -79,7 +90,7 @@ class CarryForwardPeriodStructureAction
                 ],
                 [
                     'academic_period_id' => $targetPeriod->id,
-                    'teacher_id' => $assignment->teacher_id,
+                    'teacher_id' => $this->resolveExistingUserId($assignment->teacher_id, $validUserIds),
                     'weekly_hours' => $assignment->weekly_hours,
                     'weight_nh' => $assignment->weight_nh,
                     'weight_pts' => $assignment->weight_pts,
@@ -89,5 +100,23 @@ class CarryForwardPeriodStructureAction
                 ],
             );
         }
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function existingUserIdsMap(): array
+    {
+        return array_flip(
+            User::query()->pluck('id')->map(static fn ($id): int => (int) $id)->all(),
+        );
+    }
+
+    /**
+     * @param  array<int, int>  $validUserIds
+     */
+    private function resolveExistingUserId(?int $userId, array $validUserIds): ?int
+    {
+        return ($userId !== null && isset($validUserIds[$userId])) ? $userId : null;
     }
 }

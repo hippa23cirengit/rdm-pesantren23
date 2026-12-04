@@ -23,13 +23,16 @@ class SyncPeriodAcademicRolesAction
         if ($walasRole !== null) {
             $previousWalasIds = $walasRole->users()->pluck('users.id')->map(static fn ($id): int => (int) $id)->all();
 
-            $activeWalasIds = Classroom::query()
-                ->where('academic_period_id', $period->id)
-                ->whereNotNull('homeroom_teacher_id')
-                ->pluck('homeroom_teacher_id')
+            $activeWalasIds = User::query()
+                ->whereIn(
+                    'id',
+                    Classroom::query()
+                        ->where('academic_period_id', $period->id)
+                        ->whereNotNull('homeroom_teacher_id')
+                        ->select('homeroom_teacher_id'),
+                )
+                ->pluck('id')
                 ->map(static fn ($id): int => (int) $id)
-                ->unique()
-                ->values()
                 ->all();
 
             $walasRole->users()->sync($activeWalasIds);
@@ -40,13 +43,16 @@ class SyncPeriodAcademicRolesAction
         if ($guruRole !== null) {
             $previousTeacherIds = $guruRole->users()->pluck('users.id')->map(static fn ($id): int => (int) $id)->all();
 
-            $activeTeacherIds = TeachingAssignment::query()
-                ->where('academic_period_id', $period->id)
-                ->whereNotNull('teacher_id')
-                ->pluck('teacher_id')
+            $activeTeacherIds = User::query()
+                ->whereIn(
+                    'id',
+                    TeachingAssignment::query()
+                        ->where('academic_period_id', $period->id)
+                        ->whereNotNull('teacher_id')
+                        ->select('teacher_id'),
+                )
+                ->pluck('id')
                 ->map(static fn ($id): int => (int) $id)
-                ->unique()
-                ->values()
                 ->all();
 
             $guruRole->users()->sync($activeTeacherIds);
