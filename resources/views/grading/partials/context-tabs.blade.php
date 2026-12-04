@@ -47,16 +47,25 @@
                         @endforeach
                     </x-ui.select>
                     <x-ui.input type="hidden" name="kelas" :value="$activeAssignment->classroom?->name" />
+                    @if ($currentSection === 'beranda')
+                        <x-ui.input type="hidden" name="tab" value="beranda" />
+                    @endif
                 </form>
             @else
                 <span class="font-semibold text-base-content">{{ $activeAssignment->subject?->name }} • {{ $activeAssignment->classroom?->name }}</span>
             @endif
 
-            <x-ui.badge variant="neutral" size="xs">KKM {{ $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) }}</x-ui.badge>
+            <x-ui.badge variant="neutral" size="sm" class="font-semibold">KKM {{ $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) }}</x-ui.badge>
             @if ($activeAssignment->status === 'submitted')
-                <x-ui.badge variant="success" size="xs">Terkirim</x-ui.badge>
+                <x-ui.badge variant="success" size="sm" :soft="false" class="gap-1 px-2.5 font-semibold">
+                    <x-ui.icon name="check_circle" class="h-3.5 w-3.5" />
+                    Terkirim
+                </x-ui.badge>
             @else
-                <x-ui.badge variant="warning" size="xs">Belum Dikirim</x-ui.badge>
+                <x-ui.badge variant="warning" size="sm" :soft="false" class="gap-1 px-2.5 font-semibold">
+                    <x-ui.icon name="warning" class="h-3.5 w-3.5" />
+                    Belum Dikirim
+                </x-ui.badge>
             @endif
         </div>
     </div>

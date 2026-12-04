@@ -270,7 +270,7 @@
                                                 @endphp
                                                 <li>
                                                     <a
-                                                        href="{{ route('grading.index', ['mapel' => $subjectMenu['code'], 'kelas' => $classItem['name']]) }}"
+                                                        href="{{ route('grading.index', ['mapel' => $subjectMenu['code'], 'kelas' => $classItem['name'], 'tab' => 'beranda']) }}"
                                                         class="rdm-nav-item justify-between {{ $isActiveClass ? 'rdm-nav-active' : '' }}"
                                                     >
                                                         <span>{{ $classItem['name'] }}</span>
