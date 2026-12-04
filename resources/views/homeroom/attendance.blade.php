@@ -25,7 +25,7 @@
                             @forelse ($students as $row)
                                 @php($sid = $row['student']->id)
                                 <tr>
-                                    <td class="font-mono text-xs tabular-nums">{{ $row['student']->nis }}</td>
+                                    <td class="font-mono text-xs tabular-nums">{{ $row['student']->nis ?? '—' }}</td>
                                     <td class="font-medium">{{ $row['student']->name }}</td>
                                     <td><x-ui.input name="attendances[{{ $sid }}][sick]" type="number" size="xs" :value="$row['sick']" min="0" /></td>
                                     <td><x-ui.input name="attendances[{{ $sid }}][permission]" type="number" size="xs" :value="$row['permission']" min="0" /></td>

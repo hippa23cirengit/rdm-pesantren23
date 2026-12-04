@@ -82,7 +82,7 @@
                             @forelse ($rows as $row)
                                 <tr>
                                     <td>{{ $row['no'] }}</td>
-                                    <td class="font-mono text-xs">{{ $row['student']->nis }} / {{ $row['student']->nisn ?? '—' }}</td>
+                                    <td class="font-mono text-xs">{{ $row['student']->nis ?? '—' }} / {{ $row['student']->nisn ?? '—' }}</td>
                                     <td class="font-medium">{{ $row['student']->name }}</td>
                                     <td>{{ $row['rph'] ?? '—' }}</td>
                                     @if ($activeAssignment->weight_pts > 0)

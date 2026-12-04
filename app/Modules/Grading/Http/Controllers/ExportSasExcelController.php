@@ -40,7 +40,7 @@ class ExportSasExcelController
             $exam = $examScores->get($student->id);
 
             return [
-                $student->nis,
+                $student->nis ?? '',
                 $student->nisn ?? '',
                 $student->name,
                 $student->gender,
@@ -56,8 +56,8 @@ class ExportSasExcelController
         return XlsxWorkbook::download(
             filename: $safeFilename,
             title: "TEMPLATE NILAI PTS & PAS/SAS ({$assignment->subject?->name} — {$room})",
-            subtitle: 'Isi nilai angka 0-100 pada kolom Nilai PTS / Nilai PAS / SAS. Jangan mengubah NIS santri.',
-            headers: ['NIS *', 'NISN', 'Nama Santri', 'L/P', 'Nilai PTS', 'Nilai PAS / SAS'],
+            subtitle: 'Isi nilai angka 0-100 pada kolom Nilai PTS / Nilai PAS / SAS. Jangan mengubah NISN santri.',
+            headers: ['NIS', 'NISN *', 'Nama Santri', 'L/P', 'Nilai PTS', 'Nilai PAS / SAS'],
             rows: $rows,
             emptyBorderedRows: 0,
             textColumns: [0, 1],

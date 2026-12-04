@@ -95,7 +95,7 @@
 
             <table class="meta" style="margin-bottom: 10px;">
                 <tr><td style="width: 15%;">Nama</td><td style="width: 2%;">:</td><td class="font-bold">{{ strtoupper($student->name) }}</td></tr>
-                <tr><td>NIS</td><td>:</td><td>{{ $student->nis }}</td></tr>
+                <tr><td>NIS</td><td>:</td><td>{{ $student->nis ?: '-' }}</td></tr>
                 <tr><td>NISN</td><td>:</td><td>{{ $student->nisn ?? '-' }}</td></tr>
             </table>
 
@@ -147,7 +147,7 @@
 
             <table class="meta" style="margin-bottom: 10px;">
                 <tr><td style="width: 15%;">Nama</td><td style="width: 2%;">:</td><td class="font-bold">{{ strtoupper($student->name) }}</td></tr>
-                <tr><td>NIS</td><td>:</td><td>{{ $student->nis }}</td></tr>
+                <tr><td>NIS</td><td>:</td><td>{{ $student->nis ?: '-' }}</td></tr>
                 <tr><td>NISN</td><td>:</td><td>{{ $student->nisn ?? '-' }}</td></tr>
             </table>
 

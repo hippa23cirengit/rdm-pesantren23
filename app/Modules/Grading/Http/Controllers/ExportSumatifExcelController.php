@@ -44,7 +44,7 @@ class ExportSumatifExcelController
             $studentScores = $scoresByStudent->get($student->id, collect())->keyBy('sumatif_assessment_id');
 
             $row = [
-                $student->nis,
+                $student->nis ?? '',
                 $student->nisn ?? '',
                 $student->name,
                 $student->gender,
@@ -70,8 +70,8 @@ class ExportSumatifExcelController
         return XlsxWorkbook::download(
             filename: $safeFilename,
             title: "TEMPLATE NILAI SUMATIF ({$assignment->subject?->name} — {$room})",
-            subtitle: 'Isi nilai angka bulat 0-100 pada kolom Sumatif. Jangan mengubah NIS santri.',
-            headers: array_merge(['NIS *', 'NISN', 'Nama Santri', 'L/P'], $assessmentTitles),
+            subtitle: 'Isi nilai angka bulat 0-100 pada kolom Sumatif. Jangan mengubah NISN santri.',
+            headers: array_merge(['NIS', 'NISN *', 'Nama Santri', 'L/P'], $assessmentTitles),
             rows: $rows,
             emptyBorderedRows: 0,
             textColumns: [0, 1],

@@ -18,8 +18,8 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nis' => ['required', 'string', 'max:30', Rule::unique('students', 'nis')],
-            'nisn' => ['nullable', 'string', 'max:20', Rule::unique('students', 'nisn')],
+            'nis' => ['nullable', 'string', 'max:30', Rule::unique('students', 'nis')],
+            'nisn' => ['required', 'string', 'max:20', Rule::unique('students', 'nisn')],
             'name' => ['required', 'string', 'max:150'],
             'gender' => ['required', 'string', Rule::in(['L', 'P'])],
             'classroom_id' => ['required', 'integer', Rule::exists('classrooms', 'id')],
@@ -50,8 +50,8 @@ class StoreStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nis.required' => 'NIS santri wajib diisi.',
             'nis.unique' => 'NIS sudah terdaftar pada santri lain.',
+            'nisn.required' => 'NISN santri wajib diisi.',
             'nisn.unique' => 'NISN sudah terdaftar pada santri lain.',
             'name.required' => 'Nama lengkap santri wajib diisi.',
             'gender.in' => 'Jenis kelamin harus L atau P.',

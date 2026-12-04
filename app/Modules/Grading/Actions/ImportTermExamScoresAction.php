@@ -25,7 +25,7 @@ class ImportTermExamScoresAction
         }
 
         $rows = XlsxWorkbook::readRows($filePath, $extension);
-        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NIS', 'Nama Santri']);
+        $headerIdx = XlsxWorkbook::detectHeaderRowIndex($rows, ['NISN', 'Nama Santri']);
 
         if ($headerIdx === null) {
             throw ValidationException::withMessages([
@@ -37,29 +37,41 @@ class ImportTermExamScoresAction
             ->where('academic_period_id', $assignment->academic_period_id)
             ->where('classroom_id', $assignment->classroom_id)
             ->where('is_active', true)
-            ->with('student:id,nis')
+            ->with('student:id,nis,nisn')
             ->get();
 
+        $studentIdByNisn = [];
         $studentIdByNis = [];
         foreach ($enrollments as $enrollment) {
             if ($enrollment->student !== null) {
-                $studentIdByNis[trim($enrollment->student->nis)] = $enrollment->student_id;
+                $nisn = trim((string) ($enrollment->student->nisn ?? ''));
+                if ($nisn !== '') {
+                    $studentIdByNisn[$nisn] = $enrollment->student_id;
+                }
+
+                $nis = trim((string) ($enrollment->student->nis ?? ''));
+                if ($nis !== '') {
+                    $studentIdByNis[$nis] = $enrollment->student_id;
+                }
             }
         }
 
         $dataRows = array_slice($rows, $headerIdx + 1);
 
-        return DB::transaction(function () use ($assignment, $studentIdByNis, $dataRows, $headerIdx): int {
+        return DB::transaction(function () use ($assignment, $studentIdByNisn, $studentIdByNis, $dataRows, $headerIdx): int {
             $updated = 0;
 
             foreach ($dataRows as $offset => $row) {
                 $rowNumber = $headerIdx + $offset + 2;
                 $nis = trim((string) ($row[0] ?? ''));
-                if ($nis === '' || ! isset($studentIdByNis[$nis])) {
+                $nisn = trim((string) ($row[1] ?? ''));
+                $studentId = ($nisn !== '' && isset($studentIdByNisn[$nisn]))
+                    ? $studentIdByNisn[$nisn]
+                    : (($nis !== '' && isset($studentIdByNis[$nis])) ? $studentIdByNis[$nis] : null);
+
+                if ($studentId === null) {
                     continue;
                 }
-
-                $studentId = $studentIdByNis[$nis];
                 $rawPts = trim((string) ($row[4] ?? ''));
                 $rawPas = trim((string) ($row[5] ?? ''));
 

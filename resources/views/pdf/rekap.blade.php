@@ -31,7 +31,7 @@
                     <td style="width: 14%;">Madrasah</td><td style="width: 2%;">:</td><td style="width: 28%;">{{ $kopLines['line2'] }}</td>
                 </tr>
                 <tr>
-                    <td>NIS</td><td>:</td><td>{{ $student->nis }}</td>
+                    <td>NIS</td><td>:</td><td>{{ $student->nis ?: '-' }}</td>
                     <td>NISN</td><td>:</td><td>{{ $student->nisn ?? '-' }}</td>
                 </tr>
             </table>

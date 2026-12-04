@@ -34,7 +34,7 @@
                     <td style="width: 15%;">Kelas</td><td style="width: 2%;">:</td><td style="width: 21%;">{{ $classroom?->name }}</td>
                 </tr>
                 <tr>
-                    <td>NIS / NISN</td><td>:</td><td>{{ $student->nis }} / {{ $student->nisn ?? '-' }}</td>
+                    <td>NIS / NISN</td><td>:</td><td>{{ $student->nis ?: '-' }} / {{ $student->nisn ?? '-' }}</td>
                     <td>Fase</td><td>:</td><td>{{ $school->printSetting('print_phase') }}</td>
                 </tr>
                 <tr>

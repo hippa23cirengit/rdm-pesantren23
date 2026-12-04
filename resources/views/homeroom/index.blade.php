@@ -90,7 +90,7 @@
                     <tbody>
                         @forelse ($students as $row)
                             <tr>
-                                <td class="font-mono text-xs">{{ $row['student']->nis }}</td>
+                                <td class="font-mono text-xs">{{ $row['student']->nis ?? '—' }}</td>
                                 <td class="font-medium">{{ $row['student']->name }}</td>
                                 <td>{{ $row['sick'] }} / {{ $row['permission'] }} / {{ $row['absent'] }}</td>
                                 <td class="text-xs">{{ $row['extracurriculars'] }}</td>
