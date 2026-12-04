@@ -10,6 +10,7 @@ class ShowReportCardsController
 {
     public function __invoke(Request $request, ReportCardsQuery $query): View
     {
+        $periodId = $request->integer('periode') ?: null;
         $gradeLevel = $request->string('tingkat')->trim()->value() ?: null;
         $classroomId = $request->integer('kelas') ?: null;
         $previewStudentId = $request->integer('santri') ?: null;
@@ -21,6 +22,7 @@ class ShowReportCardsController
             $previewStudentId,
             $gradeLevel,
             $search,
+            $periodId,
         ));
     }
 }

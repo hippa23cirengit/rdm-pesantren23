@@ -19,7 +19,6 @@ it('menolak tamu mengakses halaman modul dan mengarahkan ke halaman masuk', func
     '/administrasi/backup-restore',
     '/santri',
     '/santri/pindah-kelas',
-    '/santri/naik-kelas',
     '/santri/alumni-mutasi',
     '/penilaian',
     '/penilaian/bobot',
@@ -49,7 +48,7 @@ it('mengizinkan proktor mengakses halaman administrasi dan manajemen lembaga', f
         ->assertSee($expectedText);
 })->with([
     ['/lembaga/profil', 'Identitas Lembaga & Pimpinan'],
-    ['/akademik', 'Daftar Rombel & Wali Kelas'],
+    ['/akademik', 'Pengaturan Periode Aktif'],
     ['/lembaga/mapel', 'Daftar Mata Pelajaran & KKM'],
     ['/lembaga/mapel?tab=kelompok', 'Master Kelompok Mata Pelajaran'],
     ['/lembaga/kelas', 'Daftar Rombongan Belajar & Wali Kelas'],
@@ -59,7 +58,6 @@ it('mengizinkan proktor mengakses halaman administrasi dan manajemen lembaga', f
     ['/administrasi/backup-restore', 'Buat Cadangan Data (.rdm)'],
     ['/santri', 'Daftar Santri Aktif & Riwayat Mutasi'],
     ['/santri/pindah-kelas', 'Perpindahan Rombel Dalam Periode Berjalan'],
-    ['/santri/naik-kelas', 'Proses Kenaikan Kelas & Kelulusan Massal'],
     ['/santri/alumni-mutasi', 'Arsip Alumni & Santri Mutasi Keluar'],
     ['/rapor/ekstrakurikuler', 'Master Kegiatan Ekstrakurikuler'],
     ['/rapor/pengaturan-cetak', 'Kop Surat & Logo Global'],

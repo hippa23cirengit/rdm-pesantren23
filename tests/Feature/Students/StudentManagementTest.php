@@ -107,19 +107,10 @@ it('menambah, melihat detail, mengubah biodata, memindahkan kelas, menaikkan, da
         ->value('classroom_id'))->toBe($c7b->id);
     expect(StudentTransfer::query()->where('student_id', $student->id)->count())->toBe(1);
 
-    // 4. Kenaikan massal VII B -> VIII A
+    // 4. Jalur lama naik kelas kini mengarah ke Buka Tahun Ajaran Baru
     $this->actingAs($proktor)
-        ->post(route('students.promotions.store'), [
-            'source_classroom_id' => $c7b->id,
-            'target_destination' => (string) $c8a->id,
-            'student_ids' => [$student->id],
-        ])
-        ->assertRedirect(route('students.promotions', ['asal' => $c7b->id]));
-
-    expect(StudentEnrollment::query()
-        ->where('academic_period_id', $period->id)
-        ->where('student_id', $student->id)
-        ->value('classroom_id'))->toBe($c8a->id);
+        ->get(route('students.promotions'))
+        ->assertRedirect(route('academic.index', ['tab' => 'tahun-pelajaran']));
 
     // 5. Mutasi keluar
     $this->actingAs($proktor)

@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\DB;
 
 class SaveAcademicPeriodAction
 {
+    public function __construct(
+        private readonly SwitchAcademicPeriodAction $switchPeriod,
+    ) {}
+
     /**
      * Simpan atau aktifkan periode akademik beserta bobot dan syarat kenaikan kelas.
      *
@@ -15,15 +19,12 @@ class SaveAcademicPeriodAction
     public function execute(array $data): AcademicPeriod
     {
         return DB::transaction(function () use ($data): AcademicPeriod {
-            AcademicPeriod::query()->update(['is_active' => false]);
-
-            return AcademicPeriod::query()->updateOrCreate(
+            $period = AcademicPeriod::query()->updateOrCreate(
                 [
                     'academic_year' => $data['academic_year'],
                     'semester' => $data['semester'],
                 ],
                 [
-                    'is_active' => true,
                     'default_weight_nh' => $data['default_weight_nh'],
                     'default_weight_pts' => $data['default_weight_pts'],
                     'default_weight_pas' => $data['default_weight_pas'],
@@ -32,6 +33,8 @@ class SaveAcademicPeriodAction
                     'min_attitude_score' => $data['min_attitude_score'],
                 ],
             );
+
+            return $this->switchPeriod->execute($period, allowUninitializedYear: true);
         });
     }
 }

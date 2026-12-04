@@ -31,21 +31,38 @@ class ReportCardsQuery
         ?int $previewStudentId = null,
         ?string $gradeLevel = null,
         ?string $search = null,
+        ?int $periodId = null,
     ): array {
         $school = SchoolProfile::current();
-        $activePeriod = AcademicPeriod::active();
+        $systemActivePeriod = AcademicPeriod::active();
+        $periods = AcademicPeriod::query()
+            ->whereHas('classrooms')
+            ->orderByDesc('academic_year')
+            ->orderBy('semester')
+            ->get();
+
+        $activePeriod = $periodId !== null
+            ? (AcademicPeriod::query()->find($periodId) ?? $systemActivePeriod)
+            : ($classroomId !== null
+                ? (AcademicPeriod::query()->find((int) Classroom::query()->whereKey($classroomId)->value('academic_period_id')) ?? $systemActivePeriod)
+                : $systemActivePeriod);
+
+        $isViewingArchive = $systemActivePeriod !== null && $activePeriod !== null && $activePeriod->id !== $systemActivePeriod->id;
         $keyword = trim((string) $search);
 
         if ($activePeriod === null) {
             return [
                 'school' => $school,
                 'activePeriod' => null,
+                'periods' => $periods,
+                'isViewingArchive' => false,
                 'gradeLevels' => collect(),
                 'selectedGradeLevel' => null,
                 'classrooms' => collect(),
                 'filteredClassrooms' => collect(),
                 'classroom' => null,
                 'assignments' => collect(),
+                'unsubmittedSubjects' => collect(),
                 'ledgerRows' => collect(),
                 'packets' => collect(),
                 'filteredPackets' => collect(),
@@ -83,12 +100,15 @@ class ReportCardsQuery
             return [
                 'school' => $school,
                 'activePeriod' => $activePeriod,
+                'periods' => $periods,
+                'isViewingArchive' => $isViewingArchive,
                 'gradeLevels' => $gradeLevels,
                 'selectedGradeLevel' => $selectedGradeLevel,
                 'classrooms' => $classrooms,
                 'filteredClassrooms' => $filteredClassrooms,
                 'classroom' => null,
                 'assignments' => collect(),
+                'unsubmittedSubjects' => collect(),
                 'ledgerRows' => collect(),
                 'packets' => collect(),
                 'filteredPackets' => collect(),
@@ -100,7 +120,7 @@ class ReportCardsQuery
         $assignments = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('classroom_id', $classroom->id)
-            ->with(['subject.group', 'teacher:id,name'])
+            ->with(['subject.group', 'subject.gradeLevels', 'teacher:id,name'])
             ->get()
             ->sortBy(static fn (TeachingAssignment $assignment): string => sprintf(
                 '%04d-%s',
@@ -109,11 +129,17 @@ class ReportCardsQuery
             ))
             ->values();
 
+        $isViewingArchivedPeriod = $systemActivePeriod !== null
+            && ($activePeriod->startYear() < $systemActivePeriod->startYear() || $activePeriod->id !== $systemActivePeriod->id);
+
         $enrollments = StudentEnrollment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('classroom_id', $classroom->id)
             ->where('is_active', true)
-            ->whereHas('student', static fn ($q) => $q->where('status', 'active'))
+            ->whereHas('student', static fn ($q) => $q->whereIn(
+                'status',
+                $isViewingArchivedPeriod ? ['active', 'graduated'] : ['active'],
+            ))
             ->with('student')
             ->get()
             ->sortBy(static fn (StudentEnrollment $enrollment): string => $enrollment->student?->name ?? '')
@@ -254,17 +280,19 @@ class ReportCardsQuery
             $note = $notes->get($student->id);
 
             $scoreItems = $assignments->map(static function (TeachingAssignment $assignment) use (
+                $classroom,
                 $studentGrades,
                 $classAvgByAssignment,
             ): array {
                 $grade = $studentGrades->get($assignment->id);
                 $hpa = $grade?->hpa !== null ? (int) $grade->hpa : null;
+                $kkm = $assignment->subject?->kkmForGrade($classroom->grade_level, (int) ($assignment->subject?->kkm ?? 75)) ?? 75;
 
                 return [
                     'group' => $assignment->subject?->group?->name ?? 'Umum',
                     'code' => $assignment->subject?->code ?? '—',
                     'subject' => $assignment->subject?->name ?? '—',
-                    'kkm' => $assignment->subject?->kkm ?? 75,
+                    'kkm' => $kkm,
                     'score' => $hpa,
                     'words' => TerbilangHelper::scoreWords($hpa),
                     'predicate' => $hpa !== null ? ($grade->predicate ?? TerbilangHelper::mapelPredicate($hpa)) : '—',
@@ -273,7 +301,7 @@ class ReportCardsQuery
                     'competency' => self::buildCompetencyText(
                         $assignment->subject?->name ?? 'Mata Pelajaran',
                         $hpa,
-                        (int) ($assignment->subject?->kkm ?? 75),
+                        $kkm,
                     ),
                 ];
             });
@@ -349,12 +377,18 @@ class ReportCardsQuery
         return [
             'school' => $school,
             'activePeriod' => $activePeriod,
+            'periods' => $periods,
+            'isViewingArchive' => $isViewingArchive,
             'gradeLevels' => $gradeLevels,
             'selectedGradeLevel' => $selectedGradeLevel,
             'classrooms' => $classrooms,
             'filteredClassrooms' => $filteredClassrooms,
             'classroom' => $classroom,
             'assignments' => $assignments,
+            'unsubmittedSubjects' => $assignments
+                ->where('status', '!=', 'submitted')
+                ->map(static fn (TeachingAssignment $assignment): string => $assignment->subject?->name ?? '—')
+                ->values(),
             'ledgerRows' => $rankedRows,
             'packets' => $packets,
             'filteredPackets' => $filteredPackets,
@@ -364,22 +398,29 @@ class ReportCardsQuery
     }
 
     /**
-     * Ambil paket rapor untuk satu santri pada periode aktif atau periode rombel.
+     * Ambil paket rapor untuk satu santri pada periode tertentu atau periode aktif.
      *
      * @return array<string, mixed>
      */
-    public function forStudent(int $studentId): array
+    public function forStudent(int $studentId, ?int $periodId = null): array
     {
-        $activePeriod = AcademicPeriod::active();
-        $enrollment = $activePeriod !== null
+        $targetPeriod = $periodId !== null
+            ? (AcademicPeriod::query()->find($periodId) ?? AcademicPeriod::active())
+            : AcademicPeriod::active();
+
+        $enrollment = $targetPeriod !== null
             ? StudentEnrollment::query()
-                ->where('academic_period_id', $activePeriod->id)
+                ->where('academic_period_id', $targetPeriod->id)
                 ->where('student_id', $studentId)
                 ->where('is_active', true)
                 ->first()
             : null;
 
-        $data = $this->get(classroomId: $enrollment?->classroom_id, previewStudentId: $studentId);
+        $data = $this->get(
+            classroomId: $enrollment?->classroom_id,
+            previewStudentId: $studentId,
+            periodId: $targetPeriod?->id,
+        );
         $data['packets'] = $data['previewPacket'] !== null
             ? new Collection([$data['previewPacket']])
             : collect();
@@ -395,14 +436,23 @@ class ReportCardsQuery
      */
     public function recapForStudent(int $studentId): array
     {
+        $curriculumIds = StudentEnrollment::query()
+            ->where('student_id', $studentId)
+            ->join('classrooms', 'classrooms.id', '=', 'student_enrollments.classroom_id')
+            ->whereNotNull('classrooms.curriculum_id')
+            ->pluck('classrooms.curriculum_id')
+            ->unique()
+            ->values();
+
         $subjects = Subject::query()
+            ->when($curriculumIds->isNotEmpty(), static fn ($q) => $q->whereIn('curriculum_id', $curriculumIds))
             ->with('group:id,name,sort_order')
             ->get()
             ->sortBy(static fn (Subject $subject): string => sprintf(
                 '%04d-%s-%s',
                 $subject->group?->sort_order ?? 999,
                 $subject->name,
-                $subject->grade_level,
+                $subject->code,
             ))
             ->values();
 

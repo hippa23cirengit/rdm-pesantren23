@@ -5,10 +5,12 @@ namespace App\Modules\Academic\Queries;
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\SubjectGroup;
 use App\Modules\Academic\Models\TeachingAssignment;
+use App\Modules\Students\Models\StudentEnrollment;
 
 class AcademicQuery
 {
@@ -91,5 +93,112 @@ class AcademicQuery
             'selectedClassroom' => $selectedClassroom,
             'assignmentRows' => $assignmentRows,
         ];
+    }
+
+    /**
+     * Ambil data ringkas halaman Pengaturan Tahun Pelajaran, Semester, dan Pergantian TA.
+     *
+     * @return array<string, mixed>
+     */
+    public function settings(string $activeTab = 'pengaturan'): array
+    {
+        $activePeriod = AcademicPeriod::active();
+        $periods = AcademicPeriod::query()
+            ->withCount('classrooms')
+            ->orderByDesc('is_active')
+            ->orderByDesc('academic_year')
+            ->orderBy('semester')
+            ->get();
+
+        $academicYears = $periods
+            ->groupBy('academic_year')
+            ->filter(static function ($yearPeriods, string $year) use ($activePeriod): bool {
+                if ($activePeriod !== null && AcademicPeriod::parseStartYear($year) < $activePeriod->startYear()) {
+                    return false;
+                }
+
+                return ($activePeriod !== null && $year === $activePeriod->academic_year) || (int) $yearPeriods->sum('classrooms_count') > 0;
+            })
+            ->keys()
+            ->values();
+
+        if ($academicYears->isEmpty()) {
+            $academicYears = $periods->pluck('academic_year')->unique()->values();
+        }
+
+        $targetAcademicYears = $periods
+            ->groupBy('academic_year')
+            ->filter(static function ($yearPeriods, string $year) use ($activePeriod): bool {
+                if ($activePeriod !== null && $year === $activePeriod->academic_year) {
+                    return false;
+                }
+
+                return (int) $yearPeriods->sum('classrooms_count') === 0;
+            })
+            ->keys()
+            ->values();
+
+        $classrooms = $activePeriod !== null
+            ? Classroom::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->with(['homeroomTeacher:id,name', 'curriculum:id,code,name'])
+                ->withCount(['enrollments' => static fn ($q) => $q->where('is_active', true)])
+                ->orderBy('grade_level')
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $curriculums = Curriculum::query()->orderByDesc('is_default')->orderBy('id')->get();
+        $defaultCurriculumId = Curriculum::ensureDefaultExists()->id;
+        $transitionCurriculumDefaults = [];
+        foreach ($classrooms as $classroom) {
+            $transitionCurriculumDefaults[$classroom->id] = Curriculum::resolveCohortDefaultId($classroom, $classrooms, $defaultCurriculumId);
+        }
+
+        $retainingCandidates = $activePeriod !== null
+            ? StudentEnrollment::query()
+                ->where('academic_period_id', $activePeriod->id)
+                ->where('is_active', true)
+                ->whereHas('student', static fn ($q) => $q->where('status', 'active'))
+                ->with(['student:id,nis,name', 'classroom:id,name,grade_level'])
+                ->get()
+                ->sortBy(static fn (StudentEnrollment $enrollment): string => sprintf(
+                    '%s-%s',
+                    $enrollment->classroom?->name ?? '',
+                    $enrollment->student?->name ?? '',
+                ))
+                ->values()
+            : collect();
+
+        $gradingReadiness = $activePeriod !== null
+            ? [
+                'total' => TeachingAssignment::query()->where('academic_period_id', $activePeriod->id)->count(),
+                'submitted' => TeachingAssignment::query()->where('academic_period_id', $activePeriod->id)->where('status', 'submitted')->count(),
+            ]
+            : ['total' => 0, 'submitted' => 0];
+
+        return [
+            'activeTab' => $activeTab,
+            'activePeriod' => $activePeriod,
+            'periods' => $periods,
+            'academicYears' => $academicYears,
+            'targetAcademicYears' => $targetAcademicYears,
+            'nextAcademicYear' => $this->suggestNextAcademicYear($activePeriod?->academic_year),
+            'curriculums' => $curriculums,
+            'transitionCurriculumDefaults' => $transitionCurriculumDefaults,
+            'classrooms' => $classrooms,
+            'teachers' => User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']),
+            'retainingCandidates' => $retainingCandidates,
+            'gradingReadiness' => $gradingReadiness,
+        ];
+    }
+
+    private function suggestNextAcademicYear(?string $currentYear): string
+    {
+        if (is_string($currentYear) && preg_match('/^(\d{4})\/(\d{4})$/', $currentYear, $matches) === 1) {
+            return ((int) $matches[1] + 1).'/'.((int) $matches[2] + 1);
+        }
+
+        return ((int) now()->format('Y')).'/'.((int) now()->format('Y') + 1);
     }
 }
