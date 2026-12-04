@@ -237,7 +237,22 @@
                                 </td>
                                 <td class="font-bold text-primary">{{ $subject->formattedKkm() }}</td>
                                 <td>
-                                    <x-ui.button :href="route('academic.subjects.edit', $subject)" variant="ghost" size="xs">Ubah</x-ui.button>
+                                    <x-ui.dropdown :id="'aksi-mapel-' . $subject->id" label="Aksi" size="xs">
+                                        <li>
+                                            <a href="{{ route('academic.subjects.edit', $subject) }}">Ubah Mapel</a>
+                                        </li>
+                                        @if (($subject->teaching_assignments_count ?? 0) === 0)
+                                            <li>
+                                                <form method="POST" action="{{ route('academic.subjects.destroy', $subject) }}" onsubmit="return confirm('Hapus mata pelajaran ini?')">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start text-error">
+                                                        Hapus Mapel
+                                                    </x-ui.button>
+                                                </form>
+                                            </li>
+                                        @endif
+                                    </x-ui.dropdown>
                                 </td>
                             </tr>
                         @empty

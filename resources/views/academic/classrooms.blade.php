@@ -19,6 +19,7 @@
                             <th>Kurikulum</th>
                             <th>Jumlah Santri</th>
                             <th>Wali Kelas</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -45,10 +46,30 @@
                                         @endforeach
                                     </x-ui.select>
                                 </td>
+                                <td>
+                                    <x-ui.dropdown :id="'aksi-rombel-' . $classroom->id" label="Aksi" size="xs">
+                                        <li>
+                                            <a href="{{ route('academic.classrooms.edit', $classroom) }}">Ubah Rombel</a>
+                                        </li>
+                                        @if (($classroom->total_enrollments_count ?? $classroom->enrollments_count) === 0 && ($classroom->teaching_assignments_count ?? 0) === 0)
+                                            <li>
+                                                <x-ui.button
+                                                    type="button"
+                                                    variant="ghost"
+                                                    size="xs"
+                                                    class="w-full justify-start text-error"
+                                                    onclick="if (confirm('Hapus rombel ini?')) document.getElementById('hapus-rombel-{{ $classroom->id }}').submit()"
+                                                >
+                                                    Hapus Rombel
+                                                </x-ui.button>
+                                            </li>
+                                        @endif
+                                    </x-ui.dropdown>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center text-sm text-base-content/60">Belum ada rombel pada periode aktif.</td>
+                                <td colspan="6" class="text-center text-sm text-base-content/60">Belum ada rombel pada periode aktif.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -60,6 +81,15 @@
                     </div>
                 @endif
             </form>
+
+            @foreach ($classrooms as $classroom)
+                @if (($classroom->total_enrollments_count ?? $classroom->enrollments_count) === 0 && ($classroom->teaching_assignments_count ?? 0) === 0)
+                    <form id="hapus-rombel-{{ $classroom->id }}" method="POST" action="{{ route('academic.classrooms.destroy', $classroom) }}" class="hidden">
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endif
+            @endforeach
         </x-ui.card>
 
         <x-ui.modal id="modal-tambah-kelas" title="Tambah Rombel Baru">

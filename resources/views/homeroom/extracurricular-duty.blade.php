@@ -36,6 +36,7 @@
                                 <th class="w-28">Nilai Angka</th>
                                 <th class="w-40">Predikat</th>
                                 <th>Keterangan</th>
+                                <th class="w-24">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -71,10 +72,21 @@
                                             placeholder="Catatan keaktifan..."
                                         />
                                     </td>
+                                    <td>
+                                        <x-ui.button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            class="text-error"
+                                            onclick="if (confirm('Keluarkan santri ini dari ekstrakurikuler?')) document.getElementById('hapus-peserta-ekskul-{{ $member->id }}').submit()"
+                                        >
+                                            Keluarkan
+                                        </x-ui.button>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="6" class="text-center text-sm text-base-content/60">Belum ada peserta pada ekstrakurikuler ini.</td>
+                                    <td colspan="7" class="text-center text-sm text-base-content/60">Belum ada peserta pada ekstrakurikuler ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -86,6 +98,18 @@
                         </div>
                     @endif
                 </form>
+
+                @foreach ($extracurricularMembers as $member)
+                    <form
+                        id="hapus-peserta-ekskul-{{ $member->id }}"
+                        method="POST"
+                        action="{{ route('homeroom.extracurricular-duty.remove', [$activeExtracurricular, $member]) }}"
+                        class="hidden"
+                    >
+                        @csrf
+                        @method('DELETE')
+                    </form>
+                @endforeach
             </x-ui.card>
 
             <x-ui.modal id="modal-tambah-peserta-ekskul" title="Tambah Peserta Ekstrakurikuler">

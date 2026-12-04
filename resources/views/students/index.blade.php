@@ -80,6 +80,15 @@
                                     <x-ui.dropdown :id="'aksi-santri-' . $student->id" label="Aksi" size="xs">
                                         <li><a href="{{ route('students.show', $student) }}">Lihat Detail</a></li>
                                         <li><a href="{{ route('students.edit', $student) }}">Ubah Data</a></li>
+                                        <li>
+                                            <form method="POST" action="{{ route('students.destroy', $student) }}" onsubmit="return confirm('Hapus data santri ini? Hanya santri tanpa riwayat nilai atau akademik yang dapat dihapus.')" class="block p-0">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-ui.button type="submit" variant="ghost" size="xs" class="w-full justify-start font-normal text-error">
+                                                    Hapus Santri
+                                                </x-ui.button>
+                                            </form>
+                                        </li>
                                     </x-ui.dropdown>
                                 </td>
                             </tr>
