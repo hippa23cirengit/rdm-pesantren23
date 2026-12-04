@@ -10,6 +10,7 @@ use App\Modules\Grading\Models\SumatifAssessment;
 use App\Modules\Students\Models\Student;
 use App\Modules\Students\Models\StudentEnrollment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -115,6 +116,19 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
         ->assertRedirect(route('grading.status', ['kelas' => $c7a->id]));
 
     expect($assignment->fresh()->status)->toBe('draft');
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->actingAs($proktor)
+        ->get(route('grading.status', ['kelas' => $c7a->id]))
+        ->assertOk()
+        ->assertSee('Monitoring Status Pengisian & Pengiriman Nilai');
+
+    $queries = implode("\n", array_column(DB::getQueryLog(), 'query'));
+    DB::disableQueryLog();
+
+    expect($queries)->not->toMatch('/["`]kkm["`]\s+from\s+["`]subjects["`]/i');
 });
 
 it('menolak kirim nilai jika komponen berbobot masih kosong dan mewarisi bobot default periode pada pengampu baru', function () {

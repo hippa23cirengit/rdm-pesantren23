@@ -144,7 +144,7 @@ class HomeroomQuery
         $assignments = TeachingAssignment::query()
             ->where('academic_period_id', $activePeriod->id)
             ->where('classroom_id', $classroom->id)
-            ->with(['subject:id,code,name,kkm', 'teacher:id,name'])
+            ->with(['subject:id,code,name', 'teacher:id,name'])
             ->get()
             ->sortBy(static fn (TeachingAssignment $assignment): string => $assignment->subject?->code ?? '')
             ->values();
