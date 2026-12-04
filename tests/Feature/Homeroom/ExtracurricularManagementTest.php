@@ -6,6 +6,7 @@ use App\Modules\Homeroom\Models\Extracurricular;
 use App\Modules\Homeroom\Models\StudentExtracurricular;
 use App\Modules\Students\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 
 uses(RefreshDatabase::class);
 
@@ -77,4 +78,28 @@ it('menghapus ekstrakurikuler kosong dan menolak hapus jika sudah ada peserta sa
         ->assertSessionHasErrors('extracurricular');
 
     expect(Extracurricular::query()->find($ekskulTerpakai->id))->not->toBeNull();
+});
+
+it('menampilkan halaman ekstrakurikuler dan wali kelas untuk guru walas tanpa error kolom kkm', function () {
+    $this->seed();
+
+    $guruWalas = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+
+    DB::flushQueryLog();
+    DB::enableQueryLog();
+
+    $this->actingAs($guruWalas)
+        ->get(route('homeroom.extracurriculars'))
+        ->assertOk()
+        ->assertSee('Master Kegiatan Ekstrakurikuler');
+
+    $this->actingAs($guruWalas)
+        ->get(route('homeroom.index'))
+        ->assertOk()
+        ->assertSee('Pantau Progres Setoran Nilai');
+
+    $queries = implode("\n", array_column(DB::getQueryLog(), 'query'));
+    DB::disableQueryLog();
+
+    expect($queries)->not->toMatch('/["`]kkm["`]\s+from\s+["`]subjects["`]/i');
 });
