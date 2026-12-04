@@ -68,8 +68,8 @@ class CalculateFinalGradeAction
      */
     public function execute(TeachingAssignment $assignment): void
     {
-        $assignment->loadMissing('subject:id,code,name,kkm');
-        $kkm = $assignment->subject?->kkm ?? 75;
+        $assignment->loadMissing(['subject.gradeLevels', 'classroom:id,grade_level']);
+        $kkm = $assignment->subject?->kkmForGrade($assignment->classroom?->grade_level) ?? 75;
 
         $studentIds = StudentEnrollment::query()
             ->where('academic_period_id', $assignment->academic_period_id)

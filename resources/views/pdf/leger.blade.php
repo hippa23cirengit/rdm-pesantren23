@@ -69,7 +69,7 @@
         }
 
         $hasGroupedHeaders = collect($subjectColumns)->contains(static fn (array $col): bool => $col['items']->count() > 1);
-        $kkmValues = $assignments->map(static fn ($a): int => (int) ($a->subject?->kkm ?? 75))->unique()->values();
+        $kkmValues = $assignments->map(static fn ($a): int => (int) ($a->subject?->kkmForGrade($classroom?->grade_level) ?? 75))->unique()->values();
         $kkmLabel = match (true) {
             $kkmValues->isEmpty() => 'KKM = 75',
             $kkmValues->count() === 1 => 'KKTP / KKM = '.$kkmValues->first(),
@@ -161,7 +161,7 @@
                         <td>{{ strtoupper($row['student']->name) }}</td>
                         @foreach ($assignments as $assignment)
                             @php($score = $row['scores_by_assignment'][$assignment->id] ?? null)
-                            @php($kkm = (int) ($assignment->subject?->kkm ?? 75))
+                            @php($kkm = (int) ($assignment->subject?->kkmForGrade($classroom?->grade_level) ?? 75))
                             <td class="text-center {{ $score !== null && $score < $kkm ? 'score-below-kkm' : '' }}">
                                 {{ $score ?? '-' }}
                             </td>

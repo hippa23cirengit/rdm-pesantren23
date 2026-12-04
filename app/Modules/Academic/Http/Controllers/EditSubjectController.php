@@ -16,7 +16,7 @@ class EditSubjectController
         $curriculumId = (int) $subject->curriculum_id;
 
         return view('academic.subjects-edit', [
-            'subject' => $subject->loadMissing('curriculum'),
+            'subject' => $subject->loadMissing(['curriculum', 'gradeLevels']),
             'subjectGroups' => SubjectGroup::query()
                 ->when($curriculumId > 0, fn ($q) => $q->where('curriculum_id', $curriculumId))
                 ->orderBy('sort_order')

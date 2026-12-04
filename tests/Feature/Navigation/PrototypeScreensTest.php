@@ -102,7 +102,7 @@ it('menampilkan sidebar mata pelajaran dan tugas tambahan untuk akun guru merang
     $guruWalas = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
 
     $this->actingAs($guruWalas)
-        ->get(route('grading.index', ['mapel' => 'FQH-8', 'kelas' => 'VIII A']))
+        ->get(route('grading.index', ['mapel' => 'FQH', 'kelas' => 'VIII A']))
         ->assertOk()
         ->assertSee('Mata Pelajaran Diampu')
         ->assertSee('Fiqih')
@@ -128,6 +128,6 @@ it('menyaring daftar santri dan daftar mengajar berdasarkan kelas terpilih', fun
     $this->actingAs($proktor)
         ->get(route('academic.assignments', ['kelas' => 'IX A']))
         ->assertOk()
-        ->assertSee('FQH-9')
-        ->assertDontSee('MTK-7');
+        ->assertSee('FQH')
+        ->assertDontSee('MTK');
 });

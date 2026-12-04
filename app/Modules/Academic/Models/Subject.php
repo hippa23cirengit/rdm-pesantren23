@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 
-#[Fillable(['curriculum_id', 'subject_group_id', 'code', 'name', 'grade_level', 'kkm'])]
+#[Fillable(['curriculum_id', 'subject_group_id', 'code', 'name'])]
 class Subject extends Model
 {
     /**

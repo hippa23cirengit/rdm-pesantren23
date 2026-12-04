@@ -5,8 +5,10 @@ namespace App\Modules\AccessControl\Actions;
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
+use App\Modules\Academic\Models\SubjectGradeLevel;
 use App\Modules\Academic\Models\SubjectGroup;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
@@ -46,8 +48,10 @@ class CreateBackupAction
             'tables' => [
                 'school_profiles' => SchoolProfile::query()->get()->toArray(),
                 'academic_periods' => AcademicPeriod::query()->get()->toArray(),
+                'curriculums' => Curriculum::query()->get()->toArray(),
                 'subject_groups' => SubjectGroup::query()->get()->toArray(),
                 'subjects' => Subject::query()->get()->toArray(),
+                'subject_grade_levels' => SubjectGradeLevel::query()->get()->toArray(),
                 'classrooms' => Classroom::query()->get()->toArray(),
                 'teaching_assignments' => TeachingAssignment::query()->get()->toArray(),
                 'students' => Student::query()->get()->toArray(),

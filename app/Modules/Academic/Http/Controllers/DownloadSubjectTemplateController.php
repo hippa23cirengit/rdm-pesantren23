@@ -15,26 +15,49 @@ class DownloadSubjectTemplateController
         Gate::authorize('academic.subjects.manage');
 
         $groups = SubjectGroup::query()->orderBy('sort_order')->pluck('name')->implode(' / ');
-        $existingRows = Subject::query()
-            ->with('group:id,name')
-            ->orderBy('grade_level')
+        $existingRows = [];
+
+        Subject::query()
+            ->with(['group:id,name', 'gradeLevels'])
             ->orderBy('code')
             ->get()
-            ->map(static fn (Subject $subject): array => [
-                $subject->code,
-                $subject->name,
-                $subject->group?->name ?? 'Umum',
-                $subject->grade_level,
-                $subject->kkm,
-            ])
-            ->all();
+            ->each(static function (Subject $subject) use (&$existingRows): void {
+                $levels = $subject->orderedGradeLevels();
+                $groupName = $subject->group?->name ?? 'Umum';
+
+                if ($levels->isEmpty()) {
+                    return;
+                }
+
+                if ($levels->pluck('kkm')->unique()->count() === 1) {
+                    $existingRows[] = [
+                        $subject->code,
+                        $subject->name,
+                        $groupName,
+                        $levels->pluck('grade_level')->implode(', '),
+                        (int) $levels->first()->kkm,
+                    ];
+
+                    return;
+                }
+
+                foreach ($levels as $level) {
+                    $existingRows[] = [
+                        $subject->code,
+                        $subject->name,
+                        $groupName,
+                        $level->grade_level,
+                        (int) $level->kkm,
+                    ];
+                }
+            });
 
         $hintGroups = $groups !== '' ? "Kelompok tersedia: {$groups}." : 'Kelompok baru akan dibuat otomatis.';
 
         return XlsxWorkbook::download(
             filename: 'Template-Import-Mapel.xlsx',
             title: 'TEMPLATE IMPORT MATA PELAJARAN & KKM — RDM MTS PERSIS 23',
-            subtitle: "Isi mulai baris ke-5. Tingkat diisi VII / VIII / IX. {$hintGroups}",
+            subtitle: "Isi mulai baris ke-5. Tingkat diisi VII / VIII / IX atau pisahkan koma (mis. VII, VIII, IX). {$hintGroups}",
             headers: [
                 'Kode Mapel *',
                 'Nama Mata Pelajaran *',

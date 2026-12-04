@@ -235,8 +235,14 @@
                                 <td class="font-mono text-xs">{{ $subject->code }}</td>
                                 <td class="font-medium">{{ $subject->name }}</td>
                                 <td><x-ui.badge variant="neutral" size="xs">{{ $subject->group?->name ?? '—' }}</x-ui.badge></td>
-                                <td>Kelas {{ $subject->grade_level }}</td>
-                                <td class="font-bold text-primary">{{ $subject->kkm }}</td>
+                                <td>
+                                    <div class="flex flex-wrap gap-1">
+                                        @foreach ($subject->gradeLevelLabels() as $level)
+                                            <x-ui.badge variant="info" size="xs">{{ $level }}</x-ui.badge>
+                                        @endforeach
+                                    </div>
+                                </td>
+                                <td class="font-bold text-primary">{{ $subject->formattedKkm() }}</td>
                                 <td>
                                     <x-ui.button :href="route('academic.subjects.edit', $subject)" variant="ghost" size="xs">Ubah</x-ui.button>
                                 </td>
@@ -255,22 +261,18 @@
                     @csrf
                     <x-ui.input type="hidden" name="curriculum_id" :value="$selectedCurriculum?->id" />
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <x-ui.input label="Kode Mapel" name="code" :value="old('code')" placeholder="Contoh: FQH-7" required />
-                        <x-ui.input label="KKM" name="kkm" type="number" min="0" max="100" :value="old('kkm', 75)" required />
-                    </div>
-                    <x-ui.input label="Nama Mata Pelajaran" name="name" :value="old('name')" placeholder="Contoh: Fiqih" required />
-                    <div class="grid gap-3 sm:grid-cols-2">
+                        <x-ui.input label="Kode Mapel" name="code" :value="old('code')" placeholder="Contoh: TAFSIR" required />
                         <x-ui.select label="Kelompok" name="subject_group_id" required>
                             @foreach ($subjectGroups as $group)
                                 <option value="{{ $group->id }}" @selected((int) old('subject_group_id') === $group->id)>{{ $group->name }}</option>
                             @endforeach
                         </x-ui.select>
-                        <x-ui.select label="Tingkat" name="grade_level" required>
-                            <option value="VII" @selected(old('grade_level') === 'VII')>Kelas VII</option>
-                            <option value="VIII" @selected(old('grade_level') === 'VIII')>Kelas VIII</option>
-                            <option value="IX" @selected(old('grade_level') === 'IX')>Kelas IX</option>
-                        </x-ui.select>
                     </div>
+                    <x-ui.input label="Nama Mata Pelajaran" name="name" :value="old('name')" placeholder="Contoh: Tafsir" required />
+                    @include('academic.partials.subject-grade-kkm-fields', [
+                        'initialLevels' => ['VII', 'VIII', 'IX'],
+                        'kkmMap' => ['VII' => 75, 'VIII' => 75, 'IX' => 75],
+                    ])
 
                     <div class="flex justify-end gap-2 border-t border-base-300 pt-3">
                         <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-tambah-mapel').close()">Tutup</x-ui.button>

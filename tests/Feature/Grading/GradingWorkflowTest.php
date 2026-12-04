@@ -19,10 +19,10 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
     $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
 
     $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
-    $fqh7 = Subject::query()->where('code', 'FQH-7')->firstOrFail();
+    $fqh = Subject::query()->where('code', 'FQH')->firstOrFail();
     $assignment = TeachingAssignment::query()
         ->where('classroom_id', $c7a->id)
-        ->where('subject_id', $fqh7->id)
+        ->where('subject_id', $fqh->id)
         ->firstOrFail();
 
     // Guru lain tidak boleh mengubah penugasan milik guru Salman
@@ -43,7 +43,7 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
             'weight_pts' => 0,
             'weight_pas' => 50,
         ])
-        ->assertRedirect(route('grading.weights', ['mapel' => 'FQH-7', 'kelas' => 'VII A']));
+        ->assertRedirect(route('grading.weights', ['mapel' => 'FQH', 'kelas' => 'VII A']));
 
     expect($assignment->fresh()->weekly_hours)->toBe(3);
 
@@ -53,7 +53,7 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
             'title' => 'Sumatif 4 - Ibadah',
             'default_score' => 90,
         ])
-        ->assertRedirect(route('grading.sumatif', ['mapel' => 'FQH-7', 'kelas' => 'VII A']));
+        ->assertRedirect(route('grading.sumatif', ['mapel' => 'FQH', 'kelas' => 'VII A']));
 
     $newAssessment = SumatifAssessment::query()
         ->where('teaching_assignment_id', $assignment->id)
@@ -95,7 +95,7 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
     // Kirim & kunci nilai
     $this->actingAs($guru)
         ->post(route('grading.submit', $assignment))
-        ->assertRedirect(route('grading.index', ['mapel' => 'FQH-7', 'kelas' => 'VII A']));
+        ->assertRedirect(route('grading.index', ['mapel' => 'FQH', 'kelas' => 'VII A']));
 
     expect($assignment->fresh()->status)->toBe('submitted');
 

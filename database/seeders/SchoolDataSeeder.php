@@ -111,42 +111,38 @@ class SchoolDataSeeder extends Seeder
         $gKauniyah = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => 'Al-Ulum Al-Kauniyah'], ['sort_order' => 3]);
         $gUnggulan = SubjectGroup::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'name' => 'Program Unggulan'], ['sort_order' => 4]);
 
-        $fqh7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VII', 'kkm' => 75]);
-        $aqd7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'AQD-7'], ['subject_group_id' => $gSyariah->id, 'name' => 'Aqidah Akhlaq', 'grade_level' => 'VII', 'kkm' => 75]);
-        $arb7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'ARB-7'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VII', 'kkm' => 72]);
-        $mtk7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'MTK-7'], ['subject_group_id' => $gKauniyah->id, 'name' => 'Matematika', 'grade_level' => 'VII', 'kkm' => 70]);
-        $thf7 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'THF-7'], ['subject_group_id' => $gUnggulan->id, 'name' => 'Tahfidz Al-Quran', 'grade_level' => 'VII', 'kkm' => 78]);
-
-        $fqh8 = Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-8'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'VIII', 'kkm' => 75]);
-        Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'ARB-8'], ['subject_group_id' => $gInsaniyah->id, 'name' => 'Bahasa Arab', 'grade_level' => 'VIII', 'kkm' => 75]);
-        Subject::query()->updateOrCreate(['curriculum_id' => $kurikulumMerdeka->id, 'code' => 'FQH-9'], ['subject_group_id' => $gSyariah->id, 'name' => 'Fiqih', 'grade_level' => 'IX', 'kkm' => 78]);
+        $fqh = $this->seedSubject($kurikulumMerdeka->id, $gSyariah->id, 'FQH', 'Fiqih', ['VII' => 75, 'VIII' => 75, 'IX' => 78]);
+        $aqd = $this->seedSubject($kurikulumMerdeka->id, $gSyariah->id, 'AQD', 'Aqidah Akhlaq', ['VII' => 75]);
+        $arb = $this->seedSubject($kurikulumMerdeka->id, $gInsaniyah->id, 'ARB', 'Bahasa Arab', ['VII' => 72, 'VIII' => 75]);
+        $mtk = $this->seedSubject($kurikulumMerdeka->id, $gKauniyah->id, 'MTK', 'Matematika', ['VII' => 70]);
+        $thf = $this->seedSubject($kurikulumMerdeka->id, $gUnggulan->id, 'THF', 'Tahfidz Al-Quran', ['VII' => 78]);
 
         $c7a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VII A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'VII', 'homeroom_teacher_id' => $guruSalman->id]);
         $c8a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'VIII A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'VIII', 'homeroom_teacher_id' => $guruFatimah->id]);
         $c9a = Classroom::query()->updateOrCreate(['academic_period_id' => $period->id, 'name' => 'IX A'], ['curriculum_id' => $kurikulumMerdeka->id, 'grade_level' => 'IX', 'homeroom_teacher_id' => $guruRidwan->id]);
 
         $taFqh7 = TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c7a->id, 'subject_id' => $fqh7->id],
+            ['classroom_id' => $c7a->id, 'subject_id' => $fqh->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruSalman->id, 'weekly_hours' => 2, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'draft'],
         );
         $taAqd7 = TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c7a->id, 'subject_id' => $aqd7->id],
+            ['classroom_id' => $c7a->id, 'subject_id' => $aqd->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruHasan->id, 'weekly_hours' => 2, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'submitted', 'submitted_at' => now()],
         );
         $taArb7 = TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c7a->id, 'subject_id' => $arb7->id],
+            ['classroom_id' => $c7a->id, 'subject_id' => $arb->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruFatimah->id, 'weekly_hours' => 3, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'submitted', 'submitted_at' => now()],
         );
         $taMtk7 = TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c7a->id, 'subject_id' => $mtk7->id],
+            ['classroom_id' => $c7a->id, 'subject_id' => $mtk->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruRidwan->id, 'weekly_hours' => 4, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'draft'],
         );
         TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c7a->id, 'subject_id' => $thf7->id],
+            ['classroom_id' => $c7a->id, 'subject_id' => $thf->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruSalman->id, 'weekly_hours' => 4, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'submitted', 'submitted_at' => now()],
         );
         TeachingAssignment::query()->updateOrCreate(
-            ['classroom_id' => $c8a->id, 'subject_id' => $fqh8->id],
+            ['classroom_id' => $c8a->id, 'subject_id' => $fqh->id],
             ['academic_period_id' => $period->id, 'teacher_id' => $guruSalman->id, 'weekly_hours' => 2, 'weight_nh' => 3, 'weight_pts' => 0, 'weight_pas' => 1, 'status' => 'submitted', 'submitted_at' => now()],
         );
 
@@ -209,5 +205,25 @@ class SchoolDataSeeder extends Seeder
         if (ActivityLog::query()->count() === 0) {
             ActivityLog::query()->create(['actor_label' => 'Proktor Contoh melakukan setup awal sistem', 'level' => 'Proktor', 'description' => 'Inisialisasi data awal periode 2025/2026 Ganjil', 'status' => 'Berhasil']);
         }
+    }
+
+    /**
+     * @param  array<string, int>  $gradeLevels
+     */
+    private function seedSubject(int $curriculumId, int $groupId, string $code, string $name, array $gradeLevels): Subject
+    {
+        $subject = Subject::query()->updateOrCreate(
+            ['curriculum_id' => $curriculumId, 'code' => $code],
+            ['subject_group_id' => $groupId, 'name' => $name],
+        );
+
+        foreach ($gradeLevels as $level => $kkm) {
+            $subject->gradeLevels()->updateOrCreate(
+                ['grade_level' => $level],
+                ['kkm' => $kkm],
+            );
+        }
+
+        return $subject;
     }
 }

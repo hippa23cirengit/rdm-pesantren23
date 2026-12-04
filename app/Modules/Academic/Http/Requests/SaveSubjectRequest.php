@@ -4,9 +4,11 @@ namespace App\Modules\Academic\Http\Requests;
 
 use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\Subject;
+use App\Modules\Academic\Models\SubjectGradeLevel;
 use App\Modules\Academic\Models\SubjectGroup;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class SaveSubjectRequest extends FormRequest
 {
@@ -52,9 +54,58 @@ class SaveSubjectRequest extends FormRequest
                     ->ignore($subjectId),
             ],
             'name' => ['required', 'string', 'max:120'],
-            'grade_level' => ['required', 'string', Rule::in(['VII', 'VIII', 'IX'])],
-            'kkm' => ['required', 'integer', 'min:0', 'max:100'],
+            'grade_levels' => ['required', 'array', 'min:1'],
+            'grade_levels.*' => ['required', 'string', Rule::in(SubjectGradeLevel::GRADE_ORDER)],
+            'kkm_by_level' => ['required', 'array'],
+            'kkm_by_level.*' => ['nullable', 'integer', 'min:0', 'max:100'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            $selectedLevels = $this->input('grade_levels', []);
+            $kkmByLevel = $this->input('kkm_by_level', []);
+
+            if (! is_array($selectedLevels)) {
+                return;
+            }
+
+            foreach ($selectedLevels as $level) {
+                if (! in_array($level, SubjectGradeLevel::GRADE_ORDER, true)) {
+                    continue;
+                }
+
+                $raw = is_array($kkmByLevel) ? ($kkmByLevel[$level] ?? null) : null;
+                if ($raw === null || $raw === '' || ! is_numeric($raw) || (int) $raw < 0 || (int) $raw > 100) {
+                    $validator->errors()->add('kkm_by_level', "Nilai KKM untuk kelas {$level} wajib diisi (0–100).");
+                }
+            }
+        });
+    }
+
+    /**
+     * Susun peta KKM per tingkat yang dipilih oleh pengguna.
+     *
+     * @return array<string, int>
+     */
+    public function gradeLevelKkmMap(): array
+    {
+        $selectedLevels = array_values(array_unique(array_filter(
+            (array) $this->validated('grade_levels', []),
+            static fn (mixed $level): bool => in_array($level, SubjectGradeLevel::GRADE_ORDER, true),
+        )));
+
+        $kkmByLevel = (array) $this->validated('kkm_by_level', []);
+        $result = [];
+
+        foreach (SubjectGradeLevel::GRADE_ORDER as $level) {
+            if (in_array($level, $selectedLevels, true)) {
+                $result[$level] = (int) ($kkmByLevel[$level] ?? 75);
+            }
+        }
+
+        return $result;
     }
 
     /**
@@ -67,8 +118,10 @@ class SaveSubjectRequest extends FormRequest
             'code.required' => 'Kode mata pelajaran wajib diisi.',
             'code.unique' => 'Kode mata pelajaran sudah terdaftar.',
             'name.required' => 'Nama mata pelajaran wajib diisi.',
-            'grade_level.in' => 'Tingkat harus VII, VIII, atau IX.',
-            'kkm.required' => 'Nilai KKM wajib diisi.',
+            'grade_levels.required' => 'Pilih minimal satu tingkat kelas untuk mata pelajaran ini.',
+            'grade_levels.min' => 'Pilih minimal satu tingkat kelas untuk mata pelajaran ini.',
+            'grade_levels.*.in' => 'Tingkat harus VII, VIII, atau IX.',
+            'kkm_by_level.required' => 'Nilai KKM wajib diisi.',
         ];
     }
 }
