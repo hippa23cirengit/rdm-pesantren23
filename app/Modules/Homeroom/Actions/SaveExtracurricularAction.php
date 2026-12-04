@@ -29,24 +29,32 @@ class SaveExtracurricularAction
                 $extracurricular->update($payload);
             }
 
-            $role = Role::query()->where('slug', 'pembina_ekskul')->first();
-            if ($role !== null) {
-                $coordinatorIds = Extracurricular::query()
-                    ->whereNotNull('coordinator_id')
-                    ->pluck('coordinator_id')
-                    ->map(static fn ($id): int => (int) $id)
-                    ->unique()
-                    ->values()
-                    ->all();
-
-                $role->users()->sync($coordinatorIds);
-
-                foreach ($coordinatorIds as $uid) {
-                    User::query()->find($uid)?->flushPermissionCache();
-                }
-            }
+            $this->syncCoordinatorRoles();
 
             return $extracurricular;
         });
+    }
+
+    public function syncCoordinatorRoles(): void
+    {
+        $role = Role::query()->where('slug', 'pembina_ekskul')->first();
+        if ($role === null) {
+            return;
+        }
+
+        $previousUserIds = $role->users()->pluck('users.id')->map(static fn ($id): int => (int) $id)->all();
+        $coordinatorIds = Extracurricular::query()
+            ->whereNotNull('coordinator_id')
+            ->pluck('coordinator_id')
+            ->map(static fn ($id): int => (int) $id)
+            ->unique()
+            ->values()
+            ->all();
+
+        $role->users()->sync($coordinatorIds);
+
+        foreach (array_unique(array_merge($previousUserIds, $coordinatorIds)) as $uid) {
+            User::query()->find($uid)?->flushPermissionCache();
+        }
     }
 }

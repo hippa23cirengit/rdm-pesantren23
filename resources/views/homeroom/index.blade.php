@@ -9,7 +9,7 @@
                 <x-ui.alert variant="warning">Belum ada rombel aktif untuk ditampilkan.</x-ui.alert>
             </x-ui.card>
         @else
-            <x-ui.card :title="'Pantau Progres Setoran Nilai — Rombel ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ditentukan')">
+            <x-ui.card :title="'Pantau Progres Setoran Nilai — Rombel ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ditentukan')" icon="school">
                 @if (auth()->user()?->can('academic.subjects.manage') && $classrooms->count() > 1)
                     <x-slot:actions>
                         <form method="GET" action="{{ route('homeroom.index') }}" class="flex items-center gap-2">
@@ -68,13 +68,13 @@
                 </x-ui.table>
             </x-ui.card>
 
-            <x-ui.card title="Rekap Absensi, Ekstrakurikuler, Sikap & Catatan Wali Kelas" subtitle="Ringkasan data non-akademik sebelum cetak leger dan rapor">
+            <x-ui.card title="Rekap Absensi, Ekstrakurikuler, Sikap & Catatan Wali Kelas" subtitle="Ringkasan data non-akademik sebelum cetak leger dan rapor" icon="assignment">
                 <x-slot:actions>
-                    <x-ui.button :href="route('homeroom.attendance', ['kelas' => $classroom->id])" variant="secondary" size="xs" outline>
-                        Absensi & Sikap
+                    <x-ui.button :href="route('homeroom.attendance', ['kelas' => $classroom->id])" variant="secondary" size="xs" outline icon="fact_check">
+                        Absensi Santri
                     </x-ui.button>
-                    <x-ui.button :href="route('homeroom.notes', ['kelas' => $classroom->id])" variant="primary" size="xs">
-                        Catatan & Kenaikan
+                    <x-ui.button :href="route('homeroom.notes', ['kelas' => $classroom->id])" variant="primary" size="xs" icon="edit">
+                        Catatan Wali Kelas
                     </x-ui.button>
                 </x-slot:actions>
 

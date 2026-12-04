@@ -9,7 +9,7 @@
                 <x-ui.alert variant="warning">Belum ada rombel binaan pada periode aktif.</x-ui.alert>
             </x-ui.card>
         @else
-            <x-ui.card :title="'Data Santri Kelas Binaan — ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ada') . ' • Khusus santri rombel ' . $classroom->name">
+            <x-ui.card :title="'Data Santri Kelas Binaan — ' . $classroom->name" :subtitle="'Wali Kelas: ' . ($classroom->homeroomTeacher?->name ?? 'Belum ada') . ' • Khusus santri rombel ' . $classroom->name" icon="groups">
                 <x-ui.table zebra>
                     <thead>
                         <tr>

@@ -83,9 +83,9 @@ it('mengizinkan guru mapel dan wali kelas mengakses halaman tugas masing-masing'
 
     $this->actingAs($waliKelas)->get(route('homeroom.index'))->assertOk()->assertSee('Pantau Progres Setoran Nilai');
     $this->actingAs($waliKelas)->get(route('homeroom.students'))->assertOk()->assertSee('Data Santri Kelas Binaan');
-    $this->actingAs($waliKelas)->get(route('homeroom.attendance'))->assertOk()->assertSee('Absensi Semester & 6 Aspek Kepribadian');
+    $this->actingAs($waliKelas)->get(route('homeroom.attendance'))->assertOk()->assertSee('Absensi Semester (SIA)')->assertDontSee('Ibadah');
     $this->actingAs($waliKelas)->get(route('homeroom.achievements'))->assertOk()->assertSee('Catatan Prestasi Santri');
-    $this->actingAs($waliKelas)->get(route('homeroom.notes'))->assertOk()->assertSee('Catatan Wali Kelas & Keputusan Kenaikan');
+    $this->actingAs($waliKelas)->get(route('homeroom.notes'))->assertOk()->assertSee('Catatan Wali Kelas')->assertSee('NISN')->assertDontSee('Status Kenaikan');
     $this->actingAs($waliKelas)->get(route('grading.status'))->assertOk();
     $this->actingAs($waliKelas)->get(route('report-cards.index'))->assertOk();
     $this->actingAs($waliKelas)->get(route('academic.index'))->assertForbidden();

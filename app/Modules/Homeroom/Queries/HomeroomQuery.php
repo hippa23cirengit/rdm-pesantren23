@@ -32,6 +32,7 @@ class HomeroomQuery
 
         $extracurricularsMaster = Extracurricular::query()
             ->with('coordinator:id,name')
+            ->withCount('records')
             ->orderBy('name')
             ->get();
 

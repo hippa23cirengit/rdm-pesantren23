@@ -12,9 +12,9 @@
                 <x-ui.alert variant="warning">Belum ada rombel binaan pada periode aktif.</x-ui.alert>
             </x-ui.card>
         @else
-            <x-ui.card :title="'Catatan Prestasi Santri — ' . $classroom->name" subtitle="Prestasi akademik dan non-akademik yang ditampilkan di lembar rapor">
+            <x-ui.card :title="'Catatan Prestasi Santri — ' . $classroom->name" subtitle="Prestasi akademik dan non-akademik yang ditampilkan di lembar rapor" icon="sports_martial_arts">
                 <x-slot:actions>
-                    <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-prestasi').showModal()">
+                    <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-prestasi').showModal()">
                         Tambah Prestasi
                     </x-ui.button>
                 </x-slot:actions>
