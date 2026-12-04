@@ -11,16 +11,16 @@
             @php($queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name])
             @include('grading.partials.context-tabs', ['section' => 'penilaian'])
 
-            <x-ui.card :title="'Nilai PAS / SAS — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai ujian tengah / akhir semester untuk seluruh santri pada kelas terpilih">
+            <x-ui.card :title="'Nilai PAS / SAS — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai ujian tengah / akhir semester untuk seluruh santri pada kelas terpilih" icon="assignment">
                 <x-slot:actions>
-                    <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm">
+                    <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm" icon="arrow_left">
                         Kembali
                     </x-ui.button>
-                    <x-ui.button :href="route('grading.sas.export', $activeAssignment)" variant="secondary" size="sm" outline>
+                    <x-ui.button :href="route('grading.sas.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
                         Download Template / Export Excel
                     </x-ui.button>
                     @if ($canEdit)
-                        <x-ui.button variant="secondary" size="sm" outline onclick="document.getElementById('modal-import-sas').showModal()">
+                        <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sas').showModal()">
                             Import Excel
                         </x-ui.button>
                     @endif
@@ -94,7 +94,7 @@
 
                     @if ($canEdit && $rows->isNotEmpty())
                         <div class="flex justify-end border-t border-base-300 pt-3">
-                            <x-ui.button type="submit" name="action" value="save" variant="primary" size="sm">Simpan Nilai</x-ui.button>
+                            <x-ui.button type="submit" name="action" value="save" variant="primary" size="sm" icon="save">Simpan Nilai</x-ui.button>
                         </div>
                     @endif
                 </form>

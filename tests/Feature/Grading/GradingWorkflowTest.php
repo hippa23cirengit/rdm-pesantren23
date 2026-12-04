@@ -1,12 +1,14 @@
 <?php
 
 use App\Models\User;
+use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Grading\Models\SumatifAssessment;
 use App\Modules\Students\Models\Student;
+use App\Modules\Students\Models\StudentEnrollment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -113,4 +115,54 @@ it('mengelola bobot, sumatif, PAS, kirim nilai, kunci, dan buka kunci oleh prokt
         ->assertRedirect(route('grading.status', ['kelas' => $c7a->id]));
 
     expect($assignment->fresh()->status)->toBe('draft');
+});
+
+it('menolak kirim nilai jika komponen berbobot masih kosong dan mewarisi bobot default periode pada pengampu baru', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $period = AcademicPeriod::active();
+    $period->update([
+        'default_weight_nh' => 60,
+        'default_weight_pts' => 15,
+        'default_weight_pas' => 25,
+    ]);
+
+    $c7b = Classroom::query()->create([
+        'academic_period_id' => $period->id,
+        'curriculum_id' => Classroom::query()->where('name', 'VII A')->firstOrFail()->curriculum_id,
+        'grade_level' => 'VII',
+        'name' => 'VII B',
+    ]);
+    $fqh = Subject::query()->where('code', 'FQH')->firstOrFail();
+
+    $this->actingAs($proktor)
+        ->put(route('academic.assignments.update'), [
+            'classroom_id' => $c7b->id,
+            'teachers' => [$fqh->id => $guru->id],
+        ])
+        ->assertRedirect();
+
+    $newAssignment = TeachingAssignment::query()
+        ->where('classroom_id', $c7b->id)
+        ->where('subject_id', $fqh->id)
+        ->firstOrFail();
+
+    expect($newAssignment->weight_nh)->toBe(60)
+        ->and($newAssignment->weight_pts)->toBe(15)
+        ->and($newAssignment->weight_pas)->toBe(25);
+
+    // Daftarkan 1 santri tanpa mengisi nilai sumatif/PTS/PAS lalu coba kirim nilai
+    $s1 = Student::query()->where('nis', '2025001')->firstOrFail();
+    StudentEnrollment::query()->updateOrCreate(
+        ['academic_period_id' => $period->id, 'student_id' => $s1->id],
+        ['classroom_id' => $c7b->id, 'is_active' => true],
+    );
+
+    $this->actingAs($guru)
+        ->post(route('grading.submit', $newAssignment))
+        ->assertSessionHasErrors('status');
+
+    expect($newAssignment->fresh()->status)->toBe('draft');
 });

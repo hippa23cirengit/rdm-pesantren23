@@ -11,7 +11,7 @@
             @php($weights = $activeAssignment->weightPercentages())
             @include('grading.partials.context-tabs', ['section' => 'bobot'])
 
-            <x-ui.card :title="'Bobot Nilai — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Pengaturan jam mengajar per minggu dan proporsi komponen nilai rapor">
+            <x-ui.card :title="'Bobot Nilai — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Pengaturan jam mengajar per minggu dan proporsi komponen nilai rapor" icon="sliders">
                 <form method="POST" action="{{ route('grading.weights.update', $activeAssignment) }}" class="space-y-4">
                     @csrf
                     @method('PUT')
@@ -45,7 +45,7 @@
 
                     @if ($canEdit)
                         <div class="flex justify-end">
-                            <x-ui.button type="submit" variant="primary" size="sm">Simpan Bobot</x-ui.button>
+                            <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Bobot</x-ui.button>
                         </div>
                     @endif
                 </form>

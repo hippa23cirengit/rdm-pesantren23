@@ -11,23 +11,23 @@
             @php($queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name])
             @include('grading.partials.context-tabs', ['section' => 'penilaian'])
 
-            <x-ui.card :title="'Nilai Sumatif / Harian — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai per lingkup materi / ulangan harian sebelum dirata-rata menjadi RPH">
+            <x-ui.card :title="'Nilai Sumatif / Harian — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai per lingkup materi / ulangan harian sebelum dirata-rata menjadi RPH" icon="edit">
                 <x-slot:actions>
-                    <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm">
+                    <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm" icon="arrow_left">
                         Kembali
                     </x-ui.button>
                     @if ($canEdit)
-                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline>
+                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
                             Download Template / Export Excel
                         </x-ui.button>
-                        <x-ui.button variant="secondary" size="sm" outline onclick="document.getElementById('modal-import-sumatif').showModal()">
+                        <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-sumatif').showModal()">
                             Import Excel
                         </x-ui.button>
-                        <x-ui.button variant="primary" size="sm" onclick="document.getElementById('modal-tambah-nh').showModal()">
+                        <x-ui.button variant="primary" size="sm" icon="plus" onclick="document.getElementById('modal-tambah-nh').showModal()">
                             Tambah Nilai Harian
                         </x-ui.button>
                     @else
-                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline>
+                        <x-ui.button :href="route('grading.sumatif.export', $activeAssignment)" variant="secondary" size="sm" outline icon="download">
                             Export Excel
                         </x-ui.button>
                     @endif
@@ -89,7 +89,7 @@
 
                         @if ($canEdit && $rows->isNotEmpty())
                             <div class="flex justify-end border-t border-base-300 pt-3">
-                                <x-ui.button type="submit" variant="primary" size="sm">Simpan Nilai Sumatif</x-ui.button>
+                                <x-ui.button type="submit" variant="primary" size="sm" icon="save">Simpan Nilai Sumatif</x-ui.button>
                             </div>
                         @endif
                     </form>

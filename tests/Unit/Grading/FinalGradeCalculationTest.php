@@ -40,6 +40,24 @@ it('menghitung HPA dengan bobot NH PTS PAS serta status tuntas terhadap KKM', fu
         ->and($failed['is_passed'])->toBeFalse();
 });
 
+it('menormalkan bobot saat ada komponen nilai masih kosong namun tetap menghitung angka nol eksplisit', function () {
+    $calculator = new CalculateFinalGradeAction;
+
+    // RPH masih kosong (null), PTS=80 (bobot 2), PAS=80 (bobot 1) -> dihitung proporsional dari komponen terisi = 80
+    $partial = $calculator->computeStudentMetrics([], 80, 80, 2, 2, 1, 75);
+    expect($partial['rph'])->toBeNull()
+        ->and($partial['hpa'])->toBe(80)
+        ->and($partial['predicate'])->toBe('B')
+        ->and($partial['is_passed'])->toBeTrue();
+
+    // RPH bernilai 0 eksplisit -> dihitung penuh: (0*2 + 80*2 + 80*1) / 5 = 48
+    $explicitZero = $calculator->computeStudentMetrics([0], 80, 80, 2, 2, 1, 75);
+    expect($explicitZero['rph'])->toBe(0)
+        ->and($explicitZero['hpa'])->toBe(48)
+        ->and($explicitZero['predicate'])->toBe('D')
+        ->and($explicitZero['is_passed'])->toBeFalse();
+});
+
 it('mengonversi nilai angka ke teks terbilang dan predikat huruf dengan benar', function () {
     expect(TerbilangHelper::scoreWords(null))->toBe('—')
         ->and(TerbilangHelper::scoreWords(0))->toBe('Nol')
