@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\AccessControl\Actions\RecordActivityAction;
 use App\Modules\AccessControl\Actions\ResolveWorkspaceModeAction;
@@ -89,6 +90,16 @@ class AppServiceProvider extends ServiceProvider
         });
 
         View::composer('*', function ($view): void {
+            if (! $view->offsetExists('schoolBrand')) {
+                $schoolBrand = Schema::hasTable('school_profiles')
+                    ? SchoolProfile::current()
+                    : new SchoolProfile(array_merge(
+                        ['name' => 'Lembaga Pendidikan'],
+                        SchoolProfile::defaultPrintSettings(),
+                    ));
+                $view->with('schoolBrand', $schoolBrand);
+            }
+
             $normalizedPath = str_replace('\\', '/', $view->getPath());
             if (! str_ends_with($normalizedPath, '/resources/views/layouts/app.blade.php')) {
                 return;

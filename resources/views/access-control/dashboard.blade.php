@@ -200,7 +200,7 @@
                 @endif
             </div>
 
-            <x-ui.card title="Data Diri Guru & Hak Akses" subtitle="Selamat datang di RDM Internal MTs Persis 23 Cirengit" icon="badge">
+            <x-ui.card title="Data Diri Guru &amp; Hak Akses" :subtitle="'Selamat datang di ' . $schoolBrand->resolvedAppName() . ' — ' . $schoolBrand->name" icon="badge">
                 <x-slot:actions>
                     <div class="flex flex-wrap gap-1.5">
                         @forelse ($roles as $role)

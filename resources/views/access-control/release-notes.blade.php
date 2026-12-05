@@ -7,7 +7,7 @@
                     <x-ui.badge variant="primary" size="xs">Versi Aktif v{{ $activeVersion }}</x-ui.badge>
                 </div>
                 <p class="text-xs text-base-content/70">
-                    Catatan pembaruan resmi aplikasi RDM Internal MTs Persis 23 ({{ $totalCount }} rilis tercatat).
+                    Catatan pembaruan resmi aplikasi {{ $schoolBrand->resolvedAppName() }} {{ $schoolBrand->name }} ({{ $totalCount }} rilis tercatat).
                 </p>
             </div>
             <x-ui.button :href="route('dashboard')" variant="ghost" size="sm" icon="arrow_left">
@@ -17,7 +17,7 @@
 
         @if ($currentRelease !== null)
             <x-ui.card
-                :title="'RDM MTs Persis 23 v' . $currentRelease['version']"
+                :title="$schoolBrand->resolvedAppName() . ' v' . $currentRelease['version']"
                 :subtitle="$currentRelease['summary'] . ' — Dirilis ' . $currentRelease['formatted_date']"
                 icon="assignment"
             >

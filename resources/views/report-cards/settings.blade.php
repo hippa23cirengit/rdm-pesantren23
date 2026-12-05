@@ -10,7 +10,7 @@
             $school->npsn ? 'NPSN: ' . $school->npsn : null,
         ]));
         $syncLine4 = implode(' • ', $syncContactParts);
-        $defaultLogoUrl = file_exists(public_path('images/Logo PPI 23.png')) ? asset('images/Logo PPI 23.png') : '';
+        $defaultLogoUrl = $school->resolvedAppLogoUrl() ?? '';
     @endphp
 
     <div
@@ -67,7 +67,7 @@
                         <div class="space-y-2 rounded-box border border-base-300 p-3">
                             <x-ui.select label="Logo Kiri (Kop Surat)" name="print_logo_left_mode" x-model="leftMode">
                                 <option value="none">Tidak Ditampilkan</option>
-                                <option value="default">Gunakan Logo Madrasah Bawaan</option>
+                                <option value="default">Gunakan Logo Utama Lembaga</option>
                                 <option value="custom">Upload Logo Sendiri</option>
                             </x-ui.select>
                             <div x-show="leftMode === 'custom'" x-cloak>
@@ -76,8 +76,8 @@
                         </div>
 
                         <div class="space-y-2 rounded-box border border-base-300 p-3">
-                            <x-ui.select label="Logo Kanan (Kop & Sampul Utama)" name="print_logo_right_mode" x-model="rightMode">
-                                <option value="default">Gunakan Logo Madrasah Bawaan</option>
+                            <x-ui.select label="Logo Kanan (Kop &amp; Sampul Utama)" name="print_logo_right_mode" x-model="rightMode">
+                                <option value="default">Gunakan Logo Utama Lembaga</option>
                                 <option value="custom">Upload Logo Sendiri</option>
                                 <option value="none">Tidak Ditampilkan</option>
                             </x-ui.select>
@@ -86,6 +86,12 @@
                             </div>
                         </div>
                     </div>
+
+                    @if ($defaultLogoUrl === '')
+                        <p class="text-xs text-base-content/65">
+                            Logo utama lembaga belum diunggah di menu <strong>Profil {{ $school->resolvedInstitutionLabel() }}</strong>. Sebelum diunggah, opsi &ldquo;Gunakan Logo Utama Lembaga&rdquo; tidak menampilkan gambar apa pun pada kop maupun sampul rapor.
+                        </p>
+                    @endif
 
                     <div class="grid gap-3 md:grid-cols-2 md:items-end">
                         <x-ui.select label="Sumber Teks Kop Surat" name="print_kop_mode" x-model="kopMode">

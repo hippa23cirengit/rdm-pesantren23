@@ -1,6 +1,6 @@
 <x-layouts::app title="Kelola Admin & Peran">
     <div class="space-y-4">
-        <x-ui.card title="Penugasan Admin & Pimpinan Madrasah" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Tunggal (NPSN 121232040168) dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing." icon="admin_panel_settings">
+        <x-ui.card :title="'Penugasan Admin & Pimpinan ' . $schoolBrand->resolvedInstitutionLabel()" subtitle="Atur peran Admin RDM, Proktor / Kepala TU, dan Mudir di sini. Akun Super Admin Utama dikunci otomatis dan tidak dapat dialihkan. Tugas Guru Mapel, Wali Kelas, dan Ekstrakurikuler mengikuti penugasan di menu masing-masing." icon="admin_panel_settings">
             <form method="POST" action="{{ route('access-control.roles.update') }}" class="space-y-4">
                 @csrf
                 @method('PUT')

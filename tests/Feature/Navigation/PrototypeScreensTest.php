@@ -44,7 +44,7 @@ it('mengizinkan proktor mengakses halaman administrasi dan manajemen lembaga', f
     $this->actingAs($proktor)
         ->get($uri)
         ->assertOk()
-        ->assertSee('Logo PPI 23.png')
+        ->assertSee('Rapor Digital')
         ->assertSee($expectedText);
 })->with([
     ['/lembaga/profil', 'Identitas Lembaga & Pimpinan'],
