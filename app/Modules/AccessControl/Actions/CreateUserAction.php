@@ -27,6 +27,7 @@ class CreateUserAction
                 'nuptk' => $data['nuptk'],
                 'nik' => $data['nik'],
                 'password' => Hash::make($password),
+                'encrypted_password' => $password,
                 'is_active' => $data['is_active'],
             ]);
 

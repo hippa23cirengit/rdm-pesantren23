@@ -23,6 +23,7 @@ class ResetPasswordAction
             function (User $user, string $password): void {
                 $user->forceFill([
                     'password' => Hash::make($password),
+                    'encrypted_password' => $password,
                     'remember_token' => Str::random(60),
                 ])->save();
 

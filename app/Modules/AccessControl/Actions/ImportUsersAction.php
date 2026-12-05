@@ -68,7 +68,8 @@ class ImportUsersAction
         $stats = DB::transaction(function () use ($parsedRows): array {
             $created = 0;
             $updated = 0;
-            $defaultHash = Hash::make(User::resolvedDefaultPassword());
+            $defaultPassword = User::resolvedDefaultPassword();
+            $defaultHash = Hash::make($defaultPassword);
 
             foreach ($parsedRows as $item) {
                 $existing = User::query()
@@ -83,6 +84,7 @@ class ImportUsersAction
                         'nuptk' => $item['nuptk'],
                         'nik' => $item['nik'],
                         'password' => $defaultHash,
+                        'encrypted_password' => $defaultPassword,
                         'is_active' => $item['is_active'],
                     ]);
                     $created++;

@@ -46,6 +46,7 @@ use App\Modules\AccessControl\Http\Controllers\LoginController;
 use App\Modules\AccessControl\Http\Controllers\LogoutController;
 use App\Modules\AccessControl\Http\Controllers\ResetPasswordController;
 use App\Modules\AccessControl\Http\Controllers\RestoreBackupController;
+use App\Modules\AccessControl\Http\Controllers\RevealUserPasswordController;
 use App\Modules\AccessControl\Http\Controllers\SaveAdministrativeRolesController;
 use App\Modules\AccessControl\Http\Controllers\SendPasswordResetLinkController;
 use App\Modules\AccessControl\Http\Controllers\ShowBackupRestoreController;
@@ -485,6 +486,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pengguna/{user}', ShowUserDetailController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.show');
+    Route::get('/pengguna/{user}/kata-sandi', RevealUserPasswordController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.password.reveal');
     Route::put('/pengguna/{user}', UpdateUserController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.update');

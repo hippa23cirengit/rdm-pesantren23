@@ -70,6 +70,7 @@ class CompleteInitialSetupAction
                 'nuptk' => $data['admin_nuptk'] ?? ($data['npsn'] ?? ($data['nsm'] ?? null)),
                 'nik' => null,
                 'password' => Hash::make((string) $data['admin_password']),
+                'encrypted_password' => (string) $data['admin_password'],
                 'is_active' => true,
                 'is_system_superadmin' => true,
             ]);
