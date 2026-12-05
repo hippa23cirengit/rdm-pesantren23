@@ -2,6 +2,23 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.1.0 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v2.0.1...v2.1.0)
+
+### Features
+
+* **export:** tambahkan Export Excel sesuai format impor untuk master data Guru, Peserta Didik, dan Mata Pelajaran ([#124](https://github.com/hippa23cirengit/rdm-pesantren23/pull/124))
+* **grading:** tampilkan dan izinkan kustomisasi **Capaian Kompetensi** langsung di akun guru agar hasil rapor sinkron 1:1 dengan nilai akhir ([#126](https://github.com/hippa23cirengit/rdm-pesantren23/pull/126), [#128](https://github.com/hippa23cirengit/rdm-pesantren23/pull/128))
+* **access-control:** tambahkan kolom `NSM (Opsional)` pada aktivasi `/setup`, fallback login Super Admin dengan NPSN/NSM, serta fitur lihat kata sandi guru di `/pengguna` dengan penyimpanan terenkripsi ([#130](https://github.com/hippa23cirengit/rdm-pesantren23/pull/130), [#134](https://github.com/hippa23cirengit/rdm-pesantren23/pull/134))
+* **report-cards:** tampilkan baris **Rata-rata** dan **Peringkat** pada PDF Rapor serta Cetak Nilai, dan atur judul PDF default sesuai nama siswa/kelas saat *Save as PDF* ([#136](https://github.com/hippa23cirengit/rdm-pesantren23/pull/136))
+
+### Bug Fixes & Improvements
+
+* **import:** normalisasi huruf besar-kecil `Kode Mapel` saat impor Excel agar kode tidak gagal atau duplikat ([#132](https://github.com/hippa23cirengit/rdm-pesantren23/pull/132))
+* **report-cards:** bersihkan footer cetak PDF agar hanya menampilkan nomor **Halaman** ([#136](https://github.com/hippa23cirengit/rdm-pesantren23/pull/136))
+* **setup:** ringkaskan label *Jenis Lembaga* agar tata letak grid wizard `/setup` tetap sejajar ([#134](https://github.com/hippa23cirengit/rdm-pesantren23/pull/134))
+
 ## 2.0.1 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v2.0.0...v2.0.1)
