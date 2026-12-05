@@ -57,13 +57,13 @@ class ImportSubjectsAction
 
                 $existing = Subject::query()
                     ->where('curriculum_id', $resolvedCurriculumId)
-                    ->where('code', $item['code'])
+                    ->whereRaw('LOWER(code) = ?', [Str::lower($item['code'])])
                     ->first();
 
                 $this->saveSubject->execute([
                     'curriculum_id' => $resolvedCurriculumId,
                     'subject_group_id' => $group->id,
-                    'code' => $item['code'],
+                    'code' => $existing !== null ? $existing->code : $item['code'],
                     'name' => $item['name'],
                     'grade_levels' => $item['grade_levels'],
                 ], $existing);
@@ -89,7 +89,7 @@ class ImportSubjectsAction
 
         foreach ($dataRows as $offset => $row) {
             $rowNumber = $headerIdx + $offset + 2;
-            $code = trim((string) ($row[0] ?? ''));
+            $code = Str::upper(trim((string) ($row[0] ?? '')));
             $name = trim((string) ($row[1] ?? ''));
             $groupName = trim((string) ($row[2] ?? ''));
             $gradeRaw = Str::upper(trim((string) ($row[3] ?? '')));

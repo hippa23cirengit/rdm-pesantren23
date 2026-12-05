@@ -285,3 +285,34 @@ it('tetap memproses seluruh impor Excel saat getRealPath mengembalikan false sep
     expect($tempFinal->rph)->toBe(90)
         ->and($tempFinal->pas)->toBe(94);
 });
+
+it('mengabaikan perbedaan huruf besar dan kecil pada Kode Mapel saat impor Excel', function () {
+    $this->seed();
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    $upload = makeUploadedXlsx(
+        ['Kode Mapel *', 'Nama Mata Pelajaran *', 'Kelompok Mapel *', 'Tingkat * (VII/VIII/IX)', 'KKM * (0-100)'],
+        [
+            ['fqh', 'Fikih Revisi', 'Al-Ulum al-Insyaniyyah', 'VII', 79],
+            ['Fqh', 'Fikih Revisi', 'Al-Ulum al-Insyaniyyah', 'VIII', 81],
+            ['klf-baru', 'Kaligrafi Baru', 'Seni Pesantren', 'VII', 77],
+        ],
+        'mapel-case.xlsx',
+    );
+
+    $this->actingAs($proktor)
+        ->post(route('academic.subjects.import'), ['excel_file' => $upload])
+        ->assertRedirect(route('academic.subjects'))
+        ->assertSessionHas('status');
+
+    $fqhMatches = Subject::query()->whereRaw('LOWER(code) = ?', ['fqh'])->with('gradeLevels')->get();
+    expect($fqhMatches)->toHaveCount(1)
+        ->and($fqhMatches->first()->code)->toBe('FQH')
+        ->and($fqhMatches->first()->name)->toBe('Fikih Revisi')
+        ->and($fqhMatches->first()->kkmForGrade('VII'))->toBe(79)
+        ->and($fqhMatches->first()->kkmForGrade('VIII'))->toBe(81);
+
+    $newSubject = Subject::query()->where('code', 'KLF-BARU')->first();
+    expect($newSubject)->not->toBeNull()
+        ->and($newSubject->name)->toBe('Kaligrafi Baru');
+});
