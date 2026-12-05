@@ -80,6 +80,12 @@
                                     <p class="truncate font-mono text-[11px] font-normal text-base-content/60 tabular-nums">{{ auth()->user()->nuptk ?? auth()->user()->email }}</p>
                                 </li>
                                 <li class="mt-1 border-t border-base-300 pt-1">
+                                    <a href="{{ route('profile.password.edit') }}" class="flex items-center gap-2 {{ request()->routeIs('profile.password.*') ? 'font-semibold text-primary' : '' }}">
+                                        <x-ui.icon name="admin_panel_settings" class="h-3.5 w-3.5" />
+                                        <span>Ubah Kata Sandi</span>
+                                    </a>
+                                </li>
+                                <li>
                                     <a href="{{ route('release-notes.index') }}" class="flex items-center gap-2 {{ request()->routeIs('release-notes.index') ? 'font-semibold text-primary' : '' }}">
                                         <x-ui.icon name="assignment" class="h-3.5 w-3.5" />
                                         <span>Catatan Rilis (v{{ config('app.version') }})</span>
