@@ -13,7 +13,7 @@
                 <x-ui.input label="Nama Sekolah / Madrasah" name="name" :value="old('name')" placeholder="Contoh: MTs / SMP Harapan Bangsa" required autofocus />
 
                 <div class="grid gap-3 sm:grid-cols-3">
-                    <x-ui.select label="Jenis Lembaga (Kelas VII–IX)" name="school_type">
+                    <x-ui.select label="Jenis Lembaga" name="school_type">
                         <option value="mts" @selected(old('school_type', 'mts') === 'mts')>MTs / Pesantren</option>
                         <option value="smp" @selected(old('school_type') === 'smp')>SMP / Sekolah</option>
                     </x-ui.select>

@@ -22,6 +22,8 @@ it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, 
         ->assertOk()
         ->assertSee('Aktivasi Awal Lembaga')
         ->assertSee('Identitas Lembaga')
+        ->assertSee('Jenis Lembaga')
+        ->assertDontSee('Jenis Lembaga (Kelas VII–IX)')
         ->assertSee('Akun Super Admin Utama')
         ->assertDontSee('Kembali ke Masuk');
 
