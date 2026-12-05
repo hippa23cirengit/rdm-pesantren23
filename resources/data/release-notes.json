@@ -1,5 +1,17 @@
 [
     {
+        "version": "2.0.1",
+        "date": "2026-12-05",
+        "summary": "Pengalihan Otomatis Setup Awal & Penguncian Permanen Instalasi Aktif",
+        "changed": [
+            "Mengarahkan halaman utama aplikasi otomatis langsung ke halaman Aktivasi Awal Lembaga (/setup) saat aplikasi baru dipasang pada database kosong, sehingga pembeli langsung mengisi identitas lembaga tanpa melewati halaman login kosong (#117, #119).",
+            "Memperketat penguncian halaman aktivasi awal (/setup) secara permanen begitu aplikasi telah memiliki pengguna, profil lembaga, atau periode akademik agar tidak pernah aktif kembali di tengah jalan (#117, #119)."
+        ],
+        "improvements": [
+            "Membersihkan elemen tombol aktivasi sementara dari halaman masuk sehingga tampilan login kembali ringkas dan simetris setelah aktivasi selesai (#115, #116, #119)."
+        ]
+    },
+    {
         "version": "2.0.0",
         "date": "2026-12-05",
         "summary": "Arsitektur White-Label Multi-Lembaga & Aktivasi Awal Mandiri",
