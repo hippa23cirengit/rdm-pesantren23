@@ -15,10 +15,12 @@
                 <x-slot:actions>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <x-ui.badge variant="neutral" size="sm" class="font-semibold">{{ $archivePeriods->count() }} Periode Arsip</x-ui.badge>
-                        <x-ui.button :href="route('report-cards.print.batch', $classroom)" target="_blank" variant="primary" size="xs" icon="print">Semua Rapor</x-ui.button>
-                        <x-ui.button :href="route('report-cards.print.scores', $classroom)" target="_blank" variant="info" size="xs" icon="print">Semua Nilai</x-ui.button>
-                        <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="warning" size="xs" icon="print">Sampul</x-ui.button>
-                        <x-ui.button :href="route('report-cards.print.biodata', $classroom)" target="_blank" variant="neutral" size="xs" icon="print">Identitas</x-ui.button>
+                        @can('report_cards.pdf.export')
+                            <x-ui.button :href="route('report-cards.print.batch', $classroom)" target="_blank" variant="primary" size="xs" icon="print">Semua Rapor</x-ui.button>
+                            <x-ui.button :href="route('report-cards.print.scores', $classroom)" target="_blank" variant="info" size="xs" icon="print">Semua Nilai</x-ui.button>
+                            <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="warning" size="xs" icon="print">Sampul</x-ui.button>
+                            <x-ui.button :href="route('report-cards.print.biodata', $classroom)" target="_blank" variant="neutral" size="xs" icon="print">Identitas</x-ui.button>
+                        @endcan
                         <x-ui.button :href="route('report-cards.print.ledger', $classroom)" target="_blank" variant="error" size="xs" icon="print">Legger PDF</x-ui.button>
                         <x-ui.button :href="route('report-cards.export.ledger', $classroom)" variant="success" size="xs" icon="download">Legger Excel</x-ui.button>
                     </div>
@@ -89,21 +91,25 @@
                                 <td class="text-xs text-base-content/70">{{ $student->birthLabel() }}</td>
                                 <td>
                                     <div class="flex flex-wrap items-center gap-1">
-                                        <x-ui.button :href="route('report-cards.print.scores', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="error" size="xs">Nilai</x-ui.button>
-                                        <x-ui.button :href="route('report-cards.print.student', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="info" size="xs">Rapor</x-ui.button>
-                                        <x-ui.button :href="route('report-cards.print.recap', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="primary" size="xs">Rekap</x-ui.button>
+                                        @can('report_cards.pdf.export')
+                                            <x-ui.button :href="route('report-cards.print.scores', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="error" size="xs">Nilai</x-ui.button>
+                                            <x-ui.button :href="route('report-cards.print.student', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="info" size="xs">Rapor</x-ui.button>
+                                            <x-ui.button :href="route('report-cards.print.recap', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="primary" size="xs">Rekap</x-ui.button>
 
-                                        <x-ui.dropdown id="aksi-arsip-rapor-{{ $student->id }}" label="Lainnya" variant="warning" size="xs">
-                                            <li>
-                                                <a href="{{ route('report-cards.print.covers', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Sampul</a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('report-cards.print.biodata', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Identitas</a>
-                                            </li>
-                                            <li>
-                                                <a href="{{ route('report-cards.print.attachment', ['student' => $student, 'periode' => $activePeriod->id]) }}" target="_blank">Lampiran</a>
-                                            </li>
-                                        </x-ui.dropdown>
+                                            <x-ui.dropdown id="aksi-arsip-rapor-{{ $student->id }}" label="Lainnya" variant="warning" size="xs">
+                                                <li>
+                                                    <a href="{{ route('report-cards.print.covers', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Sampul</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ route('report-cards.print.biodata', ['classroom' => $classroom, 'santri' => $student->id]) }}" target="_blank">Identitas</a>
+                                                </li>
+                                                <li>
+                                                    <a href="{{ route('report-cards.print.attachment', ['student' => $student, 'periode' => $activePeriod->id]) }}" target="_blank">Lampiran</a>
+                                                </li>
+                                            </x-ui.dropdown>
+                                        @else
+                                            <span class="text-xs text-base-content/50">Lihat Leger</span>
+                                        @endcan
                                     </div>
                                 </td>
                             </tr>

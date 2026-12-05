@@ -23,6 +23,12 @@
                     @csrf
                     @method('PUT')
 
+                    @if ($canEdit && $rows->isNotEmpty())
+                        <span class="sr-only" aria-hidden="true">
+                            <x-ui.button type="submit" name="action" value="save" tabindex="-1">Simpan Nilai</x-ui.button>
+                        </span>
+                    @endif
+
                     @if ($canEdit)
                         <div class="flex flex-wrap items-end gap-3 rounded-box border border-base-300 bg-base-200/40 p-3">
                             <div class="w-48">
@@ -58,7 +64,7 @@
                                                 name="pts[{{ $row['student']->id }}]"
                                                 type="number"
                                                 size="xs"
-                                                :value="$row['pts'] ?? ''"
+                                                :value="old('pts.' . $row['student']->id, $row['pts'] ?? '')"
                                                 min="0"
                                                 max="100"
                                                 :disabled="! $canEdit"
@@ -70,7 +76,7 @@
                                             name="pas[{{ $row['student']->id }}]"
                                             type="number"
                                             size="xs"
-                                            :value="$row['pas'] ?? ''"
+                                            :value="old('pas.' . $row['student']->id, $row['pas'] ?? '')"
                                             min="0"
                                             max="100"
                                             :disabled="! $canEdit"

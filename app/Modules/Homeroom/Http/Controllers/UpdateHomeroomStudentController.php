@@ -23,9 +23,11 @@ class UpdateHomeroomStudentController
             : null;
 
         $classroom = $enrollment !== null ? Classroom::query()->find($enrollment->classroom_id) : null;
-        if ($classroom !== null) {
-            Gate::authorize('manage', $classroom);
+        if ($classroom === null) {
+            abort(403, 'Santri tidak terdaftar pada rombel aktif yang Anda ampu.');
         }
+
+        Gate::authorize('manage', $classroom);
 
         $action->execute($student, $request->validated());
 

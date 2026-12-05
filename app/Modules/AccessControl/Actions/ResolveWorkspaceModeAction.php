@@ -16,9 +16,13 @@ class ResolveWorkspaceModeAction
         $canAdmin = $user->hasPermission('academic.settings.manage')
             || $user->hasPermission('access_control.users.manage');
 
+        $hasPureEkskulDuty = ! $canAdmin
+            && $user->hasPermission('homeroom.extracurricular.manage');
+
         $canGuru = $user->hasPermission('grading.scores.input')
             || $user->hasPermission('homeroom.attendance.manage')
-            || $user->hasPermission('homeroom.notes.edit');
+            || $user->hasPermission('homeroom.notes.edit')
+            || $hasPureEkskulDuty;
 
         $canSwitch = $canAdmin && $canGuru;
 

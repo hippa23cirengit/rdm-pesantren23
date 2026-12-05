@@ -190,7 +190,6 @@
         <x-ui.modal
             id="modal-tambah-pengguna"
             title="Tambah Akun Guru / Staf"
-            class="{{ $errors->any() && old('_form') === 'create' ? 'modal-open' : '' }}"
         >
             <form method="POST" action="{{ route('users.store') }}" class="space-y-3">
                 @csrf
@@ -249,5 +248,12 @@
                 </div>
             </form>
         </x-ui.modal>
+        @if ($errors->any() && old('_form') === 'create')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.getElementById('modal-tambah-pengguna')?.showModal();
+                });
+            </script>
+        @endif
     </div>
 </x-layouts::app>
