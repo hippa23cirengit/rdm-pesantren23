@@ -1,5 +1,20 @@
 [
     {
+        "version": "2.1.0",
+        "date": "2026-12-05",
+        "summary": "Ekspor Master Excel, Kustom Capaian Kompetensi Guru, NSM & Lihat Sandi Guru, serta Cetak Rapor Lebih Rapi",
+        "changed": [
+            "Menambahkan fitur Export Excel yang formatnya selaras 1:1 dengan template impor untuk data Guru, Peserta Didik, dan Mata Pelajaran (#123, #124).",
+            "Menampilkan pratinjau dan opsi kustomisasi deskripsi Capaian Kompetensi langsung pada halaman penilaian guru agar teks di akun guru sama persis dengan yang tercetak di rapor (#125, #126, #127, #128).",
+            "Menambahkan dukungan NSM pada halaman aktivasi awal (/setup) dan login Super Admin menggunakan email, NPSN, maupun NSM, serta fitur lihat kata sandi akun guru untuk Admin/Super Admin di menu Pengguna (#129, #130, #133, #134).",
+            "Menambahkan baris Nilai Rata-rata dan Peringkat pada PDF Rapor serta Cetak Nilai, sekaligus mengatur nama file PDF default otomatis mengikuti nama siswa saat mencetak per siswa (#135, #136)."
+        ],
+        "improvements": [
+            "Menyamakan pengecekan Kode Mapel secara otomatis (tidak sensitif huruf besar-kecil) saat impor Excel (#131, #132).",
+            "Menyederhanakan footer halaman cetak PDF agar hanya menampilkan nomor Halaman tanpa teks identitas tambahan, serta merapikan label Jenis Lembaga di wizard aktivasi awal (#133, #134, #135, #136)."
+        ]
+    },
+    {
         "version": "2.0.1",
         "date": "2026-12-05",
         "summary": "Pengalihan Otomatis Setup Awal & Penguncian Permanen Instalasi Aktif",

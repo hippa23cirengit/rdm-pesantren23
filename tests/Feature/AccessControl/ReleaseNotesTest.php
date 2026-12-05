@@ -30,7 +30,7 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee('Pra-Rilis')
         ->assertSee('Riwayat Pembaruan Sebelumnya (5 Versi Terakhir)')
         ->assertDontSee('Kontributor:')
-        ->assertSee('1.0.0')
+        ->assertSee('1.1.0')
         ->assertDontSee('Inisialisasi Fondasi & Tata Kelola Proyek');
 
     $releaseData = app(ReleaseNotesQuery::class)->get();
