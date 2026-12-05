@@ -33,17 +33,17 @@ it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, 
 
     $logo = UploadedFile::fake()->image('logo-smpnusa.png', 160, 160);
 
-    // Lakukan aktivasi awal lengkap sebagai SMP Nusantara
+    // Lakukan aktivasi awal lengkap sebagai MTs dengan NPSN dan NSM (tanpa mengisi ID Masuk admin agar fallback ke keduanya)
     $this->post(route('setup.store'), [
         'name' => 'SMP Islam Nusantara',
         'school_type' => 'smp',
         'npsn' => '20277777',
+        'nsm' => '121232049999',
         'app_name' => 'Rapor Digital Nusantara',
         'address' => 'Jl. Merdeka No. 45',
         'app_logo_file' => $logo,
         'admin_name' => 'Kepala TU Nusantara',
         'admin_email' => 'admin@smpnusantara.sch.id',
-        'admin_nuptk' => '20277777',
         'admin_password' => 'Nusantara#2026',
         'admin_password_confirmation' => 'Nusantara#2026',
     ])->assertRedirect(route('dashboard'));
@@ -52,6 +52,8 @@ it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, 
 
     $school = SchoolProfile::query()->firstOrFail();
     expect($school->name)->toBe('SMP Islam Nusantara')
+        ->and($school->npsn)->toBe('20277777')
+        ->and($school->nsm)->toBe('121232049999')
         ->and($school->school_type)->toBe('smp')
         ->and($school->resolvedInstitutionLabel())->toBe('Sekolah')
         ->and($school->resolvedStudentLabel())->toBe('Siswa')
@@ -68,7 +70,21 @@ it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, 
         ->and(Hash::check('Nusantara#2026', $admin->password))->toBeTrue()
         ->and(Curriculum::query()->exists())->toBeTrue();
 
-    // Setelah selesai, / dan /masuk kembali normal dan /setup otomatis terkunci
+    // Setelah selesai, Super Admin dapat masuk memakai Email, NPSN, maupun NSM
+    $this->post(route('logout'));
+
+    $this->post(route('login.store'), [
+        'login' => '121232049999',
+        'password' => 'Nusantara#2026',
+    ])->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
+    $this->post(route('logout'));
+
+    $this->post(route('login.store'), [
+        'login' => '20277777',
+        'password' => 'Nusantara#2026',
+    ])->assertRedirect(route('dashboard'));
+    $this->assertAuthenticated();
     $this->post(route('logout'));
     $this->get('/')->assertRedirect(route('login'));
     $this->get(route('login'))

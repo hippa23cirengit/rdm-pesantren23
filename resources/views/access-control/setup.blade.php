@@ -12,12 +12,13 @@
 
                 <x-ui.input label="Nama Sekolah / Madrasah" name="name" :value="old('name')" placeholder="Contoh: MTs / SMP Harapan Bangsa" required autofocus />
 
-                <div class="grid gap-3 sm:grid-cols-2">
+                <div class="grid gap-3 sm:grid-cols-3">
                     <x-ui.select label="Jenis Lembaga (Kelas VII–IX)" name="school_type">
                         <option value="mts" @selected(old('school_type', 'mts') === 'mts')>MTs / Pesantren</option>
                         <option value="smp" @selected(old('school_type') === 'smp')>SMP / Sekolah</option>
                     </x-ui.select>
-                    <x-ui.input label="NPSN" name="npsn" :value="old('npsn')" placeholder="Contoh: 20212345" />
+                    <x-ui.input label="NPSN (Opsional)" name="npsn" :value="old('npsn')" placeholder="Contoh: 20212345" />
+                    <x-ui.input label="NSM (Opsional)" name="nsm" :value="old('nsm')" placeholder="Contoh: 121232040001" />
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -40,7 +41,7 @@
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <x-ui.input label="Email Masuk" name="admin_email" type="email" :value="old('admin_email')" placeholder="admin@sekolah.sch.id" required />
-                    <x-ui.input label="ID / NPSN Masuk (Opsional)" name="admin_nuptk" :value="old('admin_nuptk')" placeholder="Otomatis ikuti NPSN jika kosong" />
+                    <x-ui.input label="ID / NUPTK Masuk (Opsional)" name="admin_nuptk" :value="old('admin_nuptk')" placeholder="Otomatis pakai NPSN & NSM jika kosong" />
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">

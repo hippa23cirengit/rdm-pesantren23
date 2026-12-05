@@ -8,7 +8,7 @@
                     </div>
                     <div>
                         <h2 class="text-base font-semibold text-base-content">Masuk ke Aplikasi</h2>
-                        <p class="mt-0.5 text-xs text-base-content/65">Gunakan Email, NUPTK, NIK, atau NPSN yang terdaftar</p>
+                        <p class="mt-0.5 text-xs text-base-content/65">Gunakan Email, NUPTK, NIK, NPSN, atau NSM yang terdaftar</p>
                     </div>
                 </div>
 
@@ -16,12 +16,12 @@
                     @csrf
 
                     <x-ui.input
-                        label="Email, NUPTK, NIK, atau NPSN"
+                        label="Email, NUPTK, NIK, NPSN, atau NSM"
                         name="login"
                         type="text"
                         size="md"
                         :value="old('login')"
-                        placeholder="Masukkan Email, NUPTK, atau NIK"
+                        placeholder="Masukkan Email, NUPTK, NIK, NPSN, atau NSM"
                         autocomplete="username"
                         required
                         autofocus

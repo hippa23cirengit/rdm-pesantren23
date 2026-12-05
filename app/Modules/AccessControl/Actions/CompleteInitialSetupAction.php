@@ -52,6 +52,7 @@ class CompleteInitialSetupAction
                 [
                     'name' => $data['name'],
                     'npsn' => $data['npsn'] ?? null,
+                    'nsm' => $data['nsm'] ?? null,
                     'address' => $data['address'] ?? null,
                     'app_name' => $data['app_name'] ?? null,
                     'app_logo_path' => $logoPath,
@@ -66,7 +67,7 @@ class CompleteInitialSetupAction
             $superadmin = User::query()->create([
                 'name' => $data['admin_name'],
                 'email' => Str::lower((string) $data['admin_email']),
-                'nuptk' => $data['admin_nuptk'] ?? ($data['npsn'] ?? null),
+                'nuptk' => $data['admin_nuptk'] ?? ($data['npsn'] ?? ($data['nsm'] ?? null)),
                 'nik' => null,
                 'password' => Hash::make((string) $data['admin_password']),
                 'is_active' => true,
