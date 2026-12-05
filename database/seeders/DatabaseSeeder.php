@@ -23,17 +23,22 @@ class DatabaseSeeder extends Seeder
 
         $defaultPassword = Hash::make(User::DEFAULT_PASSWORD);
 
-        // Akun Super Admin utama menggunakan NPSN madrasah (dapat digunakan proktor/admin aplikasi).
+        // Akun Super Admin utama untuk pengujian lokal & demo.
         $superadmin = User::query()->firstOrCreate(
             ['nuptk' => User::SUPERADMIN_NUPTK],
             [
-                'name' => 'Super Admin MTs Persis 23',
+                'name' => 'Super Admin Utama',
                 'email' => User::SUPERADMIN_EMAIL,
                 'nik' => null,
                 'password' => $defaultPassword,
                 'is_active' => true,
+                'is_system_superadmin' => true,
             ],
         );
+
+        if (! $superadmin->is_system_superadmin) {
+            $superadmin->forceFill(['is_system_superadmin' => true])->save();
+        }
 
         $superadminRole = Role::query()->where('slug', 'superadmin')->first();
         if ($superadminRole !== null) {

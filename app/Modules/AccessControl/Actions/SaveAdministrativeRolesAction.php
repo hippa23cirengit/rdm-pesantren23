@@ -40,7 +40,8 @@ class SaveAdministrativeRolesAction
         ]));
 
         $lockedSuperAdminIds = User::query()
-            ->where('nuptk', User::SUPERADMIN_NUPTK)
+            ->where('is_system_superadmin', true)
+            ->orWhereHas('roles', static fn ($query) => $query->where('slug', 'superadmin'))
             ->pluck('id')
             ->map(static fn ($id): int => (int) $id)
             ->all();
@@ -50,7 +51,7 @@ class SaveAdministrativeRolesAction
                 $requestedInts = array_map('intval', $requestedRoleIds ?? []);
                 if (in_array($superadminRoleInt, $requestedInts, true) && ! in_array((int) $userId, $lockedSuperAdminIds, true)) {
                     throw ValidationException::withMessages([
-                        'assignments' => 'Peran Super Admin dikunci khusus untuk akun NPSN 121232040168 dan tidak dapat diberikan ke akun lain.',
+                        'assignments' => 'Peran Super Admin dikunci khusus untuk akun Super Admin Utama dan tidak dapat diberikan ke akun lain.',
                     ]);
                 }
             }
@@ -76,7 +77,7 @@ class SaveAdministrativeRolesAction
         DB::transaction(function () use ($assignableRoleIds, $allAdminRoleIds, $superadminRoleInt, $assignmentsByUserId): void {
             $activeUsers = User::query()
                 ->where('is_active', true)
-                ->with('roles:id')
+                ->with('roles:id,slug')
                 ->get();
 
             foreach ($activeUsers as $user) {

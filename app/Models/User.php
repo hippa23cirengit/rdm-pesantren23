@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\AccessControl\Notifications\ResetPasswordNotification;
 use Database\Factories\UserFactory;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Schema;
 
 #[Fillable(['name', 'nuptk', 'nik', 'email', 'password', 'is_active', 'is_system_superadmin'])]
 #[Hidden(['password', 'remember_token'])]
@@ -21,7 +23,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    public const DEFAULT_PASSWORD = '123456@MTspersis23';
+    public const DEFAULT_PASSWORD = 'Rdm@123456';
 
     public const SUPERADMIN_NUPTK = '121232040168';
 
@@ -122,11 +124,37 @@ class User extends Authenticatable
     }
 
     /**
-     * Tentukan apakah akun ini merupakan Super Admin Tunggal berbasis NPSN sekolah yang dikunci.
+     * Ambil kata sandi bawaan aktif dari profil lembaga atau gunakan sandi standar netral.
+     */
+    public static function resolvedDefaultPassword(): string
+    {
+        if (Schema::hasTable('school_profiles')) {
+            $configured = SchoolProfile::query()->value('default_user_password');
+            if (is_string($configured) && trim($configured) !== '') {
+                return trim($configured);
+            }
+        }
+
+        return self::DEFAULT_PASSWORD;
+    }
+
+    /**
+     * Tentukan apakah akun ini merupakan Super Admin Utama sistem yang dikunci.
      */
     public function isLockedSuperAdmin(): bool
     {
-        return $this->nuptk === self::SUPERADMIN_NUPTK;
+        if ((bool) $this->is_system_superadmin) {
+            return true;
+        }
+
+        if ($this->relationLoaded('roles')) {
+            $firstRole = $this->roles->first();
+            if ($firstRole === null || array_key_exists('slug', $firstRole->getAttributes())) {
+                return $this->roles->contains('slug', 'superadmin');
+            }
+        }
+
+        return $this->roles()->where('slug', 'superadmin')->exists();
     }
 
     /**
@@ -139,9 +167,9 @@ class User extends Authenticatable
     {
         return $query
             ->where('is_active', true)
-            ->where(static function (Builder $builder): void {
-                $builder->whereNull('nuptk')
-                    ->orWhere('nuptk', '!=', self::SUPERADMIN_NUPTK);
+            ->where('is_system_superadmin', false)
+            ->whereDoesntHave('roles', static function (Builder $roleQuery): void {
+                $roleQuery->where('slug', 'superadmin');
             });
     }
 

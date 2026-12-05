@@ -2,6 +2,7 @@
 
 namespace App\Modules\AccessControl\Http\Controllers;
 
+use App\Models\User;
 use App\Modules\AccessControl\Actions\ImportUsersAction;
 use App\Modules\AccessControl\Http\Requests\ImportUsersRequest;
 use Illuminate\Http\RedirectResponse;
@@ -17,8 +18,10 @@ class ImportUsersController
             $request->user(),
         );
 
+        $defaultPassword = User::resolvedDefaultPassword();
+
         return redirect()
             ->route('users.index')
-            ->with('status', "Impor Excel selesai: {$stats['created']} akun baru ditambahkan dan {$stats['updated']} akun diperbarui (sandi bawaan: 123456@MTspersis23).");
+            ->with('status', "Impor Excel selesai: {$stats['created']} akun baru ditambahkan dan {$stats['updated']} akun diperbarui (sandi bawaan: {$defaultPassword}).");
     }
 }
