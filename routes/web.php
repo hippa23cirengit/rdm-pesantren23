@@ -19,6 +19,7 @@ use App\Modules\Academic\Http\Controllers\SaveClassroomHomeroomsController;
 use App\Modules\Academic\Http\Controllers\SaveTeachingAssignmentsController;
 use App\Modules\Academic\Http\Controllers\ShowAcademicController;
 use App\Modules\Academic\Http\Controllers\ShowClassroomsController;
+use App\Modules\Academic\Http\Controllers\ShowPublicMediaController;
 use App\Modules\Academic\Http\Controllers\ShowSchoolProfileController;
 use App\Modules\Academic\Http\Controllers\ShowSubjectsController;
 use App\Modules\Academic\Http\Controllers\ShowTeachingAssignmentsController;
@@ -134,6 +135,9 @@ use App\Modules\Students\Http\Controllers\UpdateStudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', ShowLandingController::class)->name('landing');
+Route::get('/media/{path}', ShowPublicMediaController::class)
+    ->where('path', '(?:app-logos|print-logos)/[A-Za-z0-9._-]+')
+    ->name('public.media');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/setup', ShowSetupController::class)->name('setup.index');

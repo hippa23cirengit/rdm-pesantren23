@@ -127,11 +127,7 @@ class SchoolProfile extends Model
 
     public function resolvedAppLogoUrl(): ?string
     {
-        if (is_string($this->app_logo_path) && $this->app_logo_path !== '' && Storage::disk('public')->exists($this->app_logo_path)) {
-            return asset('storage/'.$this->app_logo_path);
-        }
-
-        return null;
+        return self::publicMediaUrl($this->app_logo_path);
     }
 
     public function resolvedLoginHelpText(): string
@@ -210,11 +206,20 @@ class SchoolProfile extends Model
             return $this->resolvedAppLogoUrl();
         }
 
-        if ($mode === 'custom' && is_string($customPath) && $customPath !== '' && Storage::disk('public')->exists($customPath)) {
-            return asset('storage/'.$customPath);
+        if ($mode === 'custom') {
+            return self::publicMediaUrl($customPath);
         }
 
         return null;
+    }
+
+    private static function publicMediaUrl(?string $path): ?string
+    {
+        if (! is_string($path) || $path === '' || ! Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return route('public.media', ['path' => $path], absolute: false);
     }
 
     /**
