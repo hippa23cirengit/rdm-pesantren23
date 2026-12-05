@@ -1,6 +1,6 @@
-# RDM Internal — MTs Persis 23
+# RDM Digital Lembaga (Jenjang VII–IX)
 
-Aplikasi **Raport Digital Madrasah (RDM)** internal untuk **MTs Persis 23**, dirancang untuk menyederhanakan alur pengelolaan nilai guru mata pelajaran, rekap wali kelas, leger nilai, hingga cetak PDF rapor dengan alur kerja yang selaras dengan standar RDM Kemenag.
+Aplikasi **Rapor Digital** berbasis web berarsitektur *white-label* untuk jenjang **MTs / SMP / Pesantren** (Kelas VII–IX), dirancang untuk menyederhanakan alur pengelolaan nilai guru mata pelajaran, Capaian Kompetensi, rekap wali kelas, leger nilai, hingga cetak PDF F4 yang bersih dan terstandar.
 
 ## Teknologi & Versi yang Digunakan
 
@@ -75,15 +75,18 @@ DB_USERNAME=root
 DB_PASSWORD=password_mariadb_anda
 ```
 
-### 4. Generate Key, Migrasi Database, dan Build Aset
+### 4. Generate Key, Migrasi Database, Link Storage, dan Build Aset
 
 ```bash
 php artisan key:generate
 php artisan migrate
+php artisan storage:link
 npm run build
 ```
 
-### 5. Menjalankan Aplikasi
+> **Catatan `storage:link`:** Wajib dijalankan agar logo lembaga dan file unggahan dari menu `/setup` maupun **Profil Lembaga** tampil pada halaman web dan PDF cetak.
+
+### 5. Menjalankan Aplikasi & Aktivasi Awal (`/setup`)
 
 - **Mode pengembangan (server Laravel + Vite watch sekaligus):**
   ```bash
@@ -94,8 +97,10 @@ npm run build
   php artisan serve
   ```
   Lalu buka `http://127.0.0.1:8000` di browser (atau gunakan Virtual Host Laragon/Nginx/Apache yang mengarah ke folder `public/`).
-- **Jika dijalankan untuk jaringan lokal sekolah (PC Server):**
-  Atur `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu jalankan web server (Nginx/Apache/Laragon atau `php artisan serve --host=0.0.0.0 --port=8000`) sesuai IP lokal server sekolah.
+- **Aktivasi Pertama Kali (`/setup`):**
+  Pada database kosong, kunjungan awal ke `/` otomatis diarahkan ke halaman **Aktivasi Awal Lembaga (`/setup`)** untuk mengisi identitas madrasah/sekolah, memilih jenis lembaga (`MTs`/`SMP`), mengunggah logo, dan membuat akun **Super Admin** utama (yang mendukung login via Email, NPSN, atau NSM). Rute `/setup` otomatis terkunci permanen setelah aktivasi selesai. Jangan jalankan `php artisan db:seed` di server produksi lembaga.
+- **Jika dijalankan untuk jaringan lokal sekolah (PC Server / VPS):**
+  Atur `APP_ENV=production` dan `APP_DEBUG=false` di `.env`, jalankan `php artisan optimize`, lalu arahkan web server (Nginx/Apache/Laragon) ke folder `public/`.
 
 ### 6. Verifikasi Kualitas & Guardrails
 
