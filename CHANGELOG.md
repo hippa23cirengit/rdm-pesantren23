@@ -2,6 +2,26 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.0.0 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.2.1...v2.0.0)
+
+> **Major Update — Arsitektur White-Label Multi-Lembaga (Jenjang VII–IX):** Menghapus seluruh identitas dan aset statis bawaan lembaga tertentu sehingga setiap madrasah atau SMP dapat memasang aplikasi di server masing-masing dengan logo, nama, istilah, Super Admin, serta aktivasi awal mandiri.
+
+### Breaking / Major Changes
+
+* **white-label:** hapus aset dan fallback `Logo PPI 23.png` beserta konstanta NPSN/email/kata sandi statis MTs Persis 23 dari login, layout, favicon, profil, pengaturan cetak, email reset, template Excel, dan nama file backup `.rdm` ([#109](https://github.com/hippa23cirengit/rdm-pesantren23/pull/109), [#111](https://github.com/hippa23cirengit/rdm-pesantren23/pull/111))
+
+### Features
+
+* **access-control:** hadirkan halaman **Aktivasi Awal Lembaga** (`/setup`) otomatis pada instalasi baru untuk mengisi profil sekolah/madrasah, memilih jenis lembaga (`MTs`/`SMP`), mengunggah logo utama, dan membuat akun Super Admin utama tanpa edit database manual ([#113](https://github.com/hippa23cirengit/rdm-pesantren23/pull/113))
+* **academic:** perluas halaman **Profil Lembaga** (`/lembaga/profil`) menjadi pusat konfigurasi white-label global (unggah/hapus logo utama, nama aplikasi web, tagline, pesan bantuan lupa sandi, jenis lembaga `MTs`/`SMP`, sebutan Lembaga/Peserta Didik/Pimpinan, dan kata sandi bawaan akun baru) ([#111](https://github.com/hippa23cirengit/rdm-pesantren23/pull/111))
+* **access-control:** ubah `User::isLockedSuperAdmin()` dan `User::scopeAssignableAsTeacher()` agar berbasis `is_system_superadmin` dan peran `superadmin`, serta jadikan `User::DEFAULT_PASSWORD` netral (`Rdm@123456`) yang dapat disesuaikan per sekolah ([#109](https://github.com/hippa23cirengit/rdm-pesantren23/pull/109))
+
+### Miscellaneous Chores
+
+* **schema:** tambahkan kolom branding white-label pada `school_profiles` dan `is_system_superadmin` pada `users` dengan *backfill* aman untuk instalasi existing ([#107](https://github.com/hippa23cirengit/rdm-pesantren23/pull/107))
+
 ## 1.2.1 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.2.0...v1.2.1)
