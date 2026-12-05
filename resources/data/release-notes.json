@@ -38,15 +38,21 @@
     {
         "version": "1.0.0",
         "date": "2026-12-04",
-        "summary": "Mapel Multi-Tingkat, SemVer, & Rilis Perdana",
+        "summary": "Rilis Perdana RDM Internal MTs Persis 23",
         "changed": [
-            "Mendukung satu master mata pelajaran lintas tingkat VII–IX dengan KKM per tingkat agar data mapel tidak menumpuk seperti Tafsir7/Tafsir8/Tafsir9 (#39, #42).",
-            "Menambahkan penggabungan otomatis mapel duplikat per tingkat saat migrasi, form multi-tingkat, impor/ekspor Excel multi-tingkat, serta backup/restore .rdm (#39, #42).",
-            "Menambahkan standar Semantic Versioning (docs/standards/versioning-dan-rilis.md), CHANGELOG.md lengkap dari v0.1.0–v1.0.0, konfigurasi config('app.version'), dan tampilan versi di aplikasi (#48, #50, #52)."
+            "Peluncuran Resmi RDM Internal MTs Persis 23 (Stabil): seluruh modul inti pengelolaan nilai dan rapor madrasah siap digunakan secara operasional penuh dari awal semester hingga cetak rapor akhir.",
+            "Keamanan Akses & Peran Berlapis: login multi-identitas (Email/NUPTK/NIK), penguncian akun Super Admin tunggal berbasis NPSN madrasah, pengelolaan peran Proktor/Admin RDM, Wali Kelas, Guru Mapel, Pembina Ekskul, serta pengalih Mode Kerja (Admin/Guru).",
+            "Master Lembaga, Kurikulum, & Siklus Tahun Pelajaran: pengelolaan Profil Madrasah lengkap (termasuk NIP Kepala Madrasah), Master Kurikulum lintas angkatan, pindah semester otomatis (carry-forward rombel, santri, dan pengampu), Buka Tahun Ajaran Baru tanpa duplikasi biodata, serta arsip rapor periode lalu.",
+            "Master Mata Pelajaran Multi-Tingkat VII–IX: satu data mata pelajaran dapat dipakai lintas kelas VII–IX dengan KKM masing-masing tingkat sehingga daftar mapel tetap rapi tanpa duplikasi per kelas.",
+            "Data Santri & Impor/Ekspor Excel: pengelolaan biodata santri, pindah rombel lintas kelas beserta pemindahan nilai/catatan, mutasi santri, serta impor dan ekspor data massal menggunakan templat Excel.",
+            "Penilaian Guru & Dashboard Terdedikasi: pengisian Nilai Harian, PAS/PAT, pengaturan bobot komponen, validasi kelengkapan nilai sebelum kirim/kunci, serta dashboard khusus guru dan wali kelas untuk memantau progres setor nilai.",
+            "Modul Wali Kelas & Ekstrakurikuler: pencatatan kehadiran (sakit, izin, alfa), kepribadian, prestasi, catatan wali kelas, serta manajemen kegiatan dan nilai ekstrakurikuler dengan pembina terdedikasi.",
+            "Cetak Rapor F4 & Pengaturan Kop/Logo Global: cetak dokumen resmi ukuran kertas F4 (Sampul, Identitas, Nilai, Rapor, Rekap 6 Semester, Lampiran, dan Legger) dengan pengaturan logo kiri/kanan, kop surat, titimangsa, dan tanda tangan terpusat.",
+            "Cadangan & Pemulihan Data Terintegrasi (.rdm): backup satu klik seluruh data madrasah ke berkas .rdm yang aman untuk pemulihan data dan pencatatan riwayat aktivitas pengguna."
         ],
         "improvements": [
-            "Memperkuat validasi penghapusan tingkat pada mapel terpakai dan pembacaan KKM sesuai tingkat rombel pada penilaian serta rapor.",
-            "Menyelaraskan seluruh tag rilis v0.1.0–v1.0.0 dan catatan rilis resmi."
+            "Menstandarkan penomoran versi aplikasi menggunakan Semantic Versioning (MAJOR.MINOR.PATCH) beserta tampilan informasi versi pada antarmuka aplikasi.",
+            "Memperkuat validasi penghapusan data berelasi, pembacaan KKM sesuai tingkat rombel pada penilaian maupun rapor, serta konsistensi tampilan antarmuka bertema resmi madrasah."
         ]
     },
     {

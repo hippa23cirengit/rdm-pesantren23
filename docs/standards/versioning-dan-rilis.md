@@ -40,7 +40,7 @@ Sebelum membuat tag rilis baru di `main`:
 2. Perbarui nilai default `'version'` di `config/app.php` ke target versi `X.Y.Z`.
 3. Perbarui [CHANGELOG.md](../../CHANGELOG.md) (catatan teknis) dan `resources/data/release-notes.json` (catatan rilis ramah pengguna yang ditampilkan di `/catatan-rilis` dan GitHub Releases).
 4. Pastikan `composer check` dan `npm run build` lulus pada branch rilis, lalu merge PR rilis ke `main`.
-5. Buat annotated Git tag, dorong ke remote, dan terbitkan GitHub Release berjudul `rdm-pesantren: vX.Y.Z` dengan blok *What's Changed*, *Improvements*, dan *Contributors* yang selaras dengan `resources/data/release-notes.json`:
+5. Buat annotated Git tag, dorong ke remote, dan terbitkan GitHub Release berjudul `rdm-pesantren: vX.Y.Z` dengan blok *What's Changed* dan *Improvements* yang selaras dengan `resources/data/release-notes.json`:
 
 ```bash
 git checkout main && git pull origin main

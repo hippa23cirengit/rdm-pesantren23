@@ -47,7 +47,9 @@ Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pad
 
 ## 1.0.0 (2026-12-04)
 
-[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v0.1.9...v1.0.0)
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/commits/v1.0.0)
+
+> **Rilis Stabil Perdana (Major Update):** Menandai kesiapan operasional penuh **RDM Internal MTs Persis 23** dengan merangkum seluruh modul inti dari fase pra-rilis `v0.1.0`–`v0.1.9` (Autentikasi multi-identitas & RBAC/Super Admin NPSN, Master Lembaga/Kurikulum/Siklus Tahun Pelajaran, Data Santri & Impor Excel, Penilaian & Dashboard Guru, Wali Kelas & Ekskul, Cetak Rapor/Legger F4 + Kop Global, serta Backup/Restore `.rdm`), disertai fitur penutup Mapel Multi-Tingkat VII–IX dan standar SemVer.
 
 ### Features
 
@@ -56,7 +58,7 @@ Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pad
 ### Miscellaneous Chores
 
 * **schema:** tambahkan tabel `subject_grade_levels` dan model `SubjectGradeLevel` beserta penggabungan otomatis mapel lama per tingkat saat migrasi ([#39](https://github.com/hippa23cirengit/rdm-pesantren23/pull/39))
-* **release:** tambahkan standar Semantic Versioning, `CHANGELOG.md` dari `v0.1.0`–`v1.0.0`, konfigurasi `config('app.version')`, serta tampilan versi di sidebar dan halaman login ([#48](https://github.com/hippa23cirengit/rdm-pesantren23/pull/48), [#50](https://github.com/hippa23cirengit/rdm-pesantren23/pull/50))
+* **release:** tambahkan standar Semantic Versioning, `CHANGELOG.md` dari `v0.1.0`–`v1.0.0`, konfigurasi `config('app.version')`, serta tampilan versi di sidebar dan halaman login ([#48](https://github.com/hippa23cirengit/rdm-pesantren23/pull/48), [#50](https://github.com/hippa23cirengit/rdm-pesantren23/pull/50), [#52](https://github.com/hippa23cirengit/rdm-pesantren23/pull/52))
 
 ## 0.1.9 (2026-12-04)
 
