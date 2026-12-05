@@ -2,6 +2,25 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 1.2.1 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.2.0...v1.2.1)
+
+### Bug Fixes
+
+* **access-control:** panggil sinkronisasi peran periode akademik (`SyncPeriodAcademicRolesAction`) dan pembina ekstrakurikuler otomatis setelah `RestoreBackupAction` memulihkan file cadangan `.rdm` ([#98](https://github.com/hippa23cirengit/rdm-pesantren23/pull/98))
+* **report-cards:** terapkan otorisasi berbasis `ClassroomPolicy` (`exportReportCards`, `viewLedger`) dan `AuthorizeReportCardPrintAction` pada seluruh rute cetak PDF serta ekspor Excel agar wali kelas hanya mengakses kelas binaannya, dan saring daftar rombel/periode arsip sesuai hak akses pengguna ([#101](https://github.com/hippa23cirengit/rdm-pesantren23/pull/101))
+* **ui:** hapus tampilan blok `Kontributor:` dan field `contributors` dari `/catatan-rilis`, `ReleaseNotesQuery`, dan `release-notes.json` ([#90](https://github.com/hippa23cirengit/rdm-pesantren23/pull/90))
+
+### Features & Enhancements
+
+* **access-control:** hadirkan halaman **Ubah Kata Sandi** mandiri (`/profil/kata-sandi`) pada menu dropdown profil seluruh pengguna yang sedang login lengkap dengan validasi sandi lama dan log aktivitas ([#103](https://github.com/hippa23cirengit/rdm-pesantren23/pull/103))
+* **ui:** tampilkan badge jenis pembaruan SemVer (`Major Update`, `Minor Update`, `Patch`, `Pra-Rilis`) otomatis dan batasi riwayat arsip pada `/catatan-rilis` maksimal 5 versi terakhir ([#92](https://github.com/hippa23cirengit/rdm-pesantren23/pull/92), [#96](https://github.com/hippa23cirengit/rdm-pesantren23/pull/96))
+
+### Documentation
+
+* **release:** sempurnakan narasi rilis perdana `v1.0.0` (Major Update) pada `resources/data/release-notes.json`, `CHANGELOG.md`, dan GitHub Release `v1.0.0`, serta selaraskan format seluruh GitHub Releases ([#94](https://github.com/hippa23cirengit/rdm-pesantren23/pull/94))
+
 ## 1.2.0 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.1.0...v1.2.0)
