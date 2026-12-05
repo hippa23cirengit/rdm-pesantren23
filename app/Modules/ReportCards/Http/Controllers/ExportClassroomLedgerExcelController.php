@@ -6,12 +6,15 @@ use App\Modules\Academic\Models\Classroom;
 use App\Modules\ReportCards\Queries\ReportCardsQuery;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportClassroomLedgerExcelController
 {
     public function __invoke(Request $request, Classroom $classroom, ReportCardsQuery $query): StreamedResponse
     {
+        Gate::authorize('viewLedger', $classroom);
+
         $data = $query->get($request->user(), $classroom->id);
         $filename = 'Leger-'.preg_replace('/[^A-Za-z0-9_-]+/', '-', $classroom->name).'.xlsx';
 

@@ -80,6 +80,10 @@ class ReportCardsQuery
             ->orderBy('name')
             ->get();
 
+        if ($user !== null && ! $this->hasSchoolWideReportAccess($user)) {
+            $classrooms = $classrooms->where('homeroom_teacher_id', $user->id)->values();
+        }
+
         $gradeLevels = $classrooms->pluck('grade_level')->unique()->values();
         $requestedClassroom = $classroomId !== null ? $classrooms->firstWhere('id', $classroomId) : null;
         $homeroomClassroom = $user !== null ? $classrooms->firstWhere('homeroom_teacher_id', $user->id) : null;
@@ -605,5 +609,16 @@ class ReportCardsQuery
         }
 
         return "Perlu bimbingan dan pendampingan lebih lanjut untuk mencapai ketuntasan pada {$subjectName}.";
+    }
+
+    private function hasSchoolWideReportAccess(User $user): bool
+    {
+        if ($user->can('academic.settings.manage') || $user->can('access_control.users.manage')) {
+            return true;
+        }
+
+        return ! $user->can('homeroom.attendance.manage')
+            && ! $user->can('homeroom.notes.edit')
+            && ! $user->can('report_cards.pdf.export');
     }
 }
