@@ -28,9 +28,14 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee('Minor Update')
         ->assertSee('Major Update')
         ->assertSee('Pra-Rilis')
+        ->assertSee('Riwayat Pembaruan Sebelumnya (5 Versi Terakhir)')
         ->assertDontSee('Kontributor:')
         ->assertSee('1.0.0')
-        ->assertSee('0.1.0');
+        ->assertDontSee('Inisialisasi Fondasi & Tata Kelola Proyek');
+
+    $releaseData = app(ReleaseNotesQuery::class)->get();
+    expect($releaseData['previousReleases'])->toHaveCount(ReleaseNotesQuery::PREVIOUS_RELEASES_LIMIT)
+        ->and($releaseData['hiddenPreviousCount'])->toBeGreaterThan(0);
 
     $this->actingAs($proktor)
         ->get(route('dashboard'))
