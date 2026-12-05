@@ -2,6 +2,15 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.0.1 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v2.0.0...v2.0.1)
+
+### Bug Fixes & Enhancements
+
+* **access-control:** arahkan kunjungan awal (`/`, `/masuk`) otomatis langsung ke halaman **Aktivasi Awal Lembaga** (`/setup`) ketika database instalasi masih kosong tanpa data, hilangkan tampilan form login saat belum aktif, serta kunci `/setup` secara permanen begitu ada minimal satu akun, profil sekolah, atau periode akademik ([#119](https://github.com/hippa23cirengit/rdm-pesantren23/pull/119))
+* **ui:** perapihan posisi dan tampilan tombol aktivasi setup awal lembaga ([#116](https://github.com/hippa23cirengit/rdm-pesantren23/pull/116))
+
 ## 2.0.0 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.2.1...v2.0.0)
