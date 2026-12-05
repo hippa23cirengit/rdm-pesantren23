@@ -3,8 +3,8 @@
 namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Shared\Support\PublicUploadHelper;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 
 class UpdateSchoolProfileAction
 {
@@ -38,14 +38,14 @@ class UpdateSchoolProfileAction
 
         $currentLogoPath = $profile?->app_logo_path;
         if ((bool) ($data['remove_app_logo'] ?? false)) {
-            $this->deleteStoredLogo($currentLogoPath);
+            PublicUploadHelper::delete($currentLogoPath);
             $attributes['app_logo_path'] = null;
         } elseif ($appLogoFile !== null) {
-            $newLogoPath = Storage::disk('public')->putFile('app-logos', $appLogoFile);
+            $newLogoPath = PublicUploadHelper::store('app-logos', $appLogoFile);
             if ($currentLogoPath !== null && $currentLogoPath !== $newLogoPath) {
-                $this->deleteStoredLogo($currentLogoPath);
+                PublicUploadHelper::delete($currentLogoPath);
             }
-            $attributes['app_logo_path'] = $newLogoPath ?: null;
+            $attributes['app_logo_path'] = $newLogoPath;
         }
 
         if ($profile === null) {
@@ -64,13 +64,6 @@ class UpdateSchoolProfileAction
         $profile->update($attributes);
 
         return $profile;
-    }
-
-    private function deleteStoredLogo(?string $path): void
-    {
-        if (is_string($path) && $path !== '' && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
     }
 
     private static function nullableTrim(mixed $value): ?string

@@ -7,12 +7,12 @@ use App\Modules\Academic\Models\Curriculum;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\AccessControl\Support\InitialSetupState;
+use App\Shared\Support\PublicUploadHelper;
 use Database\Seeders\AccessControlSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -34,7 +34,7 @@ class CompleteInitialSetupAction
         }
 
         $logoPath = $appLogoFile !== null
-            ? (Storage::disk('public')->putFile('app-logos', $appLogoFile) ?: null)
+            ? PublicUploadHelper::store('app-logos', $appLogoFile)
             : null;
 
         return DB::transaction(function () use ($data, $logoPath): User {
