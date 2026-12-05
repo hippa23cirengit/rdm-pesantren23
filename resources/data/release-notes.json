@@ -1,5 +1,19 @@
 [
     {
+        "version": "1.2.1",
+        "date": "2026-12-05",
+        "summary": "Ubah Kata Sandi Mandiri, Pengamanan Cetak Rapor, & Sinkronisasi Role Restore",
+        "changed": [
+            "Menghadirkan halaman Ubah Kata Sandi mandiri (/profil/kata-sandi) pada menu profil seluruh pengguna (Guru, Wali Kelas, Proktor, Mudir, hingga Super Admin) tanpa bergantung pada server email (#100, #103).",
+            "Membatasi akses halaman dan cetak rapor/leger (/rapor, /rapor/arsip, serta PDF dan Excel) khusus untuk kelas binaan masing-masing bagi Wali Kelas, sementara Admin/Proktor tetap memiliki akses penuh dan Mudir tetap dapat melihat leger seluruh kelas (#99, #101).",
+            "Menambahkan sinkronisasi peran guru mapel, wali kelas, dan pembina ekstrakurikuler secara otomatis sesudah memulihkan cadangan .rdm (#97, #98)."
+        ],
+        "improvements": [
+            "Menambahkan badge jenis rilis otomatis (Major Update, Minor Update, Patch, Pra-Rilis) serta membatasi tampilan riwayat pembaruan pada /catatan-rilis maksimal 5 versi terakhir agar tetap ringkas (#91, #92, #95, #96).",
+            "Menghapus blok Kontributor pada halaman Catatan Rilis (#89, #90) dan menyempurnakan narasi rilis perdana Major Update v1.0.0 (#93, #94)."
+        ]
+    },
+    {
         "version": "1.2.0",
         "date": "2026-12-05",
         "summary": "Arsip Rapor Khusus, Nilai Sumatif ala RDM, Ekskul Massal, & Modal Konfirmasi Global",
