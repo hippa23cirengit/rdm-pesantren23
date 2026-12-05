@@ -16,8 +16,8 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Schema;
 
-#[Fillable(['name', 'nuptk', 'nik', 'email', 'password', 'is_active', 'is_system_superadmin'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'nuptk', 'nik', 'email', 'password', 'encrypted_password', 'is_active', 'is_system_superadmin'])]
+#[Hidden(['password', 'encrypted_password', 'remember_token'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -44,6 +44,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'encrypted_password' => 'encrypted',
             'is_active' => 'boolean',
             'is_system_superadmin' => 'boolean',
         ];
