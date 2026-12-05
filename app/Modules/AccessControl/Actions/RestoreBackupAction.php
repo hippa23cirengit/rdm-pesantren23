@@ -3,6 +3,9 @@
 namespace App\Modules\AccessControl\Actions;
 
 use App\Models\User;
+use App\Modules\Academic\Actions\SyncPeriodAcademicRolesAction;
+use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\Homeroom\Actions\SaveExtracurricularAction;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
@@ -45,7 +48,11 @@ class RestoreBackupAction
         'extracurriculars' => 'coordinator_id',
     ];
 
-    public function __construct(private readonly RecordActivityAction $activity) {}
+    public function __construct(
+        private readonly RecordActivityAction $activity,
+        private readonly SyncPeriodAcademicRolesAction $syncPeriodRoles,
+        private readonly SaveExtracurricularAction $saveExtracurricular,
+    ) {}
 
     /**
      * Pulihkan data domain dari isi JSON file `.rdm`.
@@ -93,6 +100,13 @@ class RestoreBackupAction
                 }
             });
         });
+
+        $activePeriod = AcademicPeriod::active();
+        if ($activePeriod !== null) {
+            $this->syncPeriodRoles->execute($activePeriod);
+        }
+
+        $this->saveExtracurricular->syncCoordinatorRoles();
 
         $this->activity->execute(
             $actor,
