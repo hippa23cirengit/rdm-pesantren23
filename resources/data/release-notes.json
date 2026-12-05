@@ -1,5 +1,20 @@
 [
     {
+        "version": "2.0.0",
+        "date": "2026-12-05",
+        "summary": "Arsitektur White-Label Multi-Lembaga & Aktivasi Awal Mandiri",
+        "changed": [
+            "Menghadirkan arsitektur white-label penuh untuk jenjang kelas VII–IX (MTs/SMP/Pesantren): seluruh nama aplikasi, slogan halaman masuk, logo utama, ikon tab browser (favicon), pesan bantuan lupa kata sandi, dan kop bawaan kini terhubung terpusat ke Profil Lembaga (#108, #111).",
+            "Menghapus logo dan identitas statis sekolah bawaan sebelumnya; sebelum logo sekolah diunggah, tampilan web memakai lambang pendidikan netral yang bersih dan kop rapor tetap rapi (#108, #111).",
+            "Menambahkan halaman Aktivasi Awal Lembaga (/setup) satu kali pakai untuk instalasi baru agar sekolah dapat langsung mengisi identitas lembaga, mengunggah logo, dan membuat akun Super Admin utama menggunakan NPSN dan email sendiri tanpa edit database manual (#106, #109, #110, #113).",
+            "Menambahkan pengaturan istilah lembaga (Madrasah/Sekolah, Santri/Siswa, Kepala Madrasah/Kepala Sekolah/Mudir) serta opsi kata sandi bawaan akun guru baru yang dapat disesuaikan per sekolah (#105, #107, #108, #111)."
+        ],
+        "improvements": [
+            "Menyesuaikan judul template impor Excel (Guru, Siswa/Santri, Mapel), subjek email atur ulang kata sandi, dan penamaan otomatis berkas cadangan .rdm mengikuti identitas lembaga aktif (#111).",
+            "Menjaga kompatibilitas penuh upgrade database instalasi lama melalui migrasi backfill otomatis tanpa mengganggu data berjalan (#107)."
+        ]
+    },
+    {
         "version": "1.2.1",
         "date": "2026-12-05",
         "summary": "Ubah Kata Sandi Mandiri, Pengamanan Cetak Rapor, & Sinkronisasi Role Restore",
