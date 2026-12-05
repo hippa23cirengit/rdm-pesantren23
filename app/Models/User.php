@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\AccessControl\Notifications\ResetPasswordNotification;
+use App\Modules\Homeroom\Models\Extracurricular;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -105,10 +106,16 @@ class User extends Authenticatable
             return $this->cachedPermissionSlugs;
         }
 
-        $this->cachedPermissionSlugs = $this->roles()
+        $slugs = $this->roles()
             ->with('permissions:id,slug')
             ->get()
-            ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'))
+            ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'));
+
+        if (Schema::hasTable('extracurriculars') && Extracurricular::query()->where('coordinator_id', $this->id)->exists()) {
+            $slugs->push('homeroom.extracurricular.manage');
+        }
+
+        $this->cachedPermissionSlugs = $slugs
             ->unique()
             ->values()
             ->all();

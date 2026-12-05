@@ -3,6 +3,7 @@
 namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\AcademicPeriod;
+use App\Modules\Academic\Models\SchoolProfile;
 use Illuminate\Validation\ValidationException;
 
 class StoreMasterAcademicYearAction
@@ -50,7 +51,7 @@ class StoreMasterAcademicYearAction
             'academic_year' => $academicYear,
             'semester' => $semester,
             'is_active' => false,
-            'report_place' => $activePeriod?->report_place ?? 'Bandung',
+            'report_place' => SchoolProfile::current()->resolvePrintReportPlace($activePeriod),
             'top_rank_limit' => $activePeriod?->top_rank_limit ?? 5,
             'default_weight_nh' => $activePeriod?->default_weight_nh ?? 70,
             'default_weight_pts' => $activePeriod?->default_weight_pts ?? 0,

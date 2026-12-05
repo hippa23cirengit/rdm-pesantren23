@@ -44,7 +44,7 @@
     @php
         $kopLines = $school->resolvedKopLines();
         $formattedDate = $activePeriod?->report_date?->locale('id')->translatedFormat('d F Y') ?? now()->locale('id')->translatedFormat('d F Y');
-        $reportPlace = $activePeriod?->report_place ?? 'Bandung';
+        $reportPlace = $school->resolvePrintReportPlace($activePeriod);
         $idPrefix = $school->printSetting('print_id_prefix');
 
         $sortedLedgerRows = $ledgerRows

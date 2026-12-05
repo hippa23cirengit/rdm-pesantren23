@@ -96,6 +96,14 @@ class AccessControlSeeder extends Seeder
                 ],
             ],
             [
+                'slug' => 'pembina_ekskul',
+                'name' => 'Pembina Ekstrakurikuler',
+                'description' => 'Mengelola daftar peserta dan nilai ekstrakurikuler binaan.',
+                'permissions' => [
+                    'homeroom.extracurricular.manage',
+                ],
+            ],
+            [
                 'slug' => 'mudir',
                 'name' => 'Mudir / Kepala Madrasah',
                 'description' => 'Memantau progres pengisian nilai dan melihat rekap leger kelas.',

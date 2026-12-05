@@ -153,7 +153,7 @@
 
                 <x-ui.card title="Titimangsa & Label Tanda Tangan" subtitle="Pilih tanggal pembagian rapor melalui kalender dan sesuaikan label jabatan pada seluruh lembar cetak" icon="calendar">
                     <div class="grid gap-3 md:grid-cols-2">
-                        <x-ui.input label="Tempat Cetak (Titimangsa)" name="report_place" :value="old('report_place', $activePeriod->report_place ?? 'Bandung')" required />
+                        <x-ui.input label="Tempat Cetak (Titimangsa)" name="report_place" :value="old('report_place', $school->resolvePrintReportPlace($activePeriod))" required />
                         <x-ui.input label="Tanggal Pembagian Rapor" name="report_date" type="date" :value="old('report_date', $activePeriod->report_date?->format('Y-m-d'))" hint="Otomatis diformat tanggal Indonesia (contoh: 19 Desember 2026)" />
                         <x-ui.input label="Teks Pengantar TTD Pimpinan" name="print_sign_intro" :value="old('print_sign_intro', $school->printSetting('print_sign_intro'))" placeholder="Mengetahui" />
                         <x-ui.input label="Label Jabatan Pimpinan" name="print_headmaster_label" :value="old('print_headmaster_label', $school->printSetting('print_headmaster_label'))" placeholder="Kepala Madrasah" />

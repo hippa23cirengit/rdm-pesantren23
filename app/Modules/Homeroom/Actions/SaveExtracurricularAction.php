@@ -3,6 +3,7 @@
 namespace App\Modules\Homeroom\Actions;
 
 use App\Models\User;
+use App\Modules\AccessControl\Models\Permission;
 use App\Modules\AccessControl\Models\Role;
 use App\Modules\Homeroom\Models\Extracurricular;
 use Illuminate\Support\Facades\DB;
@@ -37,10 +38,22 @@ class SaveExtracurricularAction
 
     public function syncCoordinatorRoles(): void
     {
-        $role = Role::query()->where('slug', 'pembina_ekskul')->first();
-        if ($role === null) {
-            return;
-        }
+        $role = Role::query()->firstOrCreate(
+            ['slug' => 'pembina_ekskul'],
+            [
+                'name' => 'Pembina Ekstrakurikuler',
+                'description' => 'Mengelola daftar peserta dan nilai ekstrakurikuler binaan.',
+            ],
+        );
+
+        $permission = Permission::query()->firstOrCreate(
+            ['slug' => 'homeroom.extracurricular.manage'],
+            [
+                'name' => 'Kelola Ekstrakurikuler & Kepribadian',
+                'module' => 'Homeroom',
+            ],
+        );
+        $role->permissions()->syncWithoutDetaching([$permission->id]);
 
         $previousUserIds = $role->users()->pluck('users.id')->map(static fn ($id): int => (int) $id)->all();
         $coordinatorIds = Extracurricular::query()

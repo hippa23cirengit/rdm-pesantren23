@@ -3,8 +3,17 @@
         @if ($activeAssignment !== null)
             @php
                 $queryParams = ['mapel' => $activeAssignment->subject?->code, 'kelas' => $activeAssignment->classroom?->name];
-                $defaultKkm = $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) ?? 75;
+                $defaultKkm = (int) ($activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) ?? 75);
                 $nextTpNumber = ((int) ($assessments->max('sort_order') ?? 0)) + 1;
+                $storeUrl = route('grading.sumatif.assessments.store', $activeAssignment);
+
+                $kktp = max(1, min(98, $defaultKkm));
+                $cukupWidth = max(1, (int) floor((100 - $kktp + 1) / 3));
+                $cukupMax = min(98, $kktp + $cukupWidth - 1);
+                $baikMin = $cukupMax + 1;
+                $baikWidth = max(1, (int) round(max(2, 100 - $cukupMax) / 2));
+                $baikMax = min(99, $baikMin + $baikWidth - 1);
+                $sangatBaikMin = $baikMax + 1;
 
                 $assessmentsPayload = $assessments->map(static function ($assessment) use ($activeAssignment, $rows, $defaultKkm): array {
                     $scoresMap = [];
@@ -25,112 +34,19 @@
                     ];
                 })->keyBy('id');
 
-                $emptyScoresMap = $rows->mapWithKeys(static fn (array $row): array => [(string) $row['student']->id => ''])->all();
+                $sumatifConfig = [
+                    'storeUrl' => $storeUrl,
+                    'defaultKkm' => $defaultKkm,
+                    'nextTpNumber' => $nextTpNumber,
+                    'assessmentsById' => $assessmentsPayload,
+                ];
             @endphp
 
             @include('grading.partials.context-tabs', ['section' => 'penilaian'])
 
-            <div
-                x-data="{
-                    storeUrl: @js(route('grading.sumatif.assessments.store', $activeAssignment)),
-                    defaultKkm: @js($defaultKkm),
-                    nextTpNumber: @js($nextTpNumber),
-                    emptyScores: @js($emptyScoresMap),
-                    assessmentsById: @js($assessmentsPayload),
-                    studentIds: @js($rows->map(static fn (array $row): string => (string) $row['student']->id)->values()->all()),
-                    studentSearchMap: @js($rows->mapWithKeys(static fn (array $row): array => [(string) $row['student']->id => mb_strtolower(($row['student']->nisn ?? $row['student']->nis ?? '') . ' ' . $row['student']->name)])->all()),
-                    isEditing: false,
-                    editingTitle: '',
-                    formAction: @js(route('grading.sumatif.assessments.store', $activeAssignment)),
-                    tpNumber: @js($nextTpNumber),
-                    materialSummary: '',
-                    thresholdScore: @js($defaultKkm),
-                    bulkScore: '',
-                    search: '',
-                    scores: { ...@js($emptyScoresMap) },
-                    openCreate() {
-                        this.isEditing = false;
-                        this.editingTitle = '';
-                        this.formAction = this.storeUrl;
-                        this.tpNumber = this.nextTpNumber;
-                        this.materialSummary = '';
-                        this.thresholdScore = this.defaultKkm;
-                        this.bulkScore = '';
-                        this.search = '';
-                        this.scores = { ...this.emptyScores };
-                        document.getElementById('modal-tambah-nh').showModal();
-                    },
-                    openEdit(id) {
-                        const item = this.assessmentsById[id];
-                        if (!item) return;
-                        this.isEditing = true;
-                        this.editingTitle = item.title;
-                        this.formAction = item.update_url;
-                        this.tpNumber = item.tp_number;
-                        this.materialSummary = item.material_summary;
-                        this.thresholdScore = item.threshold_score;
-                        this.bulkScore = '';
-                        this.search = '';
-                        this.scores = { ...this.emptyScores, ...item.scores };
-                        document.getElementById('modal-tambah-nh').showModal();
-                    },
-                    get intervals() {
-                        const raw = parseInt(this.thresholdScore, 10);
-                        const kktp = isNaN(raw) ? this.defaultKkm : Math.max(1, Math.min(98, raw));
-                        const totalPassed = 100 - kktp + 1;
-                        const cukupWidth = Math.max(1, Math.floor(totalPassed / 3));
-                        const cukupMax = Math.min(98, kktp + cukupWidth - 1);
-                        const baikMin = cukupMax + 1;
-                        const remaining = Math.max(2, 100 - cukupMax);
-                        const baikWidth = Math.max(1, Math.round(remaining / 2));
-                        const baikMax = Math.min(99, baikMin + baikWidth - 1);
-                        const sangatBaikMin = baikMax + 1;
-                        return {
-                            belumMax: kktp - 1,
-                            cukupMin: kktp,
-                            cukupMax,
-                            baikMin,
-                            baikMax,
-                            sangatBaikMin,
-                        };
-                    },
-                    matchesStudent(studentId) {
-                        const q = this.search.trim().toLowerCase();
-                        if (q === '') return true;
-                        return (this.studentSearchMap[studentId] || '').includes(q);
-                    },
-                    applyBulkScore() {
-                        const raw = String(this.bulkScore ?? '').trim();
-                        if (raw === '') return;
-                        const num = parseInt(raw, 10);
-                        if (isNaN(num) || num < 0 || num > 100) return;
-                        this.studentIds.forEach((sid) => {
-                            if (this.matchesStudent(sid)) {
-                                this.scores[sid] = String(num);
-                            }
-                        });
-                    },
-                    achievementLabel(raw) {
-                        if (raw === '' || raw === null || raw === undefined) return '—';
-                        const val = parseInt(raw, 10);
-                        if (isNaN(val)) return '—';
-                        const iv = this.intervals;
-                        if (val <= iv.belumMax) return 'Belum Tercapai';
-                        if (val <= iv.cukupMax) return 'Cukup';
-                        if (val <= iv.baikMax) return 'Baik';
-                        return 'Sangat Baik';
-                    },
-                    achievementBadgeClass(raw) {
-                        const label = this.achievementLabel(raw);
-                        if (label === 'Belum Tercapai') return 'badge-error';
-                        if (label === 'Cukup') return 'badge-warning';
-                        if (label === 'Baik') return 'badge-info';
-                        if (label === 'Sangat Baik') return 'badge-success';
-                        return 'badge-ghost';
-                    }
-                }"
-                class="space-y-4"
-            >
+            <div class="space-y-4" data-sumatif-root>
+                <script type="application/json" data-sumatif-config>@json($sumatifConfig)</script>
+
                 <x-ui.card :title="'Nilai Sumatif / Harian — ' . $activeAssignment->subject?->name . ' (' . $activeAssignment->classroom?->name . ')'" subtitle="Input nilai per TP / Lingkup Materi sebelum dirata-rata menjadi RPH" icon="edit">
                     <x-slot:actions>
                         <x-ui.button :href="route('grading.index', $queryParams)" variant="ghost" size="sm" icon="arrow_left">
@@ -157,7 +73,14 @@
                                     </x-ui.button>
                                 </li>
                             </x-ui.dropdown>
-                            <x-ui.button type="button" variant="primary" size="sm" icon="plus" x-on:click="openCreate()">
+                            <x-ui.button
+                                type="button"
+                                variant="primary"
+                                size="sm"
+                                icon="plus"
+                                data-sumatif-open-create
+                                onclick="document.getElementById('modal-tambah-nh').showModal()"
+                            >
                                 Tambah Nilai
                             </x-ui.button>
                         @else
@@ -193,7 +116,7 @@
                                                             class="btn-square h-6 w-6 min-h-0 px-0 text-primary"
                                                             title="Ubah {{ $assessment->title }}"
                                                             aria-label="Ubah {{ $assessment->title }}"
-                                                            x-on:click="openEdit({{ $assessment->id }})"
+                                                            data-sumatif-open-edit="{{ $assessment->id }}"
                                                         >
                                                             <x-ui.icon name="edit" class="h-3.5 w-3.5" />
                                                         </x-ui.button>
@@ -282,13 +205,13 @@
                 </x-ui.card>
 
                 <x-ui.modal id="modal-tambah-nh" title="Tambah Nilai" maxWidth="4xl">
-                    <form method="POST" x-bind:action="formAction" class="space-y-3">
+                    <form method="POST" action="{{ $storeUrl }}" data-sumatif-form class="space-y-3">
                         @csrf
-                        <x-ui.input type="hidden" name="_method" value="PUT" x-bind:disabled="!isEditing" />
+                        <x-ui.input type="hidden" name="_method" value="PUT" disabled data-sumatif-method-put />
 
-                        <div x-cloak x-show="isEditing" class="flex items-center gap-2">
+                        <div data-sumatif-edit-badge class="hidden flex items-center gap-2">
                             <x-ui.badge variant="info" size="xs">
-                                <span x-text="'Mode Ubah — ' + editingTitle"></span>
+                                <span data-sumatif-edit-title>Mode Ubah</span>
                             </x-ui.badge>
                         </div>
 
@@ -303,12 +226,13 @@
                                             size="sm"
                                             min="1"
                                             max="99"
-                                            x-model="tpNumber"
+                                            :value="$nextTpNumber"
+                                            data-sumatif-tp-number
                                             required
                                         />
                                     </div>
                                     <x-ui.badge variant="neutral" size="xs">
-                                        <span x-text="'Kolom: TP ' + (tpNumber || 1)"></span>
+                                        <span data-sumatif-tp-badge>Kolom: TP {{ $nextTpNumber }}</span>
                                     </x-ui.badge>
                                 </div>
 
@@ -316,7 +240,7 @@
                                     label="Ringkasan TP/Lingkup Materi"
                                     name="material_summary"
                                     rows="3"
-                                    x-model="materialSummary"
+                                    data-sumatif-summary
                                     placeholder="Contoh: kondisi bangsa arab sebelum adanya islam"
                                 />
                             </div>
@@ -331,7 +255,8 @@
                                             size="xs"
                                             min="1"
                                             max="98"
-                                            x-model.number="thresholdScore"
+                                            :value="$defaultKkm"
+                                            data-sumatif-threshold
                                         />
                                     </div>
                                 </div>
@@ -340,19 +265,19 @@
                                     <p class="text-[11px] font-semibold uppercase tracking-wide text-base-content/60">Interval</p>
                                     <div class="flex items-center justify-between gap-3 whitespace-nowrap">
                                         <span class="font-semibold text-error">Belum Tercapai</span>
-                                        <span class="font-mono font-semibold tabular-nums" x-text="'0 - ' + intervals.belumMax">0 - 74</span>
+                                        <span class="font-mono font-semibold tabular-nums" data-sumatif-iv-belum>0 - {{ $kktp - 1 }}</span>
                                     </div>
                                     <div class="flex items-center justify-between gap-3 whitespace-nowrap">
                                         <span class="font-semibold text-warning">Cukup</span>
-                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.cukupMin + ' - ' + intervals.cukupMax">75 - 82</span>
+                                        <span class="font-mono font-semibold tabular-nums" data-sumatif-iv-cukup>{{ $kktp }} - {{ $cukupMax }}</span>
                                     </div>
                                     <div class="flex items-center justify-between gap-3 whitespace-nowrap">
                                         <span class="font-semibold text-info">Baik</span>
-                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.baikMin + ' - ' + intervals.baikMax">83 - 91</span>
+                                        <span class="font-mono font-semibold tabular-nums" data-sumatif-iv-baik>{{ $baikMin }} - {{ $baikMax }}</span>
                                     </div>
                                     <div class="flex items-center justify-between gap-3 whitespace-nowrap">
                                         <span class="font-semibold text-success">Sangat Baik</span>
-                                        <span class="font-mono font-semibold tabular-nums" x-text="intervals.sangatBaikMin + ' - 100'">92 - 100</span>
+                                        <span class="font-mono font-semibold tabular-nums" data-sumatif-iv-sangat>{{ $sangatBaikMin }} - 100</span>
                                     </div>
                                 </div>
                             </div>
@@ -367,8 +292,7 @@
                                 <div class="w-52">
                                     <x-ui.input
                                         size="xs"
-                                        x-model="search"
-                                        x-on:keydown.enter.prevent
+                                        data-sumatif-search
                                         placeholder="NISN atau nama santri..."
                                     />
                                 </div>
@@ -396,9 +320,7 @@
                                                         size="xs"
                                                         class="px-1 text-center font-mono tabular-nums"
                                                         placeholder="00"
-                                                        x-model="bulkScore"
-                                                        x-on:input="bulkScore = String(bulkScore).replace(/[^0-9]/g, '').slice(0, 3); applyBulkScore()"
-                                                        x-on:keydown.enter.prevent
+                                                        data-sumatif-bulk
                                                     />
                                                 </div>
                                             </div>
@@ -409,7 +331,8 @@
                                 <tbody>
                                     @forelse ($rows as $row)
                                         @php($sid = (string) $row['student']->id)
-                                        <tr x-show="matchesStudent('{{ $sid }}')">
+                                        @php($searchIndex = mb_strtolower(($row['student']->nisn ?? $row['student']->nis ?? '') . ' ' . $row['student']->name))
+                                        <tr data-sumatif-student-row data-student-id="{{ $sid }}" data-student-search="{{ $searchIndex }}">
                                             <td class="text-center tabular-nums">{{ $row['no'] }}</td>
                                             <td class="whitespace-nowrap font-mono text-xs tabular-nums">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</td>
                                             <td class="font-medium">{{ $row['student']->name }}</td>
@@ -426,17 +349,12 @@
                                                         size="xs"
                                                         class="px-1 text-center font-mono tabular-nums"
                                                         placeholder="0 - 100"
-                                                        x-model="scores['{{ $sid }}']"
-                                                        x-on:input="scores['{{ $sid }}'] = String(scores['{{ $sid }}'] ?? '').replace(/[^0-9]/g, '').slice(0, 3)"
+                                                        data-sumatif-score-input
                                                     />
                                                 </div>
                                             </td>
                                             <td class="whitespace-nowrap">
-                                                <span
-                                                    class="badge badge-xs font-medium"
-                                                    x-bind:class="achievementBadgeClass(scores['{{ $sid }}'])"
-                                                    x-text="achievementLabel(scores['{{ $sid }}'])"
-                                                >—</span>
+                                                <span class="badge badge-xs badge-ghost font-medium" data-sumatif-badge>—</span>
                                             </td>
                                         </tr>
                                     @empty
@@ -478,6 +396,250 @@
                     </div>
                 </form>
             </x-ui.modal>
+
+            <script>
+                (function () {
+                    function initSumatifPage() {
+                        var root = document.querySelector('[data-sumatif-root]');
+                        if (!root || root.dataset.sumatifBound === '1') {
+                            return;
+                        }
+                        root.dataset.sumatifBound = '1';
+
+                        var configEl = root.querySelector('[data-sumatif-config]');
+                        var config = configEl ? JSON.parse(configEl.textContent || '{}') : {};
+                        var modal = document.getElementById('modal-tambah-nh');
+                        var form = root.querySelector('[data-sumatif-form]');
+                        var methodPutInput = root.querySelector('[data-sumatif-method-put]');
+                        var editBadge = root.querySelector('[data-sumatif-edit-badge]');
+                        var editTitle = root.querySelector('[data-sumatif-edit-title]');
+                        var tpInput = root.querySelector('[data-sumatif-tp-number]');
+                        var tpBadge = root.querySelector('[data-sumatif-tp-badge]');
+                        var summaryInput = root.querySelector('[data-sumatif-summary]');
+                        var thresholdInput = root.querySelector('[data-sumatif-threshold]');
+                        var searchInput = root.querySelector('[data-sumatif-search]');
+                        var bulkInput = root.querySelector('[data-sumatif-bulk]');
+
+                        var ivBelum = root.querySelector('[data-sumatif-iv-belum]');
+                        var ivCukup = root.querySelector('[data-sumatif-iv-cukup]');
+                        var ivBaik = root.querySelector('[data-sumatif-iv-baik]');
+                        var ivSangat = root.querySelector('[data-sumatif-iv-sangat]');
+
+                        var studentRows = Array.prototype.slice.call(root.querySelectorAll('[data-sumatif-student-row]'));
+
+                        function computeIntervals() {
+                            var raw = parseInt(thresholdInput ? thresholdInput.value : '', 10);
+                            var kktp = isNaN(raw) ? (config.defaultKkm || 75) : Math.max(1, Math.min(98, raw));
+                            var totalPassed = 100 - kktp + 1;
+                            var cukupWidth = Math.max(1, Math.floor(totalPassed / 3));
+                            var cukupMax = Math.min(98, kktp + cukupWidth - 1);
+                            var baikMin = cukupMax + 1;
+                            var remaining = Math.max(2, 100 - cukupMax);
+                            var baikWidth = Math.max(1, Math.round(remaining / 2));
+                            var baikMax = Math.min(99, baikMin + baikWidth - 1);
+                            var sangatBaikMin = baikMax + 1;
+                            return {
+                                belumMax: kktp - 1,
+                                cukupMin: kktp,
+                                cukupMax: cukupMax,
+                                baikMin: baikMin,
+                                baikMax: baikMax,
+                                sangatBaikMin: sangatBaikMin
+                            };
+                        }
+
+                        function updateIntervalsAndBadges() {
+                            var iv = computeIntervals();
+                            if (ivBelum) ivBelum.textContent = '0 - ' + iv.belumMax;
+                            if (ivCukup) ivCukup.textContent = iv.cukupMin + ' - ' + iv.cukupMax;
+                            if (ivBaik) ivBaik.textContent = iv.baikMin + ' - ' + iv.baikMax;
+                            if (ivSangat) ivSangat.textContent = iv.sangatBaikMin + ' - 100';
+
+                            studentRows.forEach(function (tr) {
+                                var input = tr.querySelector('[data-sumatif-score-input]');
+                                var badge = tr.querySelector('[data-sumatif-badge]');
+                                if (!input || !badge) return;
+                                var raw = String(input.value || '').trim();
+                                var val = parseInt(raw, 10);
+                                var label = '—';
+                                var cls = 'badge-ghost';
+                                if (raw !== '' && !isNaN(val)) {
+                                    if (val <= iv.belumMax) {
+                                        label = 'Belum Tercapai';
+                                        cls = 'badge-error';
+                                    } else if (val <= iv.cukupMax) {
+                                        label = 'Cukup';
+                                        cls = 'badge-warning';
+                                    } else if (val <= iv.baikMax) {
+                                        label = 'Baik';
+                                        cls = 'badge-info';
+                                    } else {
+                                        label = 'Sangat Baik';
+                                        cls = 'badge-success';
+                                    }
+                                }
+                                badge.textContent = label;
+                                badge.className = 'badge badge-xs font-medium ' + cls;
+                            });
+                        }
+
+                        function filterRows() {
+                            var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+                            studentRows.forEach(function (tr) {
+                                var hay = tr.dataset.studentSearch || '';
+                                tr.classList.toggle('hidden', q !== '' && hay.indexOf(q) === -1);
+                            });
+                        }
+
+                        function updateTpBadge() {
+                            if (tpBadge && tpInput) {
+                                tpBadge.textContent = 'Kolom: TP ' + (tpInput.value || 1);
+                            }
+                        }
+
+                        function resetToCreate() {
+                            if (form && config.storeUrl) {
+                                form.setAttribute('action', config.storeUrl);
+                            }
+                            if (methodPutInput) {
+                                methodPutInput.disabled = true;
+                            }
+                            if (editBadge) {
+                                editBadge.classList.add('hidden');
+                            }
+                            if (tpInput) {
+                                tpInput.value = String(config.nextTpNumber || 1);
+                            }
+                            if (summaryInput) {
+                                summaryInput.value = '';
+                            }
+                            if (thresholdInput) {
+                                thresholdInput.value = String(config.defaultKkm || 75);
+                            }
+                            if (bulkInput) {
+                                bulkInput.value = '';
+                            }
+                            if (searchInput) {
+                                searchInput.value = '';
+                            }
+                            studentRows.forEach(function (tr) {
+                                var input = tr.querySelector('[data-sumatif-score-input]');
+                                if (input) input.value = '';
+                            });
+                            filterRows();
+                            updateTpBadge();
+                            updateIntervalsAndBadges();
+                        }
+
+                        function openEdit(assessmentId) {
+                            var item = (config.assessmentsById || {})[String(assessmentId)];
+                            if (!item) return;
+                            if (form) {
+                                form.setAttribute('action', item.update_url);
+                            }
+                            if (methodPutInput) {
+                                methodPutInput.disabled = false;
+                            }
+                            if (editBadge) {
+                                editBadge.classList.remove('hidden');
+                            }
+                            if (editTitle) {
+                                editTitle.textContent = 'Mode Ubah — ' + item.title;
+                            }
+                            if (tpInput) {
+                                tpInput.value = String(item.tp_number || 1);
+                            }
+                            if (summaryInput) {
+                                summaryInput.value = item.material_summary || '';
+                            }
+                            if (thresholdInput) {
+                                thresholdInput.value = String(item.threshold_score || config.defaultKkm || 75);
+                            }
+                            if (bulkInput) {
+                                bulkInput.value = '';
+                            }
+                            if (searchInput) {
+                                searchInput.value = '';
+                            }
+                            studentRows.forEach(function (tr) {
+                                var input = tr.querySelector('[data-sumatif-score-input]');
+                                var sid = tr.dataset.studentId || '';
+                                if (input) {
+                                    input.value = (item.scores && item.scores[sid] !== undefined) ? item.scores[sid] : '';
+                                }
+                            });
+                            filterRows();
+                            updateTpBadge();
+                            updateIntervalsAndBadges();
+                            if (modal && modal.showModal) {
+                                modal.showModal();
+                            }
+                        }
+
+                        var createBtn = root.querySelector('[data-sumatif-open-create]');
+                        if (createBtn) {
+                            createBtn.addEventListener('click', resetToCreate);
+                        }
+
+                        root.querySelectorAll('[data-sumatif-open-edit]').forEach(function (btn) {
+                            btn.addEventListener('click', function () {
+                                openEdit(btn.getAttribute('data-sumatif-open-edit'));
+                            });
+                        });
+
+                        if (tpInput) {
+                            tpInput.addEventListener('input', updateTpBadge);
+                        }
+                        if (thresholdInput) {
+                            thresholdInput.addEventListener('input', updateIntervalsAndBadges);
+                        }
+                        if (searchInput) {
+                            searchInput.addEventListener('input', filterRows);
+                            searchInput.addEventListener('keydown', function (e) {
+                                if (e.key === 'Enter') e.preventDefault();
+                            });
+                        }
+                        if (bulkInput) {
+                            bulkInput.addEventListener('keydown', function (e) {
+                                if (e.key === 'Enter') e.preventDefault();
+                            });
+                            bulkInput.addEventListener('input', function () {
+                                bulkInput.value = bulkInput.value.replace(/[^0-9]/g, '').slice(0, 3);
+                                var raw = bulkInput.value.trim();
+                                if (raw === '') return;
+                                var num = parseInt(raw, 10);
+                                if (isNaN(num) || num < 0 || num > 100) return;
+                                studentRows.forEach(function (tr) {
+                                    if (!tr.classList.contains('hidden')) {
+                                        var input = tr.querySelector('[data-sumatif-score-input]');
+                                        if (input) input.value = String(num);
+                                    }
+                                });
+                                updateIntervalsAndBadges();
+                            });
+                        }
+                        studentRows.forEach(function (tr) {
+                            var input = tr.querySelector('[data-sumatif-score-input]');
+                            if (input) {
+                                input.addEventListener('input', function () {
+                                    input.value = input.value.replace(/[^0-9]/g, '').slice(0, 3);
+                                    updateIntervalsAndBadges();
+                                });
+                            }
+                        });
+
+                        updateTpBadge();
+                        updateIntervalsAndBadges();
+                    }
+
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', initSumatifPage);
+                    } else {
+                        initSumatifPage();
+                    }
+                    document.addEventListener('livewire:navigated', initSumatifPage);
+                })();
+            </script>
         @else
             <x-ui.card title="Nilai Sumatif / Harian">
                 <x-ui.alert variant="warning">Belum ada penugasan mengajar pada periode aktif.</x-ui.alert>
