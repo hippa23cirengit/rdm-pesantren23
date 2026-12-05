@@ -4,7 +4,7 @@
         "date": "2026-12-05",
         "summary": "Pengalihan Otomatis Setup Awal & Penguncian Permanen Instalasi Aktif",
         "changed": [
-            "Mengarahkan halaman utama aplikasi otomatis langsung ke halaman Aktivasi Awal Lembaga (/setup) saat aplikasi baru dipasang pada database kosong, sehingga pembeli langsung mengisi identitas lembaga tanpa melewati halaman login kosong (#117, #119).",
+            "Mengarahkan halaman utama aplikasi otomatis langsung ke halaman Aktivasi Awal Lembaga (/setup) saat aplikasi baru dipasang pada database kosong, sehingga pengelola lembaga langsung mengisi identitas sekolah/madrasah tanpa melewati halaman login kosong (#117, #119).",
             "Memperketat penguncian halaman aktivasi awal (/setup) secara permanen begitu aplikasi telah memiliki pengguna, profil lembaga, atau periode akademik agar tidak pernah aktif kembali di tengah jalan (#117, #119)."
         ],
         "improvements": [
