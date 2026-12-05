@@ -22,7 +22,10 @@
                 icon="assignment"
             >
                 <x-slot:actions>
-                    <x-ui.badge variant="success" size="xs">Terpasang</x-ui.badge>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <x-ui.badge :variant="$currentRelease['type_variant']" size="xs">{{ $currentRelease['type_label'] }}</x-ui.badge>
+                        <x-ui.badge variant="success" size="xs">Terpasang</x-ui.badge>
+                    </div>
                 </x-slot:actions>
 
                 <div class="space-y-4 text-sm text-base-content/85">
@@ -63,6 +66,10 @@
                         :subtitle="'Dirilis ' . $release['formatted_date']"
                         icon="calendar"
                     >
+                        <x-slot:actions>
+                            <x-ui.badge :variant="$release['type_variant']" size="xs">{{ $release['type_label'] }}</x-ui.badge>
+                        </x-slot:actions>
+
                         <div class="space-y-3 text-xs leading-relaxed text-base-content/80">
                             @if ($release['changed'] !== [])
                                 <div class="space-y-1">

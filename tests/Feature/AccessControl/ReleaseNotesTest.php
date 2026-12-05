@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Modules\AccessControl\Actions\CreateBackupAction;
+use App\Modules\AccessControl\Queries\ReleaseNotesQuery;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
 
@@ -24,6 +25,9 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee("Apa yang Baru di Versi {$version}")
         ->assertSee('Pembaruan Utama')
         ->assertSee('Peningkatan')
+        ->assertSee('Minor Update')
+        ->assertSee('Major Update')
+        ->assertSee('Pra-Rilis')
         ->assertDontSee('Kontributor:')
         ->assertSee('1.0.0')
         ->assertSee('0.1.0');
@@ -42,4 +46,30 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->and($decoded['app_version'] ?? null)->toBe($version);
 
     @unlink($backupPath);
+});
+
+it('menentukan label jenis rilis Major Update, Minor Update, Patch, dan Pra-Rilis secara otomatis dari SemVer', function () {
+    expect(ReleaseNotesQuery::resolveReleaseType('1.0.0'))->toMatchArray([
+        'type' => 'major',
+        'label' => 'Major Update',
+        'variant' => 'secondary',
+    ]);
+
+    expect(ReleaseNotesQuery::resolveReleaseType('1.2.0'))->toMatchArray([
+        'type' => 'minor',
+        'label' => 'Minor Update',
+        'variant' => 'info',
+    ]);
+
+    expect(ReleaseNotesQuery::resolveReleaseType('1.2.1'))->toMatchArray([
+        'type' => 'patch',
+        'label' => 'Patch',
+        'variant' => 'warning',
+    ]);
+
+    expect(ReleaseNotesQuery::resolveReleaseType('0.1.9'))->toMatchArray([
+        'type' => 'prerelease',
+        'label' => 'Pra-Rilis',
+        'variant' => 'neutral',
+    ]);
 });
