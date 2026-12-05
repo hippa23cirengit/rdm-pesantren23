@@ -11,9 +11,19 @@ class ShowReportCardArchiveController
 {
     public function __invoke(Request $request, ReportCardsQuery $query): View
     {
+        $user = $request->user();
+        $hasSchoolWideAccess = $user === null
+            || $user->can('academic.settings.manage')
+            || $user->can('access_control.users.manage')
+            || (! $user->can('homeroom.attendance.manage') && ! $user->can('homeroom.notes.edit') && ! $user->can('report_cards.pdf.export'));
+
         $archivePeriods = AcademicPeriod::query()
             ->where('is_active', false)
-            ->whereHas('classrooms')
+            ->whereHas('classrooms', static function ($query) use ($hasSchoolWideAccess, $user): void {
+                if (! $hasSchoolWideAccess && $user !== null) {
+                    $query->where('homeroom_teacher_id', $user->id);
+                }
+            })
             ->orderByDesc('academic_year')
             ->orderByDesc('semester')
             ->get();
