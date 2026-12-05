@@ -11,6 +11,18 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DownloadUserTemplateController
 {
+    /** @var list<string> */
+    public const HEADERS = [
+        'Nama Lengkap *',
+        'Alamat Email *',
+        'NUPTK',
+        'NIK',
+        'Status Aktif (YA/TIDAK)',
+    ];
+
+    /** @var list<int> */
+    public const TEXT_COLUMNS = [2, 3];
+
     public function __invoke(): StreamedResponse
     {
         Gate::authorize('access_control.users.manage');
@@ -23,16 +35,10 @@ class DownloadUserTemplateController
             filename: 'Template-Import-Guru-Staf.xlsx',
             title: "TEMPLATE IMPORT AKUN GURU & STAF — {$schoolTitle}",
             subtitle: "Isi mulai baris ke-5. Kata sandi bawaan otomatis {$defaultPassword}. Penugasan mapel/wali kelas/admin diatur pada menu masing-masing.",
-            headers: [
-                'Nama Lengkap *',
-                'Alamat Email *',
-                'NUPTK',
-                'NIK',
-                'Status Aktif (YA/TIDAK)',
-            ],
+            headers: self::HEADERS,
             rows: [],
             emptyBorderedRows: 30,
-            textColumns: [2, 3],
+            textColumns: self::TEXT_COLUMNS,
         );
     }
 }

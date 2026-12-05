@@ -215,6 +215,9 @@
                     <x-ui.button :href="route('academic.subjects', array_filter(['tab' => 'kelompok', 'kurikulum' => $selectedCurriculumId]))" variant="secondary" size="sm" outline icon="sliders">
                         Kelola Kelompok
                     </x-ui.button>
+                    <x-ui.button :href="route('academic.subjects.export', $selectedCurriculumId ? ['kurikulum' => $selectedCurriculumId] : [])" variant="secondary" size="sm" outline icon="download">
+                        Export Excel
+                    </x-ui.button>
                     <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-mapel').showModal()">
                         Import Excel
                     </x-ui.button>

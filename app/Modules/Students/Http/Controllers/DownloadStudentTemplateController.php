@@ -13,6 +13,36 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DownloadStudentTemplateController
 {
+    /** @var list<string> */
+    public const HEADERS = [
+        'NIS',
+        'NISN *',
+        'Nama Lengkap Santri *',
+        'L/P *',
+        'Rombel *',
+        'Tempat Lahir',
+        'Tanggal Lahir',
+        'Agama',
+        'Status Keluarga',
+        'Anak Ke',
+        'Telpon Santri',
+        'Alamat Santri',
+        'Sekolah Asal',
+        'Tanggal Diterima',
+        'Terima di Kelas',
+        'Nama Ayah',
+        'Pekerjaan Ayah',
+        'Nama Ibu',
+        'Pekerjaan Ibu',
+        'Alamat Orang Tua',
+        'Nama Wali',
+        'Pekerjaan Wali',
+        'Alamat Wali',
+    ];
+
+    /** @var list<int> */
+    public const TEXT_COLUMNS = [0, 1, 10];
+
     public function __invoke(Request $request): StreamedResponse
     {
         Gate::authorize('students.records.manage');
@@ -51,34 +81,10 @@ class DownloadStudentTemplateController
             filename: 'Template-Import-Santri.xlsx',
             title: "TEMPLATE IMPORT DATA LENGKAP {$studentLabelUpper} — {$schoolTitle}",
             subtitle: "Isi mulai baris ke-5. Kolom Tanggal gunakan YYYY-MM-DD atau DD/MM/YYYY. Rombel tersedia: {$classroomNames}.",
-            headers: [
-                'NIS',
-                'NISN *',
-                'Nama Lengkap Santri *',
-                'L/P *',
-                'Rombel *',
-                'Tempat Lahir',
-                'Tanggal Lahir',
-                'Agama',
-                'Status Keluarga',
-                'Anak Ke',
-                'Telpon Santri',
-                'Alamat Santri',
-                'Sekolah Asal',
-                'Tanggal Diterima',
-                'Terima di Kelas',
-                'Nama Ayah',
-                'Pekerjaan Ayah',
-                'Nama Ibu',
-                'Pekerjaan Ibu',
-                'Alamat Orang Tua',
-                'Nama Wali',
-                'Pekerjaan Wali',
-                'Alamat Wali',
-            ],
+            headers: self::HEADERS,
             rows: $rows,
             emptyBorderedRows: $selectedClassroom !== null ? 15 : 30,
-            textColumns: [0, 1, 10],
+            textColumns: self::TEXT_COLUMNS,
         );
     }
 }

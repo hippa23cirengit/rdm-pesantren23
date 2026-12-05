@@ -5,6 +5,9 @@
                 <x-ui.button :href="route('students.alumni')" variant="secondary" size="sm" outline icon="school">
                     Alumni & Mutasi
                 </x-ui.button>
+                <x-ui.button :href="route('students.export', array_filter(['rombel' => $selectedClassroomId, 'q' => $search]))" variant="secondary" size="sm" outline icon="download">
+                    Export Excel
+                </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-santri').showModal()">
                     Import Excel
                 </x-ui.button>

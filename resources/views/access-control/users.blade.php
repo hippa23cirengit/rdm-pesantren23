@@ -2,6 +2,9 @@
     <div class="space-y-4">
         <x-ui.card title="Daftar Akun Guru & Staf" subtitle="Pengguna dapat masuk dengan Email, NUPTK, atau NIK serta memegang multi-peran" icon="badge">
             <x-slot:actions>
+                <x-ui.button :href="route('users.export', $search !== '' ? ['q' => $search] : [])" variant="secondary" size="sm" outline icon="download">
+                    Export Excel
+                </x-ui.button>
                 <x-ui.button variant="secondary" size="sm" outline icon="upload" onclick="document.getElementById('modal-import-pengguna').showModal()">
                     Import Excel
                 </x-ui.button>
