@@ -24,6 +24,7 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee("Apa yang Baru di Versi {$version}")
         ->assertSee('Pembaruan Utama')
         ->assertSee('Peningkatan')
+        ->assertDontSee('Kontributor:')
         ->assertSee('1.0.0')
         ->assertSee('0.1.0');
 

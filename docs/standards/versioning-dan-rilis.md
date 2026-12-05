@@ -18,7 +18,7 @@ Proyek **RDM Internal MTs Persis 23** menerapkan **Semantic Versioning 2.0.0 (`M
    - **Footer Sidebar & Menu Dropdown Profil:** menampilkan versi berjalan yang menautkan langsung ke halaman **Catatan Rilis (`/catatan-rilis`)**.
    - **Dashboard Admin:** menampilkan `RDM Internal v{{ config('app.version') }}` yang menautkan ke `/catatan-rilis`.
    - **Template Cetak PDF:** sengaja **tidak** menampilkan versi aplikasi agar dokumen resmi madrasah (Rapor, Leger, Sampul) tetap bersih.
-3. **Halaman Catatan Rilis (`/catatan-rilis`):** Terbuka bagi seluruh pengguna yang sudah login (`auth`), merender langsung dari `resources/data/release-notes.json` dengan sub-judul berbahasa Indonesia (*Pembaruan Utama*, *Peningkatan*, *Kontributor*), dan isinya wajib selaras dengan GitHub Releases.
+3. **Halaman Catatan Rilis (`/catatan-rilis`):** Terbuka bagi seluruh pengguna yang sudah login (`auth`), merender langsung dari `resources/data/release-notes.json` dengan sub-judul berbahasa Indonesia (*Pembaruan Utama* dan *Peningkatan*), dan isinya wajib selaras dengan GitHub Releases.
 4. **Metadata Cadangan `.rdm`:** Setiap berkas cadangan yang dihasilkan oleh `CreateBackupAction` wajib menyertakan `'app_version' => config('app.version')` di samping `'version'` skema cadangan.
 
 ## Riwayat Pra-Rilis (`v0.1.0` – `v0.1.9`)

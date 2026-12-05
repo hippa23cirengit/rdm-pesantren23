@@ -47,13 +47,6 @@
                             </ul>
                         </div>
                     @endif
-
-                    @if ($currentRelease['contributors'] !== '')
-                        <div class="border-t border-base-300 pt-3 text-xs text-base-content/60">
-                            <span class="font-semibold text-base-content/80">Kontributor:</span>
-                            {{ $currentRelease['contributors'] }}
-                        </div>
-                    @endif
                 </div>
             </x-ui.card>
         @else
