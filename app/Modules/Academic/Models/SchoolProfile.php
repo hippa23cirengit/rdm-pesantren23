@@ -15,6 +15,15 @@ use Illuminate\Support\Facades\Storage;
     'curriculum_head',
     'address',
     'phone',
+    'app_name',
+    'app_tagline',
+    'app_logo_path',
+    'login_help_text',
+    'school_type',
+    'institution_label',
+    'student_label',
+    'headmaster_title',
+    'default_user_password',
     'print_logo_left_mode',
     'print_logo_left_path',
     'print_logo_right_mode',
@@ -38,6 +47,7 @@ use Illuminate\Support\Facades\Storage;
     'print_parent_label',
     'print_id_prefix',
     'print_show_attachment_watermark',
+    'setup_completed_at',
 ])]
 class SchoolProfile extends Model
 {
@@ -48,6 +58,7 @@ class SchoolProfile extends Model
     {
         return [
             'print_show_attachment_watermark' => 'boolean',
+            'setup_completed_at' => 'datetime',
         ];
     }
 
