@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['teaching_assignment_id', 'student_id', 'rph', 'pts', 'pas', 'hpa', 'predicate', 'is_passed'])]
+#[Fillable(['teaching_assignment_id', 'student_id', 'rph', 'pts', 'pas', 'hpa', 'predicate', 'is_passed', 'competency_description', 'is_competency_customized'])]
 class FinalGrade extends Model
 {
     /**
@@ -18,6 +18,7 @@ class FinalGrade extends Model
     {
         return [
             'is_passed' => 'boolean',
+            'is_competency_customized' => 'boolean',
         ];
     }
 
