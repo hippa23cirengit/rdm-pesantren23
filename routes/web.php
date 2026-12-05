@@ -71,6 +71,7 @@ use App\Modules\Grading\Http\Controllers\ExportSasExcelController;
 use App\Modules\Grading\Http\Controllers\ExportSumatifExcelController;
 use App\Modules\Grading\Http\Controllers\ImportSumatifScoresController;
 use App\Modules\Grading\Http\Controllers\ImportTermExamScoresController;
+use App\Modules\Grading\Http\Controllers\SaveCompetencyDescriptionsController;
 use App\Modules\Grading\Http\Controllers\SaveSumatifScoresController;
 use App\Modules\Grading\Http\Controllers\SaveTermExamScoresController;
 use App\Modules\Grading\Http\Controllers\ShowGradingController;
@@ -346,6 +347,9 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/penilaian/{assignment}/sas', SaveTermExamScoresController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.sas.save');
+    Route::put('/penilaian/{assignment}/capaian', SaveCompetencyDescriptionsController::class)
+        ->middleware('can:grading.scores.input')
+        ->name('grading.competency.save');
     Route::post('/penilaian/{assignment}/kirim', SubmitAssignmentScoresController::class)
         ->middleware('can:grading.scores.input')
         ->name('grading.submit');

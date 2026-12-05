@@ -6,6 +6,7 @@ use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Models\TermExamScore;
+use App\Modules\Grading\Support\CompetencyNarrativeBuilder;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Shared\Support\TerbilangHelper;
 use Illuminate\Support\Facades\DB;
@@ -95,7 +96,8 @@ class CalculateFinalGradeAction
             return;
         }
 
-        $assessmentIds = $assignment->sumatifAssessments()->pluck('id')->all();
+        $assessments = $assignment->sumatifAssessments()->get();
+        $assessmentIds = $assessments->pluck('id')->all();
 
         $dailyScoresByStudent = $assessmentIds === []
             ? collect()
@@ -111,10 +113,30 @@ class CalculateFinalGradeAction
             ->get()
             ->keyBy('student_id');
 
-        DB::transaction(function () use ($assignment, $studentIds, $dailyScoresByStudent, $termExamByStudent, $kkm): void {
+        $existingGradesByStudent = FinalGrade::query()
+            ->where('teaching_assignment_id', $assignment->id)
+            ->whereIn('student_id', $studentIds)
+            ->get()
+            ->keyBy('student_id');
+
+        $subjectName = $assignment->subject?->name ?? 'Mata Pelajaran';
+
+        DB::transaction(function () use (
+            $assignment,
+            $assessments,
+            $studentIds,
+            $dailyScoresByStudent,
+            $termExamByStudent,
+            $existingGradesByStudent,
+            $subjectName,
+            $kkm,
+        ): void {
             foreach ($studentIds as $studentId) {
-                $dailyScores = $dailyScoresByStudent
+                $studentSumatif = $dailyScoresByStudent
                     ->get($studentId, collect())
+                    ->keyBy('sumatif_assessment_id');
+
+                $dailyScores = $studentSumatif
                     ->pluck('score')
                     ->map(static fn ($score): ?int => $score === null ? null : (int) $score)
                     ->values()
@@ -131,6 +153,19 @@ class CalculateFinalGradeAction
                     weightPas: (int) $assignment->weight_pas,
                     kkm: $kkm,
                 );
+
+                $existing = $existingGradesByStudent->get($studentId);
+                if (! ($existing?->is_competency_customized ?? false)) {
+                    $narrative = CompetencyNarrativeBuilder::build(
+                        subjectName: $subjectName,
+                        score: $metrics['hpa'],
+                        kkm: $kkm,
+                        assessments: $assessments,
+                        studentSumatif: $studentSumatif,
+                    );
+                    $metrics['competency_description'] = $narrative !== '' ? $narrative : null;
+                    $metrics['is_competency_customized'] = false;
+                }
 
                 FinalGrade::query()->updateOrCreate(
                     [
