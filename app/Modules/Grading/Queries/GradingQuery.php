@@ -8,6 +8,7 @@ use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
 use App\Modules\Grading\Models\SumatifScore;
 use App\Modules\Grading\Models\TermExamScore;
+use App\Modules\Grading\Support\CompetencyNarrativeBuilder;
 use App\Modules\Students\Models\StudentEnrollment;
 
 class GradingQuery
@@ -111,11 +112,16 @@ class GradingQuery
                 ->get()
                 ->keyBy('student_id');
 
+        $subjectName = $activeAssignment->subject?->name ?? 'Mata Pelajaran';
+        $kkm = $activeAssignment->subject?->kkmForGrade($activeAssignment->classroom?->grade_level) ?? 75;
+
         $rows = $enrollments->map(static function (StudentEnrollment $enrollment, int $index) use (
             $assessments,
             $sumatifScores,
             $termExamScores,
             $finalGrades,
+            $subjectName,
+            $kkm,
         ): array {
             $student = $enrollment->student;
             $studentDaily = $sumatifScores->get($student->id, collect())->keyBy('sumatif_assessment_id');
@@ -127,6 +133,16 @@ class GradingQuery
                 $dailyMap[$assessment->id] = $studentDaily->get($assessment->id)?->score;
             }
 
+            $autoCompetency = CompetencyNarrativeBuilder::build(
+                subjectName: $subjectName,
+                score: $final?->hpa !== null ? (int) $final->hpa : null,
+                kkm: $kkm,
+                assessments: $assessments,
+                studentSumatif: $studentDaily,
+            );
+            $savedCompetency = trim((string) ($final?->competency_description ?? ''));
+            $resolvedCompetency = $savedCompetency !== '' ? $savedCompetency : $autoCompetency;
+
             return [
                 'no' => $index + 1,
                 'student' => $student,
@@ -137,6 +153,9 @@ class GradingQuery
                 'hpa' => $final?->hpa,
                 'predicate' => $final?->predicate ?? '—',
                 'is_passed' => (bool) ($final?->is_passed ?? false),
+                'competency' => $resolvedCompetency,
+                'auto_competency' => $autoCompetency,
+                'is_competency_customized' => (bool) ($final?->is_competency_customized ?? false),
             ];
         });
 

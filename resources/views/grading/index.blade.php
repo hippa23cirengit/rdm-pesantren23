@@ -49,6 +49,11 @@
                         <x-ui.button :href="route('grading.sas', $queryParams)" variant="secondary" size="sm" outline icon="assignment">
                             PAS / SAS
                         </x-ui.button>
+                        @if ($canEdit && $rows->isNotEmpty())
+                            <x-ui.button variant="secondary" size="sm" outline icon="edit" onclick="document.getElementById('modal-capaian-kompetensi').showModal()">
+                                Capaian Kompetensi
+                            </x-ui.button>
+                        @endif
                         @if ($canEdit)
                             <x-ui.button variant="success" size="sm" icon="check_circle" onclick="document.getElementById('modal-kirim-nilai').showModal()">
                                 Kirim Nilai
@@ -76,10 +81,13 @@
                                 <th>Nilai Rapor</th>
                                 <th>Predikat</th>
                                 <th>Ketuntasan</th>
+                                <th class="min-w-64">Capaian Kompetensi</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse ($rows as $row)
+                                @php($competencyText = $row['competency'] ?? '')
+                                @php($hasRemedialNote = str_contains($competencyText, 'Perlu bimbingan'))
                                 <tr>
                                     <td>{{ $row['no'] }}</td>
                                     <td class="font-mono text-xs">{{ $row['student']->nis ?? '—' }} / {{ $row['student']->nisn ?? '—' }}</td>
@@ -100,15 +108,75 @@
                                             <x-ui.badge variant="error" size="xs">Belum Tuntas</x-ui.badge>
                                         @endif
                                     </td>
+                                    <td class="min-w-64 whitespace-normal">
+                                        @if ($competencyText !== '')
+                                            <div class="rounded-box border px-2.5 py-2 text-xs leading-relaxed {{ $hasRemedialNote ? 'border-warning/40 bg-warning/10 text-base-content' : 'border-success/30 bg-success/10 text-base-content' }}">
+                                                <p>{{ $competencyText }}</p>
+                                                @if ($row['is_competency_customized'] ?? false)
+                                                    <div class="mt-1">
+                                                        <x-ui.badge variant="info" size="xs">Kustom Guru</x-ui.badge>
+                                                    </div>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <span class="text-xs text-base-content/50">—</span>
+                                        @endif
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="9" class="text-center text-sm text-base-content/60">Belum ada santri aktif pada kelas ini.</td>
+                                    <td colspan="10" class="text-center text-sm text-base-content/60">Belum ada santri aktif pada kelas ini.</td>
                                 </tr>
                             @endforelse
                         </tbody>
                     </x-ui.table>
                 </x-ui.card>
+
+                <x-ui.modal id="modal-capaian-kompetensi" title="Atur Capaian Kompetensi Santri" maxWidth="4xl">
+                    <form method="POST" action="{{ route('grading.competency.save', $activeAssignment) }}" class="space-y-4">
+                        @csrf
+                        @method('PUT')
+                        <x-ui.alert variant="info">
+                            Secara bawaan, teks dirangkai otomatis dari <strong>Ringkasan TP/Lingkup Materi</strong> pada Sumatif (atau Nilai Rapor bila belum ada TP). Anda dapat menyesuaikan kalimat per santri di bawah ini — teks inilah yang tercetak 1:1 pada rapor.
+                        </x-ui.alert>
+
+                        <div class="max-h-[55vh] space-y-3 overflow-y-auto pr-1">
+                            @foreach ($rows as $row)
+                                <div class="rounded-box border border-base-300 bg-base-200/30 p-3">
+                                    <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <span class="font-medium text-sm">{{ $row['no'] }}. {{ $row['student']->name }}</span>
+                                            <span class="ml-1.5 font-mono text-xs text-base-content/60">{{ $row['student']->nisn ?? $row['student']->nis ?? '—' }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-1.5">
+                                            <x-ui.badge variant="neutral" size="xs">Rapor: {{ $row['hpa'] ?? '—' }}</x-ui.badge>
+                                            @if ($row['is_competency_customized'] ?? false)
+                                                <x-ui.badge variant="info" size="xs">Kustom</x-ui.badge>
+                                            @else
+                                                <x-ui.badge variant="success" size="xs">Otomatis</x-ui.badge>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <x-ui.textarea
+                                        name="descriptions[{{ $row['student']->id }}]"
+                                        rows="2"
+                                        placeholder="Kosongkan untuk kembali menggunakan deskripsi otomatis RDM..."
+                                    >{{ $row['competency'] ?? '' }}</x-ui.textarea>
+                                </div>
+                            @endforeach
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-t border-base-300 pt-3">
+                            <x-ui.button type="submit" name="action" value="reset_all" variant="ghost" size="sm">
+                                Reset Semua ke Otomatis
+                            </x-ui.button>
+                            <div class="flex gap-2">
+                                <x-ui.button type="button" variant="ghost" onclick="document.getElementById('modal-capaian-kompetensi').close()">Tutup</x-ui.button>
+                                <x-ui.button type="submit" name="action" value="save" variant="primary" icon="save">Simpan Capaian</x-ui.button>
+                            </div>
+                        </div>
+                    </form>
+                </x-ui.modal>
 
                 <x-ui.modal id="modal-kirim-nilai" title="Konfirmasi Kirim & Kunci Nilai">
                     <form method="POST" action="{{ route('grading.submit', $activeAssignment) }}" class="space-y-4">

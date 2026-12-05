@@ -9,8 +9,8 @@ use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Academic\Models\Subject;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\Grading\Models\FinalGrade;
-use App\Modules\Grading\Models\SumatifAssessment;
 use App\Modules\Grading\Models\SumatifScore;
+use App\Modules\Grading\Support\CompetencyNarrativeBuilder;
 use App\Modules\Homeroom\Models\StudentAchievement;
 use App\Modules\Homeroom\Models\StudentAttendance;
 use App\Modules\Homeroom\Models\StudentExtracurricular;
@@ -310,6 +310,17 @@ class ReportCardsQuery
                 $hpa = $grade?->hpa !== null ? (int) $grade->hpa : null;
                 $kkm = $assignment->subject?->kkmForGrade($classroom->grade_level) ?? 75;
 
+                $savedCompetency = trim((string) ($grade?->competency_description ?? ''));
+                $resolvedCompetency = $savedCompetency !== ''
+                    ? $savedCompetency
+                    : CompetencyNarrativeBuilder::build(
+                        subjectName: $assignment->subject?->name ?? 'Mata Pelajaran',
+                        score: $hpa,
+                        kkm: $kkm,
+                        assessments: $assignment->sumatifAssessments,
+                        studentSumatif: $studentSumatif,
+                    );
+
                 return [
                     'group' => $assignment->subject?->group?->name ?? 'Umum',
                     'code' => $assignment->subject?->code ?? '—',
@@ -320,13 +331,7 @@ class ReportCardsQuery
                     'predicate' => $hpa !== null ? ($grade->predicate ?? TerbilangHelper::mapelPredicate($hpa)) : '—',
                     'class_avg' => $classAvgByAssignment[$assignment->id] ?? '—',
                     'is_passed' => (bool) ($grade?->is_passed ?? false),
-                    'competency' => self::buildCompetencyText(
-                        $assignment->subject?->name ?? 'Mata Pelajaran',
-                        $hpa,
-                        $kkm,
-                        $assignment->sumatifAssessments,
-                        $studentSumatif,
-                    ),
+                    'competency' => $resolvedCompetency,
                 ];
             });
 
@@ -544,71 +549,6 @@ class ReportCardsQuery
             'column_totals' => $columnTotals,
             'overall_total' => array_sum($columnTotals),
         ];
-    }
-
-    /**
-     * @param  Collection<int, SumatifAssessment>|null  $assessments
-     * @param  Collection<int, SumatifScore>|null  $studentSumatif
-     */
-    private static function buildCompetencyText(
-        string $subjectName,
-        ?int $score,
-        int $kkm,
-        ?Collection $assessments = null,
-        ?Collection $studentSumatif = null,
-    ): string {
-        if ($score === null) {
-            return '';
-        }
-
-        if ($assessments !== null && $studentSumatif !== null && $assessments->isNotEmpty()) {
-            $evaluated = $assessments
-                ->filter(static fn (SumatifAssessment $assessment): bool => trim((string) ($assessment->material_summary ?? '')) !== ''
-                    && $studentSumatif->has($assessment->id))
-                ->map(static function (SumatifAssessment $assessment) use ($studentSumatif, $kkm): array {
-                    $tpScore = (int) $studentSumatif->get($assessment->id)->score;
-                    $threshold = (int) ($assessment->threshold_score ?? $kkm);
-
-                    return [
-                        'summary' => rtrim(trim((string) $assessment->material_summary), '.'),
-                        'score' => $tpScore,
-                        'threshold' => $threshold,
-                        'label' => SumatifAssessment::achievementLabel($tpScore, $threshold),
-                    ];
-                })
-                ->values();
-
-            if ($evaluated->isNotEmpty()) {
-                $highest = $evaluated->sortByDesc('score')->first();
-                $lowest = $evaluated->sortBy('score')->first();
-                $parts = [];
-
-                if ($highest !== null && $highest['score'] >= $highest['threshold']) {
-                    $qualifier = $highest['label'] === 'Sangat Baik' ? 'sangat baik' : 'baik';
-                    $parts[] = "Menunjukkan penguasaan yang {$qualifier} dalam {$highest['summary']}.";
-                }
-
-                if ($lowest !== null && $lowest['score'] < $lowest['threshold']) {
-                    $parts[] = "Perlu bimbingan dan pendampingan lebih lanjut dalam {$lowest['summary']}.";
-                } elseif ($lowest !== null && $highest !== null && $lowest['summary'] !== $highest['summary']) {
-                    $parts[] = "Perlu penguatan lebih lanjut dalam {$lowest['summary']}.";
-                }
-
-                if ($parts !== []) {
-                    return implode(' ', $parts);
-                }
-            }
-        }
-
-        if ($score >= 90) {
-            return "Menunjukkan penguasaan yang sangat baik dalam memahami dan menerapkan kompetensi {$subjectName}.";
-        }
-
-        if ($score >= $kkm) {
-            return "Menunjukkan penguasaan yang baik dalam memahami materi pokok {$subjectName}.";
-        }
-
-        return "Perlu bimbingan dan pendampingan lebih lanjut untuk mencapai ketuntasan pada {$subjectName}.";
     }
 
     private function hasSchoolWideReportAccess(User $user): bool
