@@ -19,6 +19,7 @@ use App\Modules\Homeroom\Models\StudentPersonality;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Shared\Support\TerbilangHelper;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 class ReportCardsQuery
 {
@@ -278,6 +279,7 @@ class ReportCardsQuery
 
         $totalStudents = $rankedRows->count();
         $topLimit = (int) $activePeriod->top_rank_limit;
+        $studentLabelLower = Str::lower($school->resolvedStudentLabel());
 
         $packets = $rankedRows->map(static function (array $row) use (
             $classroom,
@@ -292,6 +294,7 @@ class ReportCardsQuery
             $notes,
             $totalStudents,
             $topLimit,
+            $studentLabelLower,
         ): array {
             $student = $row['student'];
             $studentGrades = $finalGradesByStudent->get($student->id, collect())->keyBy('teaching_assignment_id');
@@ -364,14 +367,16 @@ class ReportCardsQuery
             $achievementItems = $achievements->get($student->id, collect());
 
             $rank = $row['rank'];
-            $rankLabel = $rank <= $topLimit
-                ? $rank.' dari '.$totalStudents.' santri'
+            $showRank = $rank <= $topLimit;
+            $rankLabel = $showRank
+                ? $rank.' dari '.$totalStudents.' '.$studentLabelLower
                 : 'Tidak ditampilkan (di luar '.$topLimit.' besar)';
 
             return [
                 'student' => $student,
                 'classroom' => $classroom,
                 'rank' => $rank,
+                'show_rank' => $showRank,
                 'rank_label' => $rankLabel,
                 'total_score' => $row['total'],
                 'avg_score' => $row['avg'],

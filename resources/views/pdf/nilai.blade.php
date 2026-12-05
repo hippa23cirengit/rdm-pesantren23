@@ -75,6 +75,14 @@
                         <td colspan="2" class="font-bold">Jumlah</td>
                         <td class="text-center font-bold">{{ $packet['total_score'] }}</td>
                     </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Rata-rata</td>
+                        <td class="text-center font-bold">{{ number_format((float) $packet['avg_score'], 1) }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Peringkat</td>
+                        <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank_label'] : '-' }}</td>
+                    </tr>
                 </tbody>
             </table>
 
