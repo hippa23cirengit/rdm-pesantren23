@@ -54,8 +54,10 @@ use App\Modules\AccessControl\Http\Controllers\ShowLoginController;
 use App\Modules\AccessControl\Http\Controllers\ShowReleaseNotesController;
 use App\Modules\AccessControl\Http\Controllers\ShowResetPasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowRolesController;
+use App\Modules\AccessControl\Http\Controllers\ShowSetupController;
 use App\Modules\AccessControl\Http\Controllers\ShowUserDetailController;
 use App\Modules\AccessControl\Http\Controllers\ShowUsersController;
+use App\Modules\AccessControl\Http\Controllers\StoreInitialSetupController;
 use App\Modules\AccessControl\Http\Controllers\StoreUserController;
 use App\Modules\AccessControl\Http\Controllers\SwitchWorkspaceModeController;
 use App\Modules\AccessControl\Http\Controllers\ToggleUserStatusController;
@@ -126,6 +128,9 @@ use App\Modules\Students\Http\Controllers\UpdateStudentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
+    Route::get('/setup', ShowSetupController::class)->name('setup.index');
+    Route::post('/setup', StoreInitialSetupController::class)->name('setup.store');
+
     Route::get('/masuk', ShowLoginController::class)->name('login');
     Route::post('/masuk', LoginController::class)->name('login.store');
 

@@ -1,4 +1,18 @@
 <x-layouts::guest title="Masuk" split>
+    @if ($needsInitialSetup ?? false)
+        <x-ui.alert variant="info" class="mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <p class="font-semibold">Instalasi Baru Terdeteksi</p>
+                    <p class="text-xs opacity-90">Lengkapi profil lembaga dan buat akun Super Admin utama sebelum mulai menggunakan aplikasi.</p>
+                </div>
+                <x-ui.button :href="route('setup.index')" variant="primary" size="sm" icon="admin_panel_settings">
+                    Aktivasi &amp; Setup Awal Lembaga
+                </x-ui.button>
+            </div>
+        </x-ui.alert>
+    @endif
+
     <div class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-sm">
         <div class="grid md:grid-cols-2">
             <div class="space-y-4 p-6 sm:p-8">
