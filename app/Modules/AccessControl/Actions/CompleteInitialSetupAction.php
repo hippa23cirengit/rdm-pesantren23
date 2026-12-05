@@ -33,9 +33,15 @@ class CompleteInitialSetupAction
             ]);
         }
 
-        $logoPath = $appLogoFile !== null
-            ? PublicUploadHelper::store('app-logos', $appLogoFile)
-            : null;
+        $logoPath = null;
+        if ($appLogoFile !== null) {
+            $logoPath = PublicUploadHelper::store('app-logos', $appLogoFile);
+            if ($logoPath === null) {
+                throw ValidationException::withMessages([
+                    'app_logo_file' => 'Gagal menyimpan file logo lembaga. Silakan coba unggah ulang gambar yang valid.',
+                ]);
+            }
+        }
 
         return DB::transaction(function () use ($data, $logoPath): User {
             if (Role::query()->where('slug', 'superadmin')->doesntExist()) {
