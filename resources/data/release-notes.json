@@ -1,5 +1,28 @@
 [
     {
+        "version": "1.2.0",
+        "date": "2026-12-05",
+        "summary": "Arsip Rapor Khusus, Nilai Sumatif ala RDM, Ekskul Massal, & Modal Konfirmasi Global",
+        "changed": [
+            "Menghadirkan halaman khusus Arsip Rapor (/rapor/arsip) untuk melihat dan mencetak rapor semester maupun tahun ajaran sebelumnya (hingga bertahun-tahun lalu) tanpa mengubah semester aktif di Pengaturan Lembaga (#80, #85).",
+            "Menghapus opsi Pratinjau Web dan dropdown arsip dari halaman Cetak Rapor (/rapor) agar fokus pada semester aktif, serta mengganti tombol Arsip Rapor di Pengaturan Lembaga menjadi lencana Tersimpan (#80, #85).",
+            "Memperbarui input Nilai Sumatif bergaya RDM dengan modal Tambah/Ubah TP/LM (Ringkasan Materi, Nilai Batas Ketercapaian + interval otomatis, pencarian santri, isi cepat 00, lencana Ketercapaian) serta deskripsi Capaian Kompetensi otomatis di rapor (#69, #71, #72).",
+            "Menambahkan pendaftaran peserta ekstrakurikuler secara massal dengan filter rombel, pencarian santri langsung, tombol Pilih Semua Tampil, serta input nilai ekskul anti-scroll (#78, #84).",
+            "Mengganti seluruh dialog konfirmasi bawaan browser (confirm) menjadi modal konfirmasi global daisyUI yang seragam di seluruh modul (#79, #86).",
+            "Mengubah notifikasi flash dan pesan galat global menjadi toast melayang di pojok kanan atas (#57, #58).",
+            "Melengkapi fitur Edit dan Hapus aman untuk Rombel, Mata Pelajaran, Peserta Ekstrakurikuler, Data Santri, serta Akun Guru/Pengguna (#61, #62).",
+            "Mewajibkan input NISN dan menjadikan NIS opsional pada formulir santri, impor/ekspor Excel, serta dokumen cetak PDF (#63, #65, #66)."
+        ],
+        "improvements": [
+            "Mengganti input angka Nilai Sumatif menjadi kotak numerik ramping anti-scroll agar nilai tidak berubah tidak sengaja saat gulir tetikus, mempertegas badge status Terkirim/Belum Dikirim, serta mengarahkan klik kelas langsung ke Beranda Kelas (#77, #83).",
+            "Merapikan tata letak modal Tambah Nilai Sumatif menjadi 2 panel padat, mengelompokkan tombol Excel Sumatif dalam satu dropdown, dan memindahkan ikon Ubah/Hapus TP ke header kolom (#73, #74, #75, #76).",
+            "Memperbaiki galat kolom kkm usang pada query wali kelas dan status penilaian (#67, #68) serta mengecualikan akun sistem Super Admin dari tugas akademik dan mengisolasi cakupan Mode Guru (#59, #60).",
+            "Mencegah galat foreign key (1452) akibat referensi ID guru yang sudah tidak ada saat berpindah semester atau memulihkan cadangan .rdm lintas perangkat (#55, #56).",
+            "Menambahkan panduan skenario testing manual seluruh modul pada docs/how-to/skenario-testing-manual.md (#81, #87)."
+        ],
+        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+    },
+    {
         "version": "1.1.0",
         "date": "2026-12-05",
         "summary": "Halaman Catatan Rilis di Web & Penguncian Aturan Versi UI",

@@ -2,6 +2,36 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 1.2.0 (2026-12-05)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.1.0...v1.2.0)
+
+### Features
+
+* **report-cards:** hadirkan halaman khusus **Arsip Rapor** (`/rapor/arsip`) lintas tahun ajaran/semester untuk mencetak rapor historis tanpa mengubah semester aktif di Pengaturan Lembaga, hapus opsi *Pratinjau Web* dan dropdown arsip dari `/rapor`, serta ubah tombol arsip di Master Tahun Pelajaran menjadi badge `Tersimpan` ([#85](https://github.com/hippa23cirengit/rdm-pesantren23/pull/85))
+* **grading:** hadirkan modal Tambah/Ubah Nilai Sumatif bergaya RDM lengkap dengan nomor `TP/LM Ke`, Ringkasan Materi, Nilai Batas Ketercapaian beserta interval dinamis, pencarian santri, isi cepat nilai `00`, lencana Ketercapaian langsung, serta deskripsi Capaian Kompetensi otomatis di rapor ([#72](https://github.com/hippa23cirengit/rdm-pesantren23/pull/72))
+* **homeroom:** tambahkan pendaftaran peserta ekstrakurikuler massal (`student_ids[]`) dengan filter rombel, pencarian langsung, tombol *Pilih Semua Tampil*, dan input nilai ekskul anti-scroll ([#84](https://github.com/hippa23cirengit/rdm-pesantren23/pull/84))
+* **ui:** ganti seluruh 13 dialog `confirm()` bawaan browser pada 10 tampilan Blade menjadi modal konfirmasi global daisyUI (`<x-ui.confirm-dialog />`) dan kunci larangan `confirm()` pada guardrail ([#86](https://github.com/hippa23cirengit/rdm-pesantren23/pull/86))
+* **ui:** ubah notifikasi flash dan validasi global menjadi toast melayang pojok kanan atas (`<x-ui.toast-stack />`) ([#58](https://github.com/hippa23cirengit/rdm-pesantren23/pull/58))
+* **academic, students, homeroom, access-control:** lengkapi aksi Edit dan Hapus aman untuk Rombel, Mata Pelajaran, Peserta Ekstrakurikuler, Santri, serta Akun Guru/Pengguna ([#62](https://github.com/hippa23cirengit/rdm-pesantren23/pull/62))
+* **students:** wajibkan pengisian `NISN` dan jadikan `NIS` opsional pada formulir santri, impor/ekspor Excel, serta template cetak PDF ([#66](https://github.com/hippa23cirengit/rdm-pesantren23/pull/66))
+
+### Bug Fixes
+
+* **ui:** ubah kolom nilai inline Sumatif dan modal TP menjadi kotak numerik ramping anti-scroll (`type="text" inputmode="numeric"`), pertegas badge status (`Terkirim` / `Belum Dikirim`), dan arahkan klik kelas dari Sidebar/Dashboard Guru langsung ke `Beranda Kelas` ([#83](https://github.com/hippa23cirengit/rdm-pesantren23/pull/83))
+* **ui:** rapikan tata letak modal Tambah Nilai Sumatif menjadi 2 panel padat tanpa ruang kosong serta kelompokkan tombol Excel Sumatif dan pindahkan aksi Ubah/Hapus TP ke header kolom ([#74](https://github.com/hippa23cirengit/rdm-pesantren23/pull/74), [#76](https://github.com/hippa23cirengit/rdm-pesantren23/pull/76))
+* **homeroom, grading:** hapus pemanggilan kolom usang `subjects.kkm` pada eager load `HomeroomQuery` dan `GradingStatusQuery` ([#68](https://github.com/hippa23cirengit/rdm-pesantren23/pull/68))
+* **access-control:** kecualikan akun sistem Super Admin dari tugas akademik (wali kelas, guru mapel, pembina ekskul), cabut otomatis role `guru_mapel` saat penugasan dilepas, dan isolasi cakupan Mode Guru ([#60](https://github.com/hippa23cirengit/rdm-pesantren23/pull/60))
+* **academic, backup:** netralkan referensi ID guru yatim (`homeroom_teacher_id`, `teacher_id`, `coordinator_id`) saat aktifkan periode baru maupun *restore* cadangan `.rdm` agar tidak memicu galat *foreign key* 1452 ([#56](https://github.com/hippa23cirengit/rdm-pesantren23/pull/56))
+
+### Documentation
+
+* **docs:** tambahkan panduan skenario testing manual menyeluruh untuk seluruh modul di `docs/how-to/skenario-testing-manual.md` dan tautkan di `docs/README.md` ([#87](https://github.com/hippa23cirengit/rdm-pesantren23/pull/87))
+
+### Miscellaneous Chores
+
+* **schema:** jadikan kolom `students.nis` nullable pada tabel `students` ([#64](https://github.com/hippa23cirengit/rdm-pesantren23/pull/64)) dan tambahkan kolom `material_summary` serta `threshold_score` pada `sumatif_assessments` ([#70](https://github.com/hippa23cirengit/rdm-pesantren23/pull/70))
+
 ## 1.1.0 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v1.0.0...v1.1.0)
