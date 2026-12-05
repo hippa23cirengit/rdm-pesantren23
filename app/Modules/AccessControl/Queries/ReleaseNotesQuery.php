@@ -38,7 +38,6 @@ class ReleaseNotesQuery
                 'summary' => (string) ($item['summary'] ?? ''),
                 'changed' => array_values(array_map('strval', (array) ($item['changed'] ?? []))),
                 'improvements' => array_values(array_map('strval', (array) ($item['improvements'] ?? []))),
-                'contributors' => (string) ($item['contributors'] ?? ''),
             ];
         }, $items);
 

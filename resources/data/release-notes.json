@@ -19,8 +19,7 @@
             "Memperbaiki galat kolom kkm usang pada query wali kelas dan status penilaian (#67, #68) serta mengecualikan akun sistem Super Admin dari tugas akademik dan mengisolasi cakupan Mode Guru (#59, #60).",
             "Mencegah galat foreign key (1452) akibat referensi ID guru yang sudah tidak ada saat berpindah semester atau memulihkan cadangan .rdm lintas perangkat (#55, #56).",
             "Menambahkan panduan skenario testing manual seluruh modul pada docs/how-to/skenario-testing-manual.md (#81, #87)."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "1.1.0",
@@ -34,8 +33,7 @@
         "improvements": [
             "Menghilangkan teks versi yang masih hardcoded di Dashboard Admin agar seluruh antarmuka membaca sumber tunggal config('app.version').",
             "Mengunci standar tampilan versi UI, larangan hardcode versi di Blade melalui scripts/guardrails.php, serta SOP rilis pada AGENTS.md."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "1.0.0",
@@ -49,8 +47,7 @@
         "improvements": [
             "Memperkuat validasi penghapusan tingkat pada mapel terpakai dan pembacaan KKM sesuai tingkat rombel pada penilaian serta rapor.",
             "Menyelaraskan seluruh tag rilis v0.1.0–v1.0.0 dan catatan rilis resmi."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.9",
@@ -63,8 +60,7 @@
         ],
         "improvements": [
             "Menangani pembacaan file Excel saat getRealPath() mengembalikan false pada lingkungan Windows Temp (#44, #46)."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.8",
@@ -76,8 +72,7 @@
         ],
         "improvements": [
             "Memisahkan konteks query dashboard admin dan guru sehingga pemuatan data lebih ringan dan terarah."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.7",
@@ -90,8 +85,7 @@
         ],
         "improvements": [
             "Mengganti alur naik kelas manual lama menjadi satu gerbang transisi tahun ajaran yang aman tanpa duplikasi biodata santri."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.6",
@@ -104,8 +98,7 @@
         ],
         "improvements": [
             "Meningkatkan konsistensi visual antarmuka pengguna di seluruh halaman administrasi, autentikasi, dan cetak."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.5",
@@ -118,8 +111,7 @@
         ],
         "improvements": [
             "Menyamakan rute cetak massal/per-santri dan menghadirkan pratinjau kop langsung sebelum cetak."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.4",
@@ -132,8 +124,7 @@
         ],
         "improvements": [
             "Memperkuat keamanan kredensial akun Super Admin dan kelengkapan legalitas tanda tangan rapor."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.3",
@@ -146,8 +137,7 @@
         ],
         "improvements": [
             "Menjamin ketergantungan searah antar layer (Route -> FormRequest -> Action -> Query/Model) di seluruh modul inti."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.2",
@@ -160,8 +150,7 @@
         ],
         "improvements": [
             "Menyiapkan fondasi ekspor/impor .xlsx tanpa dependensi eksternal berat serta pemisahan data fiktif pengujian."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.1",
@@ -174,8 +163,7 @@
         ],
         "improvements": [
             "Menstandarkan komponen antarmuka terpusat <x-ui.*> dan alur navigasi berbasis peran."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     },
     {
         "version": "0.1.0",
@@ -188,7 +176,6 @@
         ],
         "improvements": [
             "Menegakkan 6 Hukum Mekanis otomatis melalui scripts/guardrails.php, Laravel Pint, dan Pest Architecture Tests."
-        ],
-        "contributors": "Terima kasih kepada seluruh kontributor pada rilis ini! (@najmialazhar)"
+        ]
     }
 ]
