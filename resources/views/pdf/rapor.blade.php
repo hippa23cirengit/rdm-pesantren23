@@ -94,10 +94,7 @@
                 </tbody>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 1</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 1])
         </div>
 
         {{-- Halaman 2: Ekstrakurikuler, Prestasi, Ketidakhadiran, Catatan, & Tanda Tangan --}}
@@ -199,10 +196,7 @@
                 </tr>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 2</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 2])
         </div>
     @endforeach
 </body>

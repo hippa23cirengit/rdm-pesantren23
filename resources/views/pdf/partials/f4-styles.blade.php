@@ -151,7 +151,7 @@
         right: {{ $isLandscape ? '14mm' : '16mm' }};
         bottom: 10mm;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-end;
         font-size: 8.5pt;
         color: #222;
     }
