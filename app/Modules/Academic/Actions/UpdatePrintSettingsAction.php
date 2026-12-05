@@ -4,6 +4,7 @@ namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\SchoolProfile;
+use App\Shared\Support\PublicUploadHelper;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -102,8 +103,8 @@ class UpdatePrintSettingsAction
 
     private function resetSchoolTemplate(SchoolProfile $school): void
     {
-        $this->deleteStoredLogo($school->print_logo_left_path);
-        $this->deleteStoredLogo($school->print_logo_right_path);
+        PublicUploadHelper::delete($school->print_logo_left_path);
+        PublicUploadHelper::delete($school->print_logo_right_path);
 
         $defaults = SchoolProfile::defaultPrintSettings();
         if (! $school->exists) {
@@ -127,18 +128,18 @@ class UpdatePrintSettingsAction
         string $label,
     ): array {
         if ($mode !== 'custom') {
-            $this->deleteStoredLogo($currentPath);
+            PublicUploadHelper::delete($currentPath);
 
             return ['mode' => $mode, 'path' => null];
         }
 
         if ($file !== null) {
-            $newPath = Storage::disk('public')->putFile('print-logos', $file);
+            $newPath = PublicUploadHelper::store('print-logos', $file);
             if ($currentPath !== null && $currentPath !== $newPath) {
-                $this->deleteStoredLogo($currentPath);
+                PublicUploadHelper::delete($currentPath);
             }
 
-            return ['mode' => 'custom', 'path' => $newPath ?: null];
+            return ['mode' => 'custom', 'path' => $newPath];
         }
 
         if (is_string($currentPath) && $currentPath !== '' && Storage::disk('public')->exists($currentPath)) {
@@ -148,13 +149,6 @@ class UpdatePrintSettingsAction
         throw ValidationException::withMessages([
             $fieldName => "Mohon unggah file gambar saat memilih opsi {$label} kustom.",
         ]);
-    }
-
-    private function deleteStoredLogo(?string $path): void
-    {
-        if (is_string($path) && $path !== '' && Storage::disk('public')->exists($path)) {
-            Storage::disk('public')->delete($path);
-        }
     }
 
     private static function nullableTrim(mixed $value): ?string
