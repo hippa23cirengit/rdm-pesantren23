@@ -50,6 +50,7 @@ use App\Modules\AccessControl\Http\Controllers\ShowBackupRestoreController;
 use App\Modules\AccessControl\Http\Controllers\ShowChangePasswordController;
 use App\Modules\AccessControl\Http\Controllers\ShowDashboardController;
 use App\Modules\AccessControl\Http\Controllers\ShowForgotPasswordController;
+use App\Modules\AccessControl\Http\Controllers\ShowLandingController;
 use App\Modules\AccessControl\Http\Controllers\ShowLoginController;
 use App\Modules\AccessControl\Http\Controllers\ShowReleaseNotesController;
 use App\Modules\AccessControl\Http\Controllers\ShowResetPasswordController;
@@ -127,6 +128,8 @@ use App\Modules\Students\Http\Controllers\TransferStudentController;
 use App\Modules\Students\Http\Controllers\UpdateStudentController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', ShowLandingController::class)->name('landing');
+
 Route::middleware('guest')->group(function (): void {
     Route::get('/setup', ShowSetupController::class)->name('setup.index');
     Route::post('/setup', StoreInitialSetupController::class)->name('setup.store');
@@ -142,7 +145,6 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
-    Route::get('/', static fn () => redirect()->route('dashboard'));
     Route::get('/beranda', ShowDashboardController::class)->name('dashboard');
     Route::get('/profil/kata-sandi', ShowChangePasswordController::class)->name('profile.password.edit');
     Route::put('/profil/kata-sandi', UpdateOwnPasswordController::class)->name('profile.password.update');

@@ -11,22 +11,19 @@ use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
 
-it('menampilkan halaman setup awal pada instalasi baru dan menolak aktivasi ulang setelah selesai', function () {
+it('mengarahkan otomatis landing page dan login ke /setup saat database kosong, lalu menguncinya permanen setelah aktivasi atau ada data', function () {
     Storage::fake('public');
 
-    // Database benar-benar kosong: tautan setup tampil di bawah tombol Masuk pada /masuk dan halaman /setup dapat dibuka
-    $this->get(route('login'))
-        ->assertOk()
-        ->assertSeeInOrder([
-            'Masuk ke Aplikasi',
-            'Aktivasi &amp; Setup Awal Lembaga',
-        ], false);
+    // Database benar-benar kosong: / dan /masuk otomatis melempar ke /setup
+    $this->get('/')->assertRedirect(route('setup.index'));
+    $this->get(route('login'))->assertRedirect(route('setup.index'));
 
     $this->get(route('setup.index'))
         ->assertOk()
         ->assertSee('Aktivasi Awal Lembaga')
         ->assertSee('Identitas Lembaga')
-        ->assertSee('Akun Super Admin Utama');
+        ->assertSee('Akun Super Admin Utama')
+        ->assertDontSee('Kembali ke Masuk');
 
     // Validasi input wajib bekerja
     $this->from(route('setup.index'))
@@ -71,12 +68,22 @@ it('menampilkan halaman setup awal pada instalasi baru dan menolak aktivasi ulan
         ->and(Hash::check('Nusantara#2026', $admin->password))->toBeTrue()
         ->and(Curriculum::query()->exists())->toBeTrue();
 
-    // Setelah selesai, /setup otomatis terkunci
+    // Setelah selesai, / dan /masuk kembali normal dan /setup otomatis terkunci
     $this->post(route('logout'));
+    $this->get('/')->assertRedirect(route('login'));
     $this->get(route('login'))
         ->assertOk()
         ->assertDontSee('Aktivasi & Setup Awal Lembaga');
 
+    $this->get(route('setup.index'))->assertRedirect(route('login'));
+    $this->post(route('setup.store'), [])->assertForbidden();
+});
+
+it('mengunci halaman setup awal jika sudah ada pengguna biasa di database meskipun tanpa role superadmin', function () {
+    User::factory()->create();
+
+    $this->get('/')->assertRedirect(route('login'));
+    $this->get(route('login'))->assertOk();
     $this->get(route('setup.index'))->assertRedirect(route('login'));
     $this->post(route('setup.store'), [])->assertForbidden();
 });

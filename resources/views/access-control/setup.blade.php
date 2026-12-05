@@ -49,8 +49,7 @@
                 </div>
             </div>
 
-            <div class="flex items-center justify-between gap-2 border-t border-base-300 pt-3">
-                <x-ui.button :href="route('login')" variant="ghost" size="sm">Kembali ke Masuk</x-ui.button>
+            <div class="flex items-center justify-end border-t border-base-300 pt-3">
                 <x-ui.button type="submit" variant="primary" size="sm" icon="check_circle">Simpan &amp; Aktifkan</x-ui.button>
             </div>
         </form>

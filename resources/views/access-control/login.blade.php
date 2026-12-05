@@ -54,18 +54,6 @@
                         Masuk
                     </x-ui.button>
                 </form>
-
-                @if ($needsInitialSetup ?? false)
-                    <div class="space-y-2 border-t border-base-300 pt-3">
-                        <p class="text-xs text-base-content/70">
-                            <span class="font-semibold text-base-content">Instalasi baru?</span>
-                            Aktifkan profil lembaga dan akun Super Admin utama terlebih dahulu.
-                        </p>
-                        <x-ui.button :href="route('setup.index')" variant="secondary" size="sm" outline icon="admin_panel_settings" class="w-full">
-                            Aktivasi &amp; Setup Awal Lembaga
-                        </x-ui.button>
-                    </div>
-                @endif
             </div>
 
             <div class="order-first flex flex-col items-center justify-center gap-4 border-b border-base-300 rdm-surface-low p-6 text-center md:order-last md:border-b-0 md:border-l sm:p-8">
