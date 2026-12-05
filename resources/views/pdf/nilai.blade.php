@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Nilai Rapor — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Nilai Rapor', 'period' => $activePeriod ?? null])
     @include('pdf.partials.f4-styles')
 </head>
 <body>
@@ -75,6 +75,14 @@
                         <td colspan="2" class="font-bold">Jumlah</td>
                         <td class="text-center font-bold">{{ $packet['total_score'] }}</td>
                     </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Rata-rata</td>
+                        <td class="text-center font-bold">{{ number_format((float) $packet['avg_score'], 1) }}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Peringkat</td>
+                        <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank_label'] : '-' }}</td>
+                    </tr>
                 </tbody>
             </table>
 
@@ -97,10 +105,7 @@
                 </tr>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 1</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 1])
         </div>
     @endforeach
 </body>

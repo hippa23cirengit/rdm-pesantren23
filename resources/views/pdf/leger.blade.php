@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>LEGER NILAI RAPOR — {{ $classroom?->name ?? 'Kelas' }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'LEGER NILAI RAPOR', 'packets' => null, 'period' => $activePeriod ?? null])
     @include('pdf.partials.f4-styles', ['landscape' => true])
     <style>
         .ledger-sheet {

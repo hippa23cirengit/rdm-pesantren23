@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Lampiran Rapor — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Lampiran Rapor'])
     @include('pdf.partials.f4-styles')
     <style>
         .guide-list {
@@ -51,7 +51,6 @@
 
     @foreach ($packets as $packet)
         @php($student = $packet['student'])
-        @php($footerLeft = strtoupper($student->name) . ' _ ' . ($student->nisn ?? $student->nis))
 
         {{-- Halaman 1: Petunjuk Pengisian --}}
         <div class="sheet page-break">
@@ -79,10 +78,7 @@
                 <li>Kolom tanggapan orang tua/wali disediakan sebagai umpan balik resmi terhadap capaian belajar santri.</li>
             </ol>
 
-            <div class="sheet-footer">
-                <span>{{ $footerLeft }}</span>
-                <span>Halaman 1</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 1])
         </div>
 
         {{-- Halaman 2: Keterangan Pindah Madrasah (Keluar) --}}
@@ -131,10 +127,7 @@
                 </tbody>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $footerLeft }}</span>
-                <span>Halaman 2</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 2])
         </div>
 
         {{-- Halaman 3: Keterangan Pindah Madrasah (Masuk) --}}
@@ -189,10 +182,7 @@
                 </tbody>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $footerLeft }}</span>
-                <span>Halaman 3</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 3])
         </div>
     @endforeach
 </body>

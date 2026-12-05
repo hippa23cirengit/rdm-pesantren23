@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Sampul Rapor — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Sampul Rapor'])
     @include('pdf.partials.f4-styles')
     <style>
         .cover-sheet {

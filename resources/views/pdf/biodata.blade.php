@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Identitas Peserta Didik — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Identitas Peserta Didik'])
     @include('pdf.partials.f4-styles')
     <style>
         .bio-table {
@@ -99,10 +99,7 @@
                 </tr>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 1</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 1])
         </div>
     @endforeach
 </body>

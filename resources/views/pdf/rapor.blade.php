@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Rapor Santri — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Rapor', 'period' => $activePeriod ?? null])
     @include('pdf.partials.f4-styles')
 </head>
 <body>
@@ -81,13 +81,20 @@
                         <td class="text-center font-bold">{{ $packet['total_score'] }}</td>
                         <td></td>
                     </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Rata-rata</td>
+                        <td class="text-center font-bold">{{ number_format((float) $packet['avg_score'], 1) }}</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="font-bold">Peringkat</td>
+                        <td class="text-center font-bold">{{ $packet['show_rank'] ? $packet['rank'] : '-' }}</td>
+                        <td style="font-size: 8.5pt;">{{ $packet['show_rank'] ? 'Peringkat ' . $packet['rank_label'] : $packet['rank_label'] }}</td>
+                    </tr>
                 </tbody>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 1</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 1])
         </div>
 
         {{-- Halaman 2: Ekstrakurikuler, Prestasi, Ketidakhadiran, Catatan, & Tanda Tangan --}}
@@ -189,10 +196,7 @@
                 </tr>
             </table>
 
-            <div class="sheet-footer">
-                <span>{{ $classroom?->name ?? 'MTs' }} _ {{ strtoupper($student->name) }} _ {{ $student->nisn ?? $student->nis }}</span>
-                <span>Halaman 2</span>
-            </div>
+            @include('pdf.partials.sheet-footer', ['page' => 2])
         </div>
     @endforeach
 </body>
