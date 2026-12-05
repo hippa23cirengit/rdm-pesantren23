@@ -5,6 +5,7 @@ use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\TeachingAssignment;
 use App\Modules\AccessControl\Actions\CreateBackupAction;
 use App\Modules\AccessControl\Models\ActivityLog;
+use App\Modules\AccessControl\Models\Role;
 use App\Modules\Homeroom\Models\Extracurricular;
 use App\Modules\Students\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -110,4 +111,47 @@ it('menetralkan referensi user yang sudah tidak ada saat restore file cadangan .
         ->and(Extracurricular::query()->findOrFail($restoredEkskulId)->coordinator_id)->toBeNull();
 
     File::delete([$backupPath, $tamperedPath]);
+});
+
+it('mensinkronkan ulang peran guru_mapel dan wali_kelas secara otomatis setelah restore file cadangan .rdm', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $guruAdmin = User::query()->where('email', 'guru.admin@contoh.test')->firstOrFail();
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+
+    $backupFilename = app(CreateBackupAction::class)->execute($proktor);
+    $backupPath = storage_path('app/backups/'.$backupFilename);
+
+    // Simulasikan perubahan penugasan & role sebelum restore dilakukan:
+    // Ustadz Salman dicopot dari wali kelas & pengampu, sementara Ustadz Hasan dijadikan wali kelas VII A.
+    $this->actingAs($proktor)->put(route('academic.classrooms.homerooms.update'), [
+        'homerooms' => [$c7a->id => $guruAdmin->id],
+    ])->assertRedirect();
+
+    $guru->roles()->detach(Role::query()->whereIn('slug', ['wali_kelas', 'guru_mapel'])->pluck('id')->all());
+    $guru->flushPermissionCache();
+
+    expect($guru->fresh()->hasPermission('homeroom.attendance.manage'))->toBeFalse()
+        ->and($guru->fresh()->hasPermission('grading.scores.input'))->toBeFalse()
+        ->and($guruAdmin->fresh()->hasPermission('homeroom.attendance.manage'))->toBeTrue();
+
+    $upload = new UploadedFile($backupPath, $backupFilename, 'application/json', null, true);
+    $this->actingAs($proktor)
+        ->post(route('access-control.backup.restore'), [
+            'backup_file' => $upload,
+        ])
+        ->assertRedirect(route('access-control.backup'));
+
+    $guru->refresh();
+    $guru->flushPermissionCache();
+    $guruAdmin->refresh();
+    $guruAdmin->flushPermissionCache();
+
+    expect($guru->hasPermission('homeroom.attendance.manage'))->toBeTrue()
+        ->and($guru->hasPermission('grading.scores.input'))->toBeTrue()
+        ->and($guruAdmin->hasPermission('homeroom.attendance.manage'))->toBeFalse();
+
+    File::delete($backupPath);
 });
