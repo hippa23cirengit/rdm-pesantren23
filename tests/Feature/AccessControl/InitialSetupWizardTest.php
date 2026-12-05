@@ -14,10 +14,13 @@ uses(RefreshDatabase::class);
 it('menampilkan halaman setup awal pada instalasi baru dan menolak aktivasi ulang setelah selesai', function () {
     Storage::fake('public');
 
-    // Database benar-benar kosong: tautan setup tampil di /masuk dan halaman /setup dapat dibuka
+    // Database benar-benar kosong: tautan setup tampil di bawah tombol Masuk pada /masuk dan halaman /setup dapat dibuka
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Aktivasi & Setup Awal Lembaga');
+        ->assertSeeInOrder([
+            'Masuk ke Aplikasi',
+            'Aktivasi &amp; Setup Awal Lembaga',
+        ], false);
 
     $this->get(route('setup.index'))
         ->assertOk()
