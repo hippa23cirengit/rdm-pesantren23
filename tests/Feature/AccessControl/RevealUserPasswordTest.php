@@ -117,3 +117,18 @@ it('menyinkronkan encrypted_password di seluruh alur kata sandi dan menampilkann
         ->assertOk()
         ->assertJsonPath('status', 'unavailable');
 });
+
+it('merender URL reveal kata sandi langsung di x-data halaman pengguna tanpa memakai $el.dataset pada tombol anak', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+    $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $expectedUrl = route('users.password.reveal', $guru);
+
+    $this->actingAs($proktor)
+        ->get(route('users.index'))
+        ->assertOk()
+        ->assertSee("revealUrl: '{$expectedUrl}'", false)
+        ->assertSee('fetch(this.revealUrl,', false)
+        ->assertDontSee('$el.dataset.revealUrl', false);
+});
