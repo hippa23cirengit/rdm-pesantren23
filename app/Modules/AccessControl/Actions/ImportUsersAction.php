@@ -68,7 +68,7 @@ class ImportUsersAction
         $stats = DB::transaction(function () use ($parsedRows): array {
             $created = 0;
             $updated = 0;
-            $defaultHash = Hash::make(User::DEFAULT_PASSWORD);
+            $defaultHash = Hash::make(User::resolvedDefaultPassword());
 
             foreach ($parsedRows as $item) {
                 $existing = User::query()
@@ -77,10 +77,6 @@ class ImportUsersAction
                     ->first();
 
                 if ($existing === null) {
-                    if ($item['nuptk'] === User::SUPERADMIN_NUPTK || $item['email'] === User::SUPERADMIN_EMAIL) {
-                        continue;
-                    }
-
                     User::query()->create([
                         'name' => $item['name'],
                         'email' => $item['email'],

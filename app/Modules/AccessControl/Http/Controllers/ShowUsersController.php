@@ -2,6 +2,7 @@
 
 namespace App\Modules\AccessControl\Http\Controllers;
 
+use App\Models\User;
 use App\Modules\AccessControl\Queries\UserListQuery;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class ShowUsersController
             'users' => $query->users($keyword),
             'roles' => $query->roles(),
             'search' => $keyword,
+            'defaultPassword' => User::resolvedDefaultPassword(),
         ]);
     }
 }

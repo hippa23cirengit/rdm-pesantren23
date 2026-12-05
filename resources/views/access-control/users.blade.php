@@ -138,7 +138,7 @@
                 </div>
 
                 <x-ui.alert variant="info">
-                    Jika kolom kata sandi dikosongkan, kata sandi bawaan akun baru otomatis disetel menjadi <strong>123456@MTspersis23</strong>. Penugasan mapel, wali kelas, dan admin diatur lewat menu masing-masing.
+                    Jika kolom kata sandi dikosongkan, kata sandi bawaan akun baru otomatis disetel menjadi <strong>{{ $defaultPassword }}</strong>. Penugasan mapel, wali kelas, dan admin diatur lewat menu masing-masing.
                 </x-ui.alert>
 
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -164,7 +164,7 @@
             <form method="POST" action="{{ route('users.import') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
                 <x-ui.alert variant="info">
-                    Unduh template Excel resmi terlebih dahulu agar format kolom dan peran sesuai. Kata sandi akun baru otomatis disetel menjadi <strong>123456@MTspersis23</strong>.
+                    Unduh template Excel resmi terlebih dahulu agar format kolom dan peran sesuai. Kata sandi akun baru otomatis disetel menjadi <strong>{{ $defaultPassword }}</strong>.
                 </x-ui.alert>
 
                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-box border border-base-300 bg-base-200/40 p-3">

@@ -19,7 +19,7 @@ class CreateUserAction
             $rawPassword = $data['password'] ?? null;
             $password = ($rawPassword !== null && $rawPassword !== '')
                 ? $rawPassword
-                : User::DEFAULT_PASSWORD;
+                : User::resolvedDefaultPassword();
 
             $user = User::query()->create([
                 'name' => $data['name'],

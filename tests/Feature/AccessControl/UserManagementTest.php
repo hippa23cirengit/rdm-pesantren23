@@ -88,7 +88,7 @@ it('mengizinkan proktor menambah akun guru baru tanpa checkbox peran dengan sand
     ])->assertRedirect(route('users.index'));
 
     $defaultUser = User::query()->where('email', 'bawaan@contoh.test')->firstOrFail();
-    expect(Hash::check('123456@MTspersis23', $defaultUser->password))->toBeTrue();
+    expect(Hash::check(User::DEFAULT_PASSWORD, $defaultUser->password))->toBeTrue();
 });
 
 it('memvalidasi duplikasi email, nuptk, nik dan panjang sandi saat tambah akun', function () {
