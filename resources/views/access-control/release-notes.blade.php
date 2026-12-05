@@ -58,7 +58,16 @@
 
         @if ($previousReleases !== [])
             <div class="space-y-3">
-                <h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/60">Riwayat Pembaruan Sebelumnya</h3>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-xs font-semibold uppercase tracking-wider text-base-content/60">
+                        Riwayat Pembaruan Sebelumnya ({{ $previousLimit }} Versi Terakhir)
+                    </h3>
+                    @if ($hiddenPreviousCount > 0)
+                        <span class="text-xs text-base-content/50">
+                            Menampilkan {{ count($previousReleases) }} dari {{ $totalPreviousCount }} arsip rilis sebelumnya
+                        </span>
+                    @endif
+                </div>
 
                 @foreach ($previousReleases as $release)
                     <x-ui.card

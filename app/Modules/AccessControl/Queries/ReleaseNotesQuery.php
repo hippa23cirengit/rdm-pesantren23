@@ -7,13 +7,18 @@ use Illuminate\Support\Facades\File;
 
 class ReleaseNotesQuery
 {
+    public const PREVIOUS_RELEASES_LIMIT = 5;
+
     /**
-     * Ambil seluruh catatan rilis ramah pengguna yang tersinkronisasi dengan GitHub Releases.
+     * Ambil catatan rilis aktif beserta maksimal 5 arsip versi sebelumnya.
      *
      * @return array{
      *     activeVersion: string,
      *     currentRelease: array<string, mixed>|null,
      *     previousReleases: list<array<string, mixed>>,
+     *     previousLimit: int,
+     *     totalPreviousCount: int,
+     *     hiddenPreviousCount: int,
      *     totalCount: int
      * }
      */
@@ -63,10 +68,16 @@ class ReleaseNotesQuery
             $currentRelease = array_shift($previousReleases);
         }
 
+        $totalPreviousCount = count($previousReleases);
+        $visiblePreviousReleases = array_slice($previousReleases, 0, self::PREVIOUS_RELEASES_LIMIT);
+
         return [
             'activeVersion' => $activeVersion,
             'currentRelease' => $currentRelease,
-            'previousReleases' => $previousReleases,
+            'previousReleases' => $visiblePreviousReleases,
+            'previousLimit' => self::PREVIOUS_RELEASES_LIMIT,
+            'totalPreviousCount' => $totalPreviousCount,
+            'hiddenPreviousCount' => max(0, $totalPreviousCount - count($visiblePreviousReleases)),
             'totalCount' => count($normalized),
         ];
     }
