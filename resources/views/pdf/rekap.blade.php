@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Rekap Hasil Belajar — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Rekap Hasil Belajar'])
     @include('pdf.partials.f4-styles')
 </head>
 <body>

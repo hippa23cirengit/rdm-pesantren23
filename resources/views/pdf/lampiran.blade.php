@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Lampiran Rapor — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Lampiran Rapor'])
     @include('pdf.partials.f4-styles')
     <style>
         .guide-list {

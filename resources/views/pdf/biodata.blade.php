@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Cetak Identitas Peserta Didik — {{ $classroom?->name ?? $school->name }}</title>
+    @include('pdf.partials.document-title', ['documentType' => 'Identitas Peserta Didik'])
     @include('pdf.partials.f4-styles')
     <style>
         .bio-table {
