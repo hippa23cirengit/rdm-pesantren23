@@ -3,6 +3,7 @@
 namespace App\Modules\AccessControl\Support;
 
 use App\Models\User;
+use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\SchoolProfile;
 use Illuminate\Support\Facades\Schema;
 
@@ -10,6 +11,7 @@ class InitialSetupState
 {
     /**
      * Tentukan apakah instalasi baru masih membutuhkan aktivasi dan setup awal lembaga.
+     * Terkunci permanen begitu ada minimal satu pengguna, profil sekolah, atau periode akademik.
      */
     public static function needsSetup(): bool
     {
@@ -17,16 +19,14 @@ class InitialSetupState
             return false;
         }
 
-        if (SchoolProfile::query()->whereNotNull('setup_completed_at')->exists()) {
+        if (User::query()->exists() || SchoolProfile::query()->exists()) {
             return false;
         }
 
-        if (User::query()->where('is_system_superadmin', true)->exists()) {
+        if (Schema::hasTable('academic_periods') && AcademicPeriod::query()->exists()) {
             return false;
         }
 
-        return User::query()
-            ->whereHas('roles', static fn ($query) => $query->where('slug', 'superadmin'))
-            ->doesntExist();
+        return true;
     }
 }

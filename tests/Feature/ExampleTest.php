@@ -12,10 +12,10 @@ class ExampleTest extends TestCase
 
     public function test_the_application_redirects_guests_to_login_and_allows_authenticated_users(): void
     {
+        $user = User::factory()->create();
+
         $this->get('/')
             ->assertRedirect(route('login'));
-
-        $user = User::factory()->create();
 
         $this->actingAs($user)
             ->get('/')

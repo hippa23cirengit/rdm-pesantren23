@@ -9,11 +9,15 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 uses(RefreshDatabase::class);
 
 it('mengarahkan tamu dari beranda ke halaman masuk', function () {
+    $this->seed(CleanSetupSeeder::class);
+
     $this->get('/')->assertRedirect(route('login'));
     $this->get('/beranda')->assertRedirect(route('login'));
 });
 
 it('menampilkan halaman masuk dengan label berbahasa Indonesia', function () {
+    $this->seed(CleanSetupSeeder::class);
+
     $this->get(route('login'))
         ->assertOk()
         ->assertSee('Email, NUPTK, NIK, atau NPSN')

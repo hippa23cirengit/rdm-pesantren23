@@ -49,6 +49,7 @@ it('menampilkan pesan error validasi sebagai toast error global tanpa duplikasi 
 });
 
 it('menampilkan notifikasi status sebagai toast melayang pada halaman login tamu', function () {
+    User::factory()->create();
     $message = 'Sandi berhasil diperbarui. Silakan masuk kembali.';
 
     $response = $this->withSession(['status' => $message])
