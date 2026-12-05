@@ -10,6 +10,24 @@ use App\Modules\Students\Models\StudentTransfer;
 
 class StudentsQuery
 {
+    public static function resolveClassroomId(mixed $rawClassroom): ?int
+    {
+        if (is_numeric($rawClassroom)) {
+            return (int) $rawClassroom;
+        }
+
+        if (is_string($rawClassroom) && trim($rawClassroom) !== '') {
+            $activePeriod = AcademicPeriod::active();
+
+            return Classroom::query()
+                ->when($activePeriod !== null, static fn ($q) => $q->where('academic_period_id', $activePeriod->id))
+                ->where('name', trim($rawClassroom))
+                ->value('id');
+        }
+
+        return null;
+    }
+
     /**
      * Ambil data santri aktif, perpindahan kelas, dan arsip mutasi untuk periode aktif.
      *

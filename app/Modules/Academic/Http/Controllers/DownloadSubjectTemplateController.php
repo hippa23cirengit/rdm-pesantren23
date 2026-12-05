@@ -12,18 +12,31 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DownloadSubjectTemplateController
 {
-    public function __invoke(): StreamedResponse
-    {
-        Gate::authorize('academic.subjects.manage');
+    /** @var list<string> */
+    public const HEADERS = [
+        'Kode Mapel *',
+        'Nama Mata Pelajaran *',
+        'Kelompok Mapel *',
+        'Tingkat * (VII/VIII/IX)',
+        'KKM * (0-100)',
+    ];
 
-        $groups = SubjectGroup::query()->orderBy('sort_order')->pluck('name')->implode(' / ');
-        $existingRows = [];
+    /** @var list<int> */
+    public const TEXT_COLUMNS = [0];
+
+    /**
+     * @return list<list<string|int>>
+     */
+    public static function buildRows(?int $curriculumId = null): array
+    {
+        $rows = [];
 
         Subject::query()
+            ->when($curriculumId !== null, static fn ($q) => $q->where('curriculum_id', $curriculumId))
             ->with(['group:id,name', 'gradeLevels'])
             ->orderBy('code')
             ->get()
-            ->each(static function (Subject $subject) use (&$existingRows): void {
+            ->each(static function (Subject $subject) use (&$rows): void {
                 $levels = $subject->orderedGradeLevels();
                 $groupName = $subject->group?->name ?? 'Umum';
 
@@ -32,7 +45,7 @@ class DownloadSubjectTemplateController
                 }
 
                 if ($levels->pluck('kkm')->unique()->count() === 1) {
-                    $existingRows[] = [
+                    $rows[] = [
                         $subject->code,
                         $subject->name,
                         $groupName,
@@ -44,7 +57,7 @@ class DownloadSubjectTemplateController
                 }
 
                 foreach ($levels as $level) {
-                    $existingRows[] = [
+                    $rows[] = [
                         $subject->code,
                         $subject->name,
                         $groupName,
@@ -54,6 +67,16 @@ class DownloadSubjectTemplateController
                 }
             });
 
+        return $rows;
+    }
+
+    public function __invoke(): StreamedResponse
+    {
+        Gate::authorize('academic.subjects.manage');
+
+        $groups = SubjectGroup::query()->orderBy('sort_order')->pluck('name')->implode(' / ');
+        $existingRows = self::buildRows();
+
         $hintGroups = $groups !== '' ? "Kelompok tersedia: {$groups}." : 'Kelompok baru akan dibuat otomatis.';
         $schoolTitle = Str::upper(SchoolProfile::current()->name);
 
@@ -61,16 +84,10 @@ class DownloadSubjectTemplateController
             filename: 'Template-Import-Mapel.xlsx',
             title: "TEMPLATE IMPORT MATA PELAJARAN & KKM — {$schoolTitle}",
             subtitle: "Isi mulai baris ke-5. Tingkat diisi VII / VIII / IX atau pisahkan koma (mis. VII, VIII, IX). {$hintGroups}",
-            headers: [
-                'Kode Mapel *',
-                'Nama Mata Pelajaran *',
-                'Kelompok Mapel *',
-                'Tingkat * (VII/VIII/IX)',
-                'KKM * (0-100)',
-            ],
+            headers: self::HEADERS,
             rows: $existingRows,
             emptyBorderedRows: 25,
-            textColumns: [0],
+            textColumns: self::TEXT_COLUMNS,
         );
     }
 }

@@ -12,6 +12,7 @@ use App\Modules\Academic\Http\Controllers\EditClassroomController;
 use App\Modules\Academic\Http\Controllers\EditCurriculumController;
 use App\Modules\Academic\Http\Controllers\EditSubjectController;
 use App\Modules\Academic\Http\Controllers\EditSubjectGroupController;
+use App\Modules\Academic\Http\Controllers\ExportSubjectsController;
 use App\Modules\Academic\Http\Controllers\ImportSubjectsController;
 use App\Modules\Academic\Http\Controllers\SaveAcademicPeriodController;
 use App\Modules\Academic\Http\Controllers\SaveClassroomHomeroomsController;
@@ -39,6 +40,7 @@ use App\Modules\AccessControl\Http\Controllers\DeleteUserController;
 use App\Modules\AccessControl\Http\Controllers\DownloadBackupController;
 use App\Modules\AccessControl\Http\Controllers\DownloadUserTemplateController;
 use App\Modules\AccessControl\Http\Controllers\EditUserController;
+use App\Modules\AccessControl\Http\Controllers\ExportUsersController;
 use App\Modules\AccessControl\Http\Controllers\ImportUsersController;
 use App\Modules\AccessControl\Http\Controllers\LoginController;
 use App\Modules\AccessControl\Http\Controllers\LogoutController;
@@ -116,6 +118,7 @@ use App\Modules\ReportCards\Http\Controllers\ShowReportSettingsController;
 use App\Modules\Students\Http\Controllers\DeleteStudentController;
 use App\Modules\Students\Http\Controllers\DownloadStudentTemplateController;
 use App\Modules\Students\Http\Controllers\EditStudentController;
+use App\Modules\Students\Http\Controllers\ExportStudentsController;
 use App\Modules\Students\Http\Controllers\ImportStudentsController;
 use App\Modules\Students\Http\Controllers\RecordStudentMutationController;
 use App\Modules\Students\Http\Controllers\ShowAlumniMutationsController;
@@ -201,6 +204,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/lembaga/mapel/template-excel', DownloadSubjectTemplateController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects.template');
+    Route::get('/lembaga/mapel/export-excel', ExportSubjectsController::class)
+        ->middleware('can:academic.subjects.manage')
+        ->name('academic.subjects.export');
     Route::post('/lembaga/mapel/import-excel', ImportSubjectsController::class)
         ->middleware('can:academic.subjects.manage')
         ->name('academic.subjects.import');
@@ -260,6 +266,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/santri/template-excel', DownloadStudentTemplateController::class)
         ->middleware('can:students.records.manage')
         ->name('students.template');
+    Route::get('/santri/export-excel', ExportStudentsController::class)
+        ->middleware('can:students.records.manage')
+        ->name('students.export');
     Route::post('/santri/import-excel', ImportStudentsController::class)
         ->middleware('can:students.records.manage')
         ->name('students.import');
@@ -457,6 +466,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pengguna/template-excel', DownloadUserTemplateController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.template');
+    Route::get('/pengguna/export-excel', ExportUsersController::class)
+        ->middleware('can:access_control.users.manage')
+        ->name('users.export');
     Route::post('/pengguna/import-excel', ImportUsersController::class)
         ->middleware('can:access_control.users.manage')
         ->name('users.import');
