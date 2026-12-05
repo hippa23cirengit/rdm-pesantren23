@@ -3,6 +3,7 @@
 namespace App\Modules\AccessControl\Actions;
 
 use App\Models\User;
+use App\Modules\Academic\Models\SchoolProfile;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,7 +18,7 @@ class LoginAction
     private const DECAY_SECONDS = 60;
 
     /**
-     * Otentikasi pengguna menggunakan Email, NUPTK, atau NIK.
+     * Otentikasi pengguna menggunakan Email, NUPTK, NIK, NPSN, atau NSM.
      */
     public function execute(string $identifier, string $password, bool $remember, string $ipAddress): User
     {
@@ -39,7 +40,7 @@ class LoginAction
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             throw ValidationException::withMessages([
-                'login' => 'Email, NUPTK, NIK, NPSN, atau kata sandi tidak sesuai.',
+                'login' => 'Email, NUPTK, NIK, NPSN, NSM, atau kata sandi tidak sesuai.',
             ]);
         }
 
@@ -61,13 +62,47 @@ class LoginAction
     {
         $lowercaseEmail = Str::lower($identifier);
 
-        return User::query()
+        $user = User::query()
             ->where(function ($query) use ($identifier, $lowercaseEmail): void {
                 $query->where('email', $lowercaseEmail)
                     ->orWhere('nuptk', $identifier)
                     ->orWhere('nik', $identifier);
             })
             ->first();
+
+        if ($user !== null || $identifier === '') {
+            return $user;
+        }
+
+        $school = SchoolProfile::query()
+            ->where(function ($query) use ($identifier): void {
+                $query->where('npsn', $identifier)
+                    ->orWhere('nsm', $identifier);
+            })
+            ->first();
+
+        if ($school === null) {
+            return null;
+        }
+
+        $superadmin = User::query()
+            ->where('is_system_superadmin', true)
+            ->first();
+
+        if ($superadmin === null) {
+            return null;
+        }
+
+        $schoolIdentifiers = array_values(array_filter(
+            [$school->npsn, $school->nsm],
+            static fn (?string $value): bool => is_string($value) && trim($value) !== '',
+        ));
+
+        if (blank($superadmin->nuptk) || in_array($superadmin->nuptk, $schoolIdentifiers, true)) {
+            return $superadmin;
+        }
+
+        return null;
     }
 
     private function throttleKey(string $identifier, string $ipAddress): string

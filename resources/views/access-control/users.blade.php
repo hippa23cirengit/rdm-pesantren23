@@ -32,6 +32,7 @@
                         <th>NIK</th>
                         <th>Peran</th>
                         <th>Status</th>
+                        <th>Kata Sandi</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -63,6 +64,69 @@
                                     <x-ui.badge variant="success" size="xs">Aktif</x-ui.badge>
                                 @else
                                     <x-ui.badge variant="error" size="xs">Nonaktif</x-ui.badge>
+                                @endif
+                            </td>
+                            <td>
+                                @if ($account->isLockedSuperAdmin())
+                                    <x-ui.badge variant="neutral" size="xs">Terkunci</x-ui.badge>
+                                @else
+                                    <div
+                                        data-reveal-url="{{ route('users.password.reveal', $account) }}"
+                                        x-data="{
+                                            revealed: false,
+                                            loading: false,
+                                            passwordText: '',
+                                            statusNote: '',
+                                            async toggle() {
+                                                if (this.revealed) {
+                                                    this.revealed = false;
+                                                    return;
+                                                }
+                                                if (this.passwordText !== '') {
+                                                    this.revealed = true;
+                                                    return;
+                                                }
+                                                this.loading = true;
+                                                this.statusNote = '';
+                                                try {
+                                                    const response = await fetch(this.$el.dataset.revealUrl, {
+                                                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                                                    });
+                                                    const payload = await response.json();
+                                                    if (response.ok && payload.status === 'ok') {
+                                                        this.passwordText = payload.password;
+                                                        this.revealed = true;
+                                                    } else {
+                                                        this.statusNote = payload.message || 'Belum tersedia';
+                                                    }
+                                                } catch (e) {
+                                                    this.statusNote = 'Gagal memuat sandi';
+                                                } finally {
+                                                    this.loading = false;
+                                                }
+                                            }
+                                        }"
+                                        class="flex items-center gap-1.5"
+                                    >
+                                        <span
+                                            class="font-mono text-xs tabular-nums text-base-content/80"
+                                            x-text="revealed ? passwordText : '••••••••'"
+                                        >••••••••</span>
+                                        <x-ui.button
+                                            type="button"
+                                            variant="ghost"
+                                            size="xs"
+                                            class="btn-square h-6 w-6 min-h-0 px-0 text-primary"
+                                            x-on:click="toggle()"
+                                            x-bind:disabled="loading"
+                                            x-bind:title="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                                            x-bind:aria-label="revealed ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                                        >
+                                            <span x-show="!revealed"><x-ui.icon name="eye" class="h-3.5 w-3.5" /></span>
+                                            <span x-cloak x-show="revealed"><x-ui.icon name="eye_off" class="h-3.5 w-3.5" /></span>
+                                        </x-ui.button>
+                                        <span x-cloak x-show="statusNote !== ''" class="max-w-36 text-[11px] text-warning" x-text="statusNote"></span>
+                                    </div>
                                 @endif
                             </td>
                             <td>
@@ -116,7 +180,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="text-center text-xs text-base-content/60">Tidak ada akun pengguna yang cocok dengan pencarian.</td>
+                            <td colspan="8" class="text-center text-xs text-base-content/60">Tidak ada akun pengguna yang cocok dengan pencarian.</td>
                         </tr>
                     @endforelse
                 </tbody>

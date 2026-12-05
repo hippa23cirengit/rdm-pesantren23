@@ -20,8 +20,8 @@ it('menampilkan halaman masuk dengan label berbahasa Indonesia', function () {
 
     $this->get(route('login'))
         ->assertOk()
-        ->assertSee('Email, NUPTK, NIK, atau NPSN')
-        ->assertSee('Masukkan Email, NUPTK, atau NIK')
+        ->assertSee('Email, NUPTK, NIK, NPSN, atau NSM')
+        ->assertSee('Masukkan Email, NUPTK, NIK, NPSN, atau NSM')
         ->assertDontSee('121232040168')
         ->assertSee('Kata Sandi')
         ->assertDontSee('Ingat saya di perangkat ini')

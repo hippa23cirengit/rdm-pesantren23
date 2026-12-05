@@ -17,6 +17,7 @@ class UpdateOwnPasswordAction
     {
         $user->forceFill([
             'password' => Hash::make($newPassword),
+            'encrypted_password' => $newPassword,
             'remember_token' => Str::random(60),
         ])->save();
 

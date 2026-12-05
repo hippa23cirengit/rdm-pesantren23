@@ -57,6 +57,7 @@ class UpdateUserAction
 
             if (isset($data['password']) && trim($data['password']) !== '') {
                 $attributes['password'] = Hash::make($data['password']);
+                $attributes['encrypted_password'] = $data['password'];
             }
 
             $target->update($attributes);

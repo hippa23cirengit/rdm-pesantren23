@@ -19,15 +19,17 @@ class CompleteInitialSetupRequest extends FormRequest
         $adminEmail = $this->input('admin_email');
         $adminNuptk = $this->input('admin_nuptk');
         $npsn = $this->input('npsn');
+        $nsm = $this->input('nsm');
 
         $this->merge([
             'name' => trim((string) $this->input('name')),
             'npsn' => self::nullableTrim($npsn),
+            'nsm' => self::nullableTrim($nsm),
             'app_name' => self::nullableTrim($this->input('app_name')),
             'address' => self::nullableTrim($this->input('address')),
             'admin_name' => trim((string) $this->input('admin_name')),
             'admin_email' => Str::lower(trim((string) $adminEmail)),
-            'admin_nuptk' => self::nullableTrim($adminNuptk) ?? self::nullableTrim($npsn),
+            'admin_nuptk' => self::nullableTrim($adminNuptk) ?? self::nullableTrim($npsn) ?? self::nullableTrim($nsm),
         ]);
     }
 
@@ -40,6 +42,7 @@ class CompleteInitialSetupRequest extends FormRequest
             'name' => ['required', 'string', 'max:150'],
             'school_type' => ['nullable', Rule::in(['mts', 'smp'])],
             'npsn' => ['nullable', 'string', 'max:30'],
+            'nsm' => ['nullable', 'string', 'max:30'],
             'app_name' => ['nullable', 'string', 'max:100'],
             'address' => ['nullable', 'string', 'max:255'],
             'app_logo_file' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
@@ -61,7 +64,7 @@ class CompleteInitialSetupRequest extends FormRequest
             'admin_email.required' => 'Email akun Super Admin wajib diisi.',
             'admin_email.email' => 'Format email Super Admin tidak valid.',
             'admin_email.unique' => 'Email tersebut sudah terdaftar.',
-            'admin_nuptk.unique' => 'NUPTK/NPSN login tersebut sudah terdaftar.',
+            'admin_nuptk.unique' => 'ID/NUPTK/NPSN/NSM login tersebut sudah terdaftar.',
             'admin_password.required' => 'Kata sandi Super Admin wajib diisi.',
             'admin_password.min' => 'Kata sandi Super Admin minimal 8 karakter.',
             'admin_password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
