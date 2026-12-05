@@ -4,9 +4,11 @@ namespace App\Modules\Students\Http\Controllers;
 
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Shared\Support\XlsxWorkbook;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class DownloadStudentTemplateController
@@ -41,9 +43,13 @@ class DownloadStudentTemplateController
             }
         }
 
+        $school = SchoolProfile::current();
+        $studentLabelUpper = Str::upper($school->resolvedStudentLabel());
+        $schoolTitle = Str::upper($school->name);
+
         return XlsxWorkbook::download(
             filename: 'Template-Import-Santri.xlsx',
-            title: 'TEMPLATE IMPORT DATA LENGKAP SANTRI — RDM MTS PERSIS 23',
+            title: "TEMPLATE IMPORT DATA LENGKAP {$studentLabelUpper} — {$schoolTitle}",
             subtitle: "Isi mulai baris ke-5. Kolom Tanggal gunakan YYYY-MM-DD atau DD/MM/YYYY. Rombel tersedia: {$classroomNames}.",
             headers: [
                 'NIS',

@@ -26,6 +26,7 @@ use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Models\StudentMutation;
 use App\Modules\Students\Models\StudentTransfer;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class CreateBackupAction
 {
@@ -39,7 +40,12 @@ class CreateBackupAction
         $directory = storage_path('app/backups');
         File::ensureDirectoryExists($directory);
 
-        $filename = 'rdm-persis23-'.now()->format('Y-m-d-His').'.rdm';
+        $schoolSlug = Str::slug(SchoolProfile::current()->name ?: 'sekolah');
+        if ($schoolSlug === '') {
+            $schoolSlug = 'sekolah';
+        }
+
+        $filename = "rdm-{$schoolSlug}-".now()->format('Y-m-d-His').'.rdm';
         $payload = [
             'app' => 'rdm-pesantren',
             'app_version' => config('app.version'),

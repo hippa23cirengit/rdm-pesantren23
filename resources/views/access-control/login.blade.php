@@ -57,15 +57,11 @@
             </div>
 
             <div class="order-first flex flex-col items-center justify-center gap-4 border-b border-base-300 rdm-surface-low p-6 text-center md:order-last md:border-b-0 md:border-l sm:p-8">
-                <img
-                    src="{{ asset('images/Logo PPI 23.png') }}"
-                    alt="Logo Pesantren Persis 23 Cirengit"
-                    class="h-24 w-24 object-contain"
-                />
+                <x-ui.brand-logo :logoUrl="$schoolBrand->resolvedAppLogoUrl()" :alt="'Logo ' . $schoolBrand->name" sizeClass="h-24 w-24" iconClass="h-12 w-12" />
                 <div class="space-y-1">
-                    <p class="text-xs font-normal uppercase tracking-widest text-base-content/60">RAPOR DIGITAL</p>
-                    <h1 class="text-2xl font-bold tracking-tight text-primary">MTs Persis 23 Cirengit</h1>
-                    <p class="text-xs text-base-content/65">Sistem Pengolahan Rapor Pesantren</p>
+                    <p class="text-xs font-normal uppercase tracking-widest text-base-content/60">{{ $schoolBrand->resolvedAppName() }}</p>
+                    <h1 class="text-2xl font-bold tracking-tight text-primary">{{ $schoolBrand->name }}</h1>
+                    <p class="text-xs text-base-content/65">{{ $schoolBrand->resolvedAppTagline() }}</p>
                     <p class="pt-1 font-mono text-[11px] text-base-content/50 tabular-nums">Versi {{ config('app.version') }}</p>
                 </div>
             </div>
@@ -75,7 +71,7 @@
     <x-ui.modal id="modal-lupa-sandi" title="Lupa Kata Sandi">
         <div class="space-y-4">
             <x-ui.alert variant="info">
-                Silahkan menghubungi Admin Raport Digital MTs Persis 23 untuk reset Password
+                {{ $schoolBrand->resolvedLoginHelpText() }}
             </x-ui.alert>
 
             <div class="flex justify-end border-t border-base-300 pt-3">

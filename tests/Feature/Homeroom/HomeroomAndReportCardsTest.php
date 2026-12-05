@@ -171,7 +171,7 @@ it('menyimpan data pembina ekstrakurikuler dan wali kelas serta mencetak rapor P
         ->assertSee('MADRASAH TSANAWIYAH')
         ->assertSee('(MTs)')
         ->assertSee('NIS MADRASAH')
-        ->assertSee('Logo PPI 23.png')
+        ->assertDontSee('Logo PPI 23.png')
         ->assertDontSee('kemenag', false);
     $this->actingAs($guruWalas)->get(route('report-cards.print.biodata', $c7a))
         ->assertOk()

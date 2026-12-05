@@ -67,28 +67,30 @@ class SchoolProfile extends Model
      *
      * @return array<string, mixed>
      */
-    public static function defaultPrintSettings(): array
+    public static function defaultPrintSettings(?string $schoolType = null): array
     {
+        $isSmp = $schoolType === 'smp';
+
         return [
             'print_logo_left_mode' => 'none',
             'print_logo_left_path' => null,
             'print_logo_right_mode' => 'default',
             'print_logo_right_path' => null,
             'print_kop_mode' => 'sync',
-            'print_kop_line1' => 'KEMENTERIAN AGAMA REPUBLIK INDONESIA',
+            'print_kop_line1' => $isSmp ? 'YAYASAN / DINAS PENDIDIKAN' : 'KEMENTERIAN AGAMA REPUBLIK INDONESIA',
             'print_kop_line2' => null,
             'print_kop_line3' => null,
             'print_kop_line4' => null,
             'print_cover_title' => 'LAPORAN HASIL BELAJAR',
-            'print_cover_subtitle' => 'MADRASAH TSANAWIYAH (MTs)',
-            'print_cover_regency' => 'KABUPATEN BANDUNG',
-            'print_cover_province' => 'PROVINSI JAWA BARAT',
+            'print_cover_subtitle' => $isSmp ? 'SEKOLAH MENENGAH PERTAMA (SMP)' : 'MADRASAH TSANAWIYAH (MTs)',
+            'print_cover_regency' => null,
+            'print_cover_province' => null,
             'print_biodata_title' => 'IDENTITAS PESERTA DIDIK',
             'print_grades_title' => 'CAPAIAN HASIL BELAJAR',
             'print_recap_title' => 'REKAP HASIL BELAJAR',
             'print_phase' => 'D',
             'print_sign_intro' => 'Mengetahui',
-            'print_headmaster_label' => 'Kepala Madrasah',
+            'print_headmaster_label' => $isSmp ? 'Kepala Sekolah' : 'Kepala Madrasah',
             'print_homeroom_label' => 'Wali Kelas',
             'print_parent_label' => 'Orang Tua/Wali',
             'print_id_prefix' => 'NIP.',
@@ -97,14 +99,63 @@ class SchoolProfile extends Model
     }
 
     /**
-     * Ambil profil lembaga tunggal atau inisialisasi objek default tanpa menyimpannya.
+     * Ambil profil lembaga tunggal atau inisialisasi objek default netral tanpa menyimpannya.
      */
     public static function current(): self
     {
         return self::query()->first() ?? new self(array_merge(
-            ['name' => 'MTs Persis 23 Cirengit'],
+            [
+                'name' => 'Lembaga Pendidikan',
+                'school_type' => 'mts',
+                'institution_label' => 'Madrasah',
+                'student_label' => 'Santri',
+                'headmaster_title' => 'Kepala Madrasah',
+            ],
             self::defaultPrintSettings(),
         ));
+    }
+
+    public function resolvedAppName(): string
+    {
+        return self::nullableText($this->app_name) ?? 'Rapor Digital';
+    }
+
+    public function resolvedAppTagline(): string
+    {
+        return self::nullableText($this->app_tagline) ?? 'Sistem Pengolahan Nilai & Rapor Digital';
+    }
+
+    public function resolvedAppLogoUrl(): ?string
+    {
+        if (is_string($this->app_logo_path) && $this->app_logo_path !== '' && Storage::disk('public')->exists($this->app_logo_path)) {
+            return asset('storage/'.$this->app_logo_path);
+        }
+
+        return null;
+    }
+
+    public function resolvedLoginHelpText(): string
+    {
+        return self::nullableText($this->login_help_text)
+            ?? "Silakan menghubungi Admin / Operator {$this->name} untuk pengaturan ulang kata sandi.";
+    }
+
+    public function resolvedInstitutionLabel(): string
+    {
+        return self::nullableText($this->institution_label)
+            ?? ($this->school_type === 'smp' ? 'Sekolah' : 'Madrasah');
+    }
+
+    public function resolvedStudentLabel(): string
+    {
+        return self::nullableText($this->student_label)
+            ?? ($this->school_type === 'smp' ? 'Siswa' : 'Santri');
+    }
+
+    public function resolvedHeadmasterTitle(): string
+    {
+        return self::nullableText($this->headmaster_title)
+            ?? ($this->school_type === 'smp' ? 'Kepala Sekolah' : 'Kepala Madrasah');
     }
 
     /**
@@ -156,9 +207,7 @@ class SchoolProfile extends Model
             : $this->print_logo_right_path;
 
         if ($mode === 'default') {
-            return file_exists(public_path('images/Logo PPI 23.png'))
-                ? asset('images/Logo PPI 23.png')
-                : null;
+            return $this->resolvedAppLogoUrl();
         }
 
         if ($mode === 'custom' && is_string($customPath) && $customPath !== '' && Storage::disk('public')->exists($customPath)) {

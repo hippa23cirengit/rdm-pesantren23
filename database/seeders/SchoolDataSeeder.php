@@ -71,14 +71,15 @@ class SchoolDataSeeder extends Seeder
         SchoolProfile::query()->updateOrCreate(
             ['id' => 1],
             [
-                'name' => 'MTs Persis 23 Cirengit',
+                'name' => 'MTs Contoh Nusantara',
                 'nsm' => '121232040000',
                 'npsn' => '121232040168',
                 'mudir' => 'Ustadz Ahmad Fulan, M.Pd.',
                 'mudir_nip' => '198000000000000001',
                 'curriculum_head' => 'Ustadz Hasan Fulan, S.Pd.I.',
-                'address' => 'Kabupaten Bandung, Jawa Barat',
+                'address' => 'Kabupaten Contoh, Jawa Barat',
                 'phone' => '(022) 0000-0000',
+                'setup_completed_at' => now(),
             ],
         );
 
@@ -87,9 +88,9 @@ class SchoolDataSeeder extends Seeder
             ['academic_year' => '2025/2026', 'semester' => 'ganjil'],
             [
                 'is_active' => true,
-                'report_place' => 'Kabupaten Bandung',
+                'report_place' => 'Kabupaten Contoh',
                 'report_date' => '2025-12-20',
-                'watermark_text' => 'MTs Persis 23 Cirengit',
+                'watermark_text' => 'MTs Contoh Nusantara',
                 'show_watermark' => false,
                 'top_rank_limit' => 5,
                 'default_weight_nh' => 70,

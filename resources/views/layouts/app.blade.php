@@ -1,9 +1,14 @@
 @props([
-    'title' => 'Rapor Digital MTs Persis 23',
+    'title' => null,
     'activePeriod' => null,
 ])
 
 @php
+    $appName = $schoolBrand->resolvedAppName();
+    $pageTitle = $title ?? $appName;
+    $appLogoUrl = $schoolBrand->resolvedAppLogoUrl();
+    $faviconUrl = $appLogoUrl ?? asset('favicon.ico');
+    $institutionLabel = $schoolBrand->resolvedInstitutionLabel();
     $activeMode = $workspaceContext['mode'] ?? 'monitoring';
     $canSwitchMode = $workspaceContext['canSwitch'] ?? false;
     $resolvedPeriod = $activePeriod ?? $activePeriodLabel ?? 'Belum dikonfigurasi';
@@ -15,8 +20,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} — RDM MTs Persis 23</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/Logo PPI 23.png') }}">
+    <title>{{ $pageTitle }} — {{ $appName }}</title>
+    <link rel="icon" href="{{ $faviconUrl }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
@@ -33,7 +38,7 @@
                     <label for="rdm-sidebar" class="btn btn-ghost btn-sm btn-square border border-base-300 lg:hidden" aria-label="Buka menu navigasi">
                         <x-ui.icon name="menu" class="h-5 w-5" />
                     </label>
-                    <h1 class="text-base font-semibold tracking-tight text-base-content">{{ $title }}</h1>
+                    <h1 class="text-base font-semibold tracking-tight text-base-content">{{ $pageTitle }}</h1>
                 </div>
                 <div class="flex flex-wrap items-center gap-2.5">
                     @if ($canSwitchMode)
@@ -117,14 +122,10 @@
             <label for="rdm-sidebar" aria-label="Tutup menu navigasi" class="drawer-overlay"></label>
             <div class="flex min-h-full w-68 flex-col border-r border-base-300 bg-base-100">
                 <div class="flex h-14 items-center gap-3 border-b border-base-300 px-4">
-                    <img
-                        src="{{ asset('images/Logo PPI 23.png') }}"
-                        alt="Logo Pesantren Persis 23 Cirengit"
-                        class="h-9 w-9 shrink-0 object-contain"
-                    />
+                    <x-ui.brand-logo :logoUrl="$appLogoUrl" :alt="'Logo ' . $schoolBrand->name" sizeClass="h-9 w-9" iconClass="h-5 w-5" />
                     <div class="min-w-0">
-                        <p class="truncate text-xs font-normal uppercase tracking-wider text-base-content/60">RAPOR DIGITAL</p>
-                        <p class="truncate text-sm font-bold tracking-tight text-primary">MTs Persis 23 Cirengit</p>
+                        <p class="truncate text-xs font-normal uppercase tracking-wider text-base-content/60">{{ $appName }}</p>
+                        <p class="truncate text-sm font-bold tracking-tight text-primary">{{ $schoolBrand->name }}</p>
                     </div>
                 </div>
 
@@ -143,7 +144,7 @@
                             <li>
                                 <a href="{{ route('academic.school') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('academic.school') ? 'rdm-nav-active' : '' }}">
                                     <x-ui.icon name="account_balance" class="h-4 w-4 shrink-0" />
-                                    <span>Profil Madrasah</span>
+                                    <span>Profil {{ $institutionLabel }}</span>
                                 </a>
                             </li>
                         @endcan

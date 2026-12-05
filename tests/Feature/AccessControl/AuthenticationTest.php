@@ -22,7 +22,7 @@ it('menampilkan halaman masuk dengan label berbahasa Indonesia', function () {
         ->assertSee('Kata Sandi')
         ->assertDontSee('Ingat saya di perangkat ini')
         ->assertSee('Lupa kata sandi?')
-        ->assertSee('Silahkan menghubungi Admin Raport Digital MTs Persis 23 untuk reset Password');
+        ->assertSee('Silakan menghubungi Admin / Operator Lembaga Pendidikan untuk pengaturan ulang kata sandi.');
 });
 
 it('mengizinkan superadmin masuk menggunakan NPSN sekolah dan email bawaan setelah reset bersih', function () {
