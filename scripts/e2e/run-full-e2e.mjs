@@ -19,7 +19,9 @@ const repoRoot = path.resolve(__dirname, '../..');
 function parseArgs(argv) {
     const opts = {
         headless: false,
-        slowMo: 110,
+        slowMo: 260,
+        fast: false,
+        santai: false,
         port: 8015,
         db: null,
         resetMainDb: false,
@@ -32,7 +34,13 @@ function parseArgs(argv) {
 
     for (const arg of argv) {
         if (arg === '--headless') opts.headless = true;
-        else if (arg === '--fast') opts.slowMo = 15;
+        else if (arg === '--fast') {
+            opts.fast = true;
+            opts.slowMo = 20;
+        } else if (arg === '--santai') {
+            opts.santai = true;
+            opts.slowMo = 420;
+        }
         else if (arg === '--reset-main-db') opts.resetMainDb = true;
         else if (arg === '--yes' || arg === '-y') opts.yes = true;
         else if (arg === '--keep-files') opts.keepFiles = true;
@@ -347,6 +355,7 @@ async function main() {
             fixturesDir,
             downloadsDir,
             showHud: !opts.noHud,
+            watchPauseMs: opts.headless || opts.fast ? 0 : opts.santai ? 900 : 550,
         });
 
         const state = createInitialState();

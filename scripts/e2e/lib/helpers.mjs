@@ -95,13 +95,14 @@ export function writeTestCsv(filePath, headers, rows) {
  * Konteks pengawasan error global & utility langkah E2E yang mudah ditonton.
  */
 export class E2ERunnerContext {
-    constructor({ page, context, baseUrl, fixturesDir, downloadsDir, showHud = true }) {
+    constructor({ page, context, baseUrl, fixturesDir, downloadsDir, showHud = true, watchPauseMs = 550 }) {
         this.page = page;
         this.context = context;
         this.baseUrl = baseUrl;
         this.fixturesDir = fixturesDir;
         this.downloadsDir = downloadsDir;
         this.showHud = showHud;
+        this.watchPauseMs = watchPauseMs;
         this.passedSteps = [];
         this.currentPhase = '';
         this.currentStep = '';
@@ -256,6 +257,12 @@ export class E2ERunnerContext {
         }
     }
 
+    async pauseForViewer(multiplier = 1) {
+        if (this.watchPauseMs > 0) {
+            await this.page.waitForTimeout(Math.round(this.watchPauseMs * multiplier));
+        }
+    }
+
     async assertToast(expectedSubstring) {
         const bodyText = await this.page.locator('body').innerText();
         if (!bodyText.toLowerCase().includes(expectedSubstring.toLowerCase())) {
@@ -263,6 +270,7 @@ export class E2ERunnerContext {
                 `Teks/notifikasi yang diharapkan tidak ditemukan: "${expectedSubstring}" di ${this.page.url()}`,
             );
         }
+        await this.pauseForViewer(1);
     }
 
     async assertValidationError(expectedSubstring = '') {
@@ -274,6 +282,7 @@ export class E2ERunnerContext {
                 throw new Error(`Pesan validasi "${expectedSubstring}" tidak muncul di ${this.page.url()}`);
             }
         }
+        await this.pauseForViewer(1);
     }
 
     async assertUrlIncludes(fragment) {
@@ -287,6 +296,7 @@ export class E2ERunnerContext {
         await triggerFn();
         const dialog = this.page.locator('#rdm-confirm-dialog');
         await dialog.waitFor({ state: 'visible' });
+        await this.pauseForViewer(0.8);
         await this.page.locator('#rdm-confirm-dialog [data-confirm-accept]').click();
         await this.page.waitForLoadState('networkidle');
     }
@@ -295,6 +305,7 @@ export class E2ERunnerContext {
         await triggerFn();
         const dialog = this.page.locator('#rdm-confirm-dialog');
         await dialog.waitFor({ state: 'visible' });
+        await this.pauseForViewer(0.8);
         await this.page.locator('#rdm-confirm-dialog [data-confirm-cancel]').click();
         await dialog.waitFor({ state: 'hidden' });
     }
@@ -344,7 +355,7 @@ export class E2ERunnerContext {
                 throw new Error(`Halaman cetak (${popup.url()}) tidak mengandung "${snippet}"`);
             }
         }
-        await popup.waitForTimeout(250);
+        await popup.waitForTimeout(this.watchPauseMs > 0 ? Math.max(950, Math.round(this.watchPauseMs * 1.8)) : 150);
         await popup.close();
     }
 
