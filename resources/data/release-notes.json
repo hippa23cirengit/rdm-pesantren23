@@ -1,5 +1,19 @@
 [
     {
+        "version": "2.2.0",
+        "date": "2026-12-06",
+        "summary": "Dukungan Penuh Mudir Rangkap Jabatan, Media Tanpa Symlink Hosting, & Backup Waktu WIB Berlabel Terbaru",
+        "changed": [
+            "Mendukung penuh skenario Mudir / Kepala Madrasah yang merangkap Guru Mapel, Pembina Ekstrakurikuler, Wali Kelas, Admin RDM, hingga Proktor / Kepala TU lengkap dengan menu dan kartu Monitoring Pimpinan di Mode Guru serta otorisasi cetak PDF rapor per kelas binaan (#143).",
+            "Menyajikan logo lembaga, logo kop cetak, dan watermark rapor lewat rute internal /media/{path} sehingga tampil lancar pada lingkungan hosting tanpa memerlukan symlink storage:link (#143).",
+            "Menyesuaikan zona waktu default aplikasi ke Asia/Jakarta (WIB) serta menambahkan label badge Terbaru pada arsip cadangan .rdm paling baru di halaman Backup & Restore agar tidak salah unduh (#143)."
+        ],
+        "improvements": [
+            "Meningkatkan keandalan antarmuka Pengaturan Cetak, modal Nilai Sumatif, tombol lihat kata sandi pengguna, validasi upload file invalid agar aset lama tidak terhapus, alamat otomatis pada PDF rapor, serta trustProxies HTTPS (#143).",
+            "Menyertakan suite uji otomatis Playwright menyeluruh dari kondisi nol hingga arsip beserta skenario khusus Mudir multi-peran (#143)."
+        ]
+    },
+    {
         "version": "2.1.0",
         "date": "2026-12-05",
         "summary": "Ekspor Master Excel, Kustom Capaian Kompetensi Guru, NSM & Lihat Sandi Guru, serta Cetak Rapor Lebih Rapi",

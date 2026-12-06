@@ -2,6 +2,22 @@
 
 Seluruh perubahan penting pada proyek **RDM Internal MTs Persis 23** dicatat pada berkas ini mengikuti [Semantic Versioning 2.0.0](https://semver.org/lang/id/) dan [Standar Versioning & Rilis](docs/standards/versioning-dan-rilis.md).
 
+## 2.2.0 (2026-12-06)
+
+[Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v2.1.0...v2.2.0)
+
+### Features
+
+* **rbac:** hadirkan dukungan penuh **Mudir rangkap jabatan** (Mudir + Guru Mapel, Pembina Ekstrakurikuler, Wali Kelas, Admin RDM, dan Proktor / Kepala TU) melalui izin `report_cards.ledger.view_all`, menu serta kartu **Monitoring Pimpinan** di Mode Guru, serta pembatasan cetak PDF rapor per kelas binaan via `ClassroomPolicy::exportReportCards` ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+* **hosting:** sajikan logo lembaga, logo kop cetak, dan watermark melalui rute aplikasi `/media/{path}` (`ShowPublicMediaController`) tanpa memerlukan symlink `storage:link` di shared hosting ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+* **e2e:** tambahkan suite pengujian Playwright menyeluruh `scripts/e2e/run-full-e2e.mjs` (siklus nol hingga arsip) dan `scripts/e2e/run-mudir-roles-e2e.mjs` (skenario Mudir multi-peran) ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+
+### Bug Fixes & Improvements
+
+* **backup:** ubah default zona waktu aplikasi (`config('app.timezone')`) ke `Asia/Jakarta` (WIB), urutkan arsip `.rdm` berdasarkan waktu pembuatan aktual, dan beri badge **`Terbaru`** serta sorotan tombol **Unduh** pada arsip paling baru ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+* **shared-hosting:** perbaiki double-escape Blade, halaman Pengaturan Cetak serta modal Sumatif tahan tanpa Alpine, modal `Tambah Nilai` & `Kirim Nilai`, izin pembina ekskul (`homeroom.extracurricular.manage`), URL `revealUrl` lihat kata sandi, `trustProxies`, dan validasi gagal upload agar file lama tetap terjaga ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+* **pdf:** sinkronkan alamat madrasah otomatis pada footer/tanda tangan rapor ([#143](https://github.com/hippa23cirengit/rdm-pesantren23/pull/143))
+
 ## 2.1.0 (2026-12-05)
 
 [Full Changelog](https://github.com/hippa23cirengit/rdm-pesantren23/compare/v2.0.1...v2.1.0)
