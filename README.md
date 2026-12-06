@@ -42,7 +42,7 @@ Pastikan sudah terpasang:
 ### 2. Clone & Pasang Dependensi
 
 ```bash
-git clone https://github.com/hippa23cirengit/rdm-pesantren23.git rdm-pesantren
+git clone https://github.com/najmialazhar/rdm-pesantren23.git rdm-pesantren
 cd rdm-pesantren
 
 # Pasang dependensi PHP dan JavaScript

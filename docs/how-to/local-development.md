@@ -27,7 +27,7 @@ npm -v
 
 ```bash
 # 1. Clone repositori
-git clone https://github.com/hippa23cirengit/rdm-pesantren23.git rdm-pesantren
+git clone https://github.com/najmialazhar/rdm-pesantren23.git rdm-pesantren
 cd rdm-pesantren
 
 # 2. Pasang paket PHP & JS
