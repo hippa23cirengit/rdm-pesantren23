@@ -19,6 +19,10 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
     $guru = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
     $version = config('app.version');
 
+    $releaseData = app(ReleaseNotesQuery::class)->get();
+    expect($releaseData['previousReleases'])->toHaveCount(ReleaseNotesQuery::PREVIOUS_RELEASES_LIMIT)
+        ->and($releaseData['hiddenPreviousCount'])->toBeGreaterThan(0);
+
     $this->actingAs($guru)
         ->get(route('release-notes.index'))
         ->assertOk()
@@ -30,12 +34,8 @@ it('menampilkan halaman Catatan Rilis berbahasa Indonesia untuk guru maupun prok
         ->assertSee('Pra-Rilis')
         ->assertSee('Riwayat Pembaruan Sebelumnya (5 Versi Terakhir)')
         ->assertDontSee('Kontributor:')
-        ->assertSee('1.1.0')
+        ->assertSee($releaseData['previousReleases'][0]['version'])
         ->assertDontSee('Inisialisasi Fondasi & Tata Kelola Proyek');
-
-    $releaseData = app(ReleaseNotesQuery::class)->get();
-    expect($releaseData['previousReleases'])->toHaveCount(ReleaseNotesQuery::PREVIOUS_RELEASES_LIMIT)
-        ->and($releaseData['hiddenPreviousCount'])->toBeGreaterThan(0);
 
     $this->actingAs($proktor)
         ->get(route('dashboard'))
