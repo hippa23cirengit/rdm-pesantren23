@@ -2,15 +2,19 @@
     {
         "version": "2.2.0",
         "date": "2026-12-06",
-        "summary": "Dukungan Penuh Mudir Rangkap Jabatan, Media Tanpa Symlink Hosting, & Backup Waktu WIB Berlabel Terbaru",
+        "summary": "Perbaikan Lintas Modul & Hosting Tanpa Symlink, Dukungan Penuh Mudir Multi-Peran, & Backup Waktu WIB",
         "changed": [
-            "Mendukung penuh skenario Mudir / Kepala Madrasah yang merangkap Guru Mapel, Pembina Ekstrakurikuler, Wali Kelas, Admin RDM, hingga Proktor / Kepala TU lengkap dengan menu dan kartu Monitoring Pimpinan di Mode Guru serta otorisasi cetak PDF rapor per kelas binaan (#143).",
-            "Menyajikan logo lembaga, logo kop cetak, dan watermark rapor lewat rute internal /media/{path} sehingga tampil lancar pada lingkungan hosting tanpa memerlukan symlink storage:link (#143).",
-            "Menyesuaikan zona waktu default aplikasi ke Asia/Jakarta (WIB) serta menambahkan label badge Terbaru pada arsip cadangan .rdm paling baru di halaman Backup & Restore agar tidak salah unduh (#143)."
+            "Menyediakan dukungan penuh bagi Mudir / Kepala Madrasah yang merangkap Guru Mapel, Pembina Ekstrakurikuler, Wali Kelas, Admin RDM, maupun Proktor / Kepala TU lengkap dengan menu serta kartu Monitoring Pimpinan di Mode Guru dan otorisasi cetak PDF rapor per kelas binaan (#143).",
+            "Menyajikan logo lembaga, logo kop cetak, dan watermark rapor lewat rute internal /media/{path} sehingga tampilan gambar dan PDF tetap tampil penuh di shared hosting tanpa memerlukan symlink storage:link (#143).",
+            "Menyesuaikan zona waktu default aplikasi ke Asia/Jakarta (WIB) serta menambahkan label badge Terbaru dan sorotan tombol Unduh pada arsip cadangan .rdm paling baru di halaman Backup & Restore (#143).",
+            "Menyertakan suite uji otomatis Playwright menyeluruh dari kondisi nol hingga arsip beserta skenario khusus Mudir rangkap jabatan (#143)."
         ],
         "improvements": [
-            "Meningkatkan keandalan antarmuka Pengaturan Cetak, modal Nilai Sumatif, tombol lihat kata sandi pengguna, validasi upload file invalid agar aset lama tidak terhapus, alamat otomatis pada PDF rapor, serta trustProxies HTTPS (#143).",
-            "Menyertakan suite uji otomatis Playwright menyeluruh dari kondisi nol hingga arsip beserta skenario khusus Mudir multi-peran (#143)."
+            "Memperbaiki bug di v2.1.0 ketika ikon/logo gagal diunggah pada server yang getRealPath()-nya mengembalikan false, gambar pecah di hosting tanpa symlink public/storage, serta risiko logo lama ikut terhapus ketika unggahan berkas tidak valid (#142, #143).",
+            "Memperbaiki bug di v2.1.0 ketika tombol ikon mata lihat kata sandi di menu Pengguna sempat mengarah ke URL /undefined (akibat pembacaan dataset pada elemen ikon anak) dan modal Tambah Pengguna terkunci permanen (modal-open) saat validasi gagal (#143).",
+            "Memperbaiki error UI di v2.1.0 pada modal Tambah/Ubah TP Sumatif dan pratinjau Pengaturan Cetak Rapor yang macet atau tersembunyi (x-cloak) saat Alpine belum siap, kesalahan tombol default form PAS/SAS saat pengguna menekan Enter (terpicu Isi Massal bukannya Simpan), serta perpindahan tab mapel yang tidak mempertahankan rute Sumatif (#143).",
+            "Memperbaiki bug hak akses di v2.1.0 ketika guru mapel yang ditunjuk sebagai koordinator ekskul atau pembina ekskul murni terkena error 403 / tidak mendapat Mode Guru, Mudir yang merangkap Wali Kelas kehilangan akses Leger seluruh kelas serta menu Status Nilai dan Arsip Rapor, tombol PDF masih muncul bagi akun tanpa izin cetak, serta celah edit biodata santri lintas rombel oleh Wali Kelas (#143).",
+            "Memperbaiki bug di v2.1.0 pada zona waktu backup .rdm yang tertinggal 7 jam (UTC) dan daftar backup yang sulit dibedakan versi terbarunya, batas panjang kolom MariaDB pada Log Aktivitas untuk pengguna multi-peran, double-escape ampersand (&amp;amp;) pada komponen Blade, alamat/titimangsa PDF rapor yang belum otomatis terisi dari Profil Lembaga, serta pemuatan aset di balik proxy HTTPS (#143)."
         ]
     },
     {
@@ -24,8 +28,8 @@
             "Menambahkan baris Nilai Rata-rata dan Peringkat pada PDF Rapor serta Cetak Nilai, sekaligus mengatur nama file PDF default otomatis mengikuti nama siswa saat mencetak per siswa (#135, #136)."
         ],
         "improvements": [
-            "Menyamakan pengecekan Kode Mapel secara otomatis (tidak sensitif huruf besar-kecil) saat impor Excel (#131, #132).",
-            "Menyederhanakan footer halaman cetak PDF agar hanya menampilkan nomor Halaman tanpa teks identitas tambahan, serta merapikan label Jenis Lembaga di wizard aktivasi awal (#133, #134, #135, #136)."
+            "Memperbaiki bug di v2.0.1 ketika impor Excel mata pelajaran gagal atau dianggap duplikat akibat perbedaan huruf besar-kecil pada Kode Mapel (#131, #132).",
+            "Memperbaiki kendala pada versi sebelumnya di halaman cetak PDF (footer masih membawa teks identitas tambahan sehingga diganti nomor halaman ringkas) dan tata letak grid pilihan Jenis Lembaga di wizard /setup yang sempat tidak sejajar (#133, #134, #135, #136)."
         ]
     },
     {
