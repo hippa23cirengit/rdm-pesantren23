@@ -210,6 +210,7 @@ function createInitialState() {
                 email: 'zaki@madrasah.test',
                 nuptk: '9000000101',
                 nik: '3204000000000101',
+                password: 'ZakiReset#2026',
             },
             rasyid: {
                 name: 'Ustadz Rasyid AdminGuru',
@@ -217,6 +218,13 @@ function createInitialState() {
                 nuptk: '9000000102',
                 nik: '3204000000000102',
                 password: 'Rasyid#2026',
+            },
+            fikri: {
+                name: 'Ustadz Fikri GuruProktor',
+                email: 'fikri.proktor@madrasah.test',
+                nuptk: '9000000105',
+                nik: '3204000000000105',
+                password: 'Fikri#2026',
             },
             ekskulOnly: {
                 name: 'Ustadz Iqbal Ekskul',

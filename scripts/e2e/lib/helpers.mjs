@@ -92,6 +92,15 @@ export function writeTestCsv(filePath, headers, rows) {
 }
 
 /**
+ * Buat file teks tidak valid untuk pengujian penolakan upload (negatif).
+ */
+export function writeInvalidTextFile(filePath, content = 'bukan file gambar atau excel yang valid') {
+    fs.mkdirSync(path.dirname(filePath), { recursive: true });
+    fs.writeFileSync(filePath, content, 'utf8');
+    return filePath;
+}
+
+/**
  * Konteks pengawasan error global & utility langkah E2E yang mudah ditonton.
  */
 export class E2ERunnerContext {
@@ -359,12 +368,27 @@ export class E2ERunnerContext {
         await popup.close();
     }
 
-    async expectForbidden(routePath) {
+    async expectForbidden(routePath, label = '') {
         this.allowHttp403 = true;
         try {
             const response = await this.page.goto(`${this.baseUrl}${routePath}`, { waitUntil: 'domcontentloaded' });
             if (!response || response.status() !== 403) {
                 throw new Error(`Harusnya 403 Forbidden saat mengakses ${routePath}, namun mendapat ${response?.status()}`);
+            }
+            if (this.showHud) {
+                await this.page
+                    .evaluate(
+                        ({ p, lbl }) => {
+                            const div = document.createElement('div');
+                            div.style.cssText =
+                                'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:999999;background:#0369a1;color:#fff;padding:10px 18px;border-radius:8px;font-family:system-ui,sans-serif;font-size:13px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,0.25);';
+                            div.textContent = `TES KEAMANAN (WAJIB 403): Akses ${p}${lbl ? ` oleh ${lbl}` : ''} berhasil diblokir`;
+                            document.body.appendChild(div);
+                        },
+                        { p: routePath, lbl: label },
+                    )
+                    .catch(() => {});
+                await this.pauseForViewer(0.9);
             }
         } finally {
             this.allowHttp403 = false;

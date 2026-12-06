@@ -2,9 +2,32 @@ import path from 'node:path';
 import { writeTestCsv, writeTestPng } from '../lib/helpers.mjs';
 
 export async function runPhase02AcademicAndUsers(e2e, state) {
-    await e2e.phase('Fase 2: Profil Lembaga, Periode Akademik, Pengguna, Mapel, Rombel & Pengampu', async () => {
-        await e2e.step('Mengubah Profil Lembaga, kata sandi bawaan & mengganti logo PNG', async () => {
+    await e2e.phase('Fase 2: Profil Lembaga, Akademik, Pengguna (+Reset Admin), Rangkap Peran, Mapel & Mengajar', async () => {
+        await e2e.step('Profil Lembaga: tolak upload invalid tanpa hapus logo lama, uji hapus logo & upload logo baru', async () => {
             await e2e.goto('/lembaga/profil');
+
+            // 1. Negatif: upload non-gambar & sandi bawaan < 8 karakter -> logo lama harus tetap terjaga
+            await e2e.page.locator('input[name="default_user_password"]').fill('pendek');
+            await e2e.page.locator('input[name="app_logo_file"]').setInputFiles(state.files.invalidUpload);
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('button[type="submit"]:has-text("Simpan Profil")').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // 2. Uji centang hapus logo (remove_app_logo) lalu verifikasi
+            const removeCheckbox = e2e.page.locator('input[type="checkbox"][name="remove_app_logo"]');
+            if (await removeCheckbox.count()) {
+                await removeCheckbox.check();
+                await e2e.page.locator('input[name="default_user_password"]').fill(state.defaultPassword);
+                await Promise.all([
+                    e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                    e2e.page.locator('button[type="submit"]:has-text("Simpan Profil")').click(),
+                ]);
+                await e2e.assertToast('berhasil');
+            }
+
+            // 3. Positif: isi profil lengkap + upload logo baru PNG
             const newLogoPath = writeTestPng(path.join(e2e.fixturesDir, 'logo-lembaga-baru.png'), [11, 110, 61]);
             state.files.schoolLogo = newLogoPath;
 
@@ -16,6 +39,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.page.locator('input[name="phone"]').fill('022-87654321');
             await e2e.page.locator('input[name="app_name"]').fill('RDM Persis 23 E2E');
             await e2e.page.locator('input[name="app_tagline"]').fill('Sistem Rapor Digital Pesantren');
+            await e2e.page.locator('input[name="login_help_text"]').fill('Hubungi Proktor atau Kepala TU MTs Persis 23 untuk reset kata sandi.');
             await e2e.page.locator('input[name="default_user_password"]').fill(state.defaultPassword);
             await e2e.page.locator('input[name="app_logo_file"]').setInputFiles(newLogoPath);
 
@@ -25,14 +49,23 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
 
             await e2e.assertToast('berhasil');
+            const updatedLogoSrc = await e2e.page.locator('aside img').first().getAttribute('src');
+            if (!updatedLogoSrc || !updatedLogoSrc.includes('/media/app-logos/')) {
+                throw new Error(`Logo lembaga gagal tampil setelah upload ulang: ${updatedLogoSrc}`);
+            }
         });
 
-        await e2e.step('Mengelola Pengaturan Akademik & Master Tahun Pelajaran (+ Validasi, Aktifkan, Hapus)', async () => {
+        await e2e.step('Akademik & Master TA: validasi negatif (format, lompat tahun, duplikat), aktifkan & hapus', async () => {
             await e2e.goto('/akademik?tab=tahun-pelajaran');
-
-            // Test validasi format TA salah di modal Tambah Tahun Pelajaran
-            await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
             const modalTa = e2e.page.locator('#modal-tambah-ta');
+
+            // 1. Negatif format salah & tutup modal pakai tombol Tutup
+            await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
+            await modalTa.waitFor({ state: 'visible' });
+            await modalTa.locator('button[type="button"]:has-text("Tutup")').click();
+            await modalTa.waitFor({ state: 'hidden' });
+
+            await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
             await modalTa.waitFor({ state: 'visible' });
             await modalTa.locator('input[name="academic_year"]').fill('2026');
             await Promise.all([
@@ -41,7 +74,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
             await e2e.assertValidationError();
 
-            // Tambah TA awal (2026/2027 Ganjil) lalu aktifkan eksplisit
+            // 2. Tambah TA awal (2026/2027 Ganjil) & aktifkan
             await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
             await modalTa.waitFor({ state: 'visible' });
             await modalTa.locator('input[name="academic_year"]').fill(state.periods.initialYear);
@@ -68,7 +101,26 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 ]);
             }
 
-            // Tambah 2 tahun pelajaran berurutan (+1 -> 2027/2028, +2 -> 2028/2029)
+            // 3. Negatif lompat +2 tahun (2028/2029 sebelum 2027/2028) & duplikat 2026/2027
+            await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
+            await modalTa.waitFor({ state: 'visible' });
+            await modalTa.locator('input[name="academic_year"]').fill('2028/2029');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalTa.locator('button[type="submit"]:has-text("Simpan ke Master")').click(),
+            ]);
+            await e2e.assertValidationError('berurutan');
+
+            await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
+            await modalTa.waitFor({ state: 'visible' });
+            await modalTa.locator('input[name="academic_year"]').fill(state.periods.initialYear);
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalTa.locator('button[type="submit"]:has-text("Simpan ke Master")').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // 4. Tambah berurutan (+1 -> 2027/2028, +2 -> 2028/2029)
             const dummyThirdYear = '2028/2029';
             for (const ta of [state.periods.nextYear, dummyThirdYear]) {
                 await e2e.page.locator('button:has-text("Tambah Tahun Pelajaran")').click();
@@ -82,7 +134,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 await e2e.assertToast(ta);
             }
 
-            // Uji simpan pilihan aktif via tab Pengaturan (2026/2027 Ganjil)
+            // 5. Simpan pilihan aktif di tab Pengaturan
             await e2e.goto('/akademik');
             const formAktif = e2e.page.locator('form[action*="aktifkan-pilihan"]');
             await formAktif.locator('select[name="academic_year"]').selectOption(state.periods.initialYear);
@@ -93,7 +145,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
             await e2e.assertToast(state.periods.initialYear);
 
-            // Hapus master dummy 2028/2029 (uji Batal dulu lalu Ya, Hapus)
+            // 6. Hapus master dummy 2028/2029 (Batal lalu Ya)
             await e2e.goto('/akademik?tab=tahun-pelajaran');
             const deleteBtn = e2e.page.locator('tr', { hasText: dummyThirdYear }).first().locator('button:has-text("Hapus")');
             await e2e.confirmDialogCancel(() => deleteBtn.click());
@@ -101,12 +153,12 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.assertToast('dihapus');
         });
 
-        await e2e.step('Data Guru & Akun: validasi modal tidak macet, buat akun, lihat sandi (mata), toggle, edit, hapus', async () => {
+        await e2e.step('Data Guru & Akun: modal error tak macet, reset sandi oleh Admin, blokir akun nonaktif, hapus & Excel', async () => {
             await e2e.goto('/pengguna');
-
-            // Uji validasi duplikat email: modal terbuka kembali dan tombol Batal harus bisa menutupnya!
-            await e2e.page.locator('button:has-text("Tambah Pengguna")').click();
             const modalCreate = e2e.page.locator('#modal-tambah-pengguna');
+
+            // 1. Negatif duplikat email: modal terbuka kembali dan bisa ditutup pakai Batal & X
+            await e2e.page.locator('button:has-text("Tambah Pengguna")').click();
             await modalCreate.waitFor({ state: 'visible' });
             await modalCreate.locator('input[name="name"]').fill('Uji Duplikat');
             await modalCreate.locator('input[name="email"]').fill(state.proktor.email);
@@ -118,10 +170,26 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await modalCreate.locator('button:has-text("Batal")').click();
             await modalCreate.waitFor({ state: 'hidden' });
 
-            // Buat 5 akun guru/staf/pimpinan/dummy
+            // 2. Negatif konfirmasi sandi beda + tutup pakai X
+            await e2e.page.locator('button:has-text("Tambah Pengguna")').click();
+            await modalCreate.waitFor({ state: 'visible' });
+            await modalCreate.locator('input[name="name"]').fill('Uji Sandi Beda');
+            await modalCreate.locator('input[name="email"]').fill('beda@madrasah.test');
+            await modalCreate.locator('input[name="password"]').fill('Sandi1234');
+            await modalCreate.locator('input[name="password_confirmation"]').fill('Beda12345');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalCreate.locator('button[type="submit"]:has-text("Simpan Akun")').click(),
+            ]);
+            await modalCreate.waitFor({ state: 'visible' });
+            await modalCreate.locator('button[aria-label="Tutup dialog"]').first().click();
+            await modalCreate.waitFor({ state: 'hidden' });
+
+            // 3. Buat 6 akun (termasuk Guru+Proktor Ustadz Fikri & Guru+Admin Ustadz Rasyid)
             const accountsToCreate = [
-                { ...state.teachers.zaki, password: '' }, // pakai defaultPassword
+                { ...state.teachers.zaki, password: '' }, // pakai defaultPassword dulu
                 state.teachers.rasyid,
+                state.teachers.fikri,
                 state.teachers.ekskulOnly,
                 state.teachers.mudir,
                 { name: 'Guru Uji Hapus', email: 'hapus.uji@madrasah.test', nuptk: '9000000999', nik: '3204000000000999', password: state.defaultPassword },
@@ -145,41 +213,60 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 await e2e.assertToast(acc.name);
             }
 
-            // Regresi ikon mata (Lihat kata sandi): tidak boleh muncul "The route undefined could not be found"
+            // 4. Klik ikon mata (lihat sandi) pada Ustadz Zaki lalu resetkan sandinya oleh Admin via Ubah Data
             const zakiRow = e2e.page.locator('tr', { hasText: state.teachers.zaki.email }).first();
-            const eyeBtn = zakiRow.locator('button[aria-label="Lihat kata sandi"]');
-            await eyeBtn.click();
+            await zakiRow.locator('button[aria-label="Lihat kata sandi"]').click();
             await zakiRow.getByText(state.defaultPassword, { exact: false }).waitFor({ state: 'visible' });
             await zakiRow.locator('button[aria-label="Sembunyikan kata sandi"]').click();
 
-            // Uji pencarian & reset
+            const zakiDd = await zakiRow.locator('button[popovertarget]').getAttribute('popovertarget');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.openDropdownAndClick(zakiDd, 'Ubah Data'),
+            ]);
+            await e2e.page.locator('input[name="password"]').fill(state.teachers.zaki.password);
+            await e2e.page.locator('input[name="password_confirmation"]').fill(state.teachers.zaki.password);
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('button[type="submit"]:has-text("Simpan Perubahan")').click(),
+            ]);
+            await e2e.assertToast('diperbarui');
+
+            // Cek ikon mata menampilkan sandi hasil reset Admin!
+            const zakiRow2 = e2e.page.locator('tr', { hasText: state.teachers.zaki.email }).first();
+            await zakiRow2.locator('button[aria-label="Lihat kata sandi"]').click();
+            await zakiRow2.getByText(state.teachers.zaki.password, { exact: false }).waitFor({ state: 'visible' });
+
+            // 5. Uji pencarian + Reset + Detail + Edit + Nonaktifkan -> cek gagal login nonaktif -> Aktifkan -> Hapus
             await e2e.page.locator('input[name="q"]').fill('Guru Uji Hapus');
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]:has-text("Cari")').click(),
             ]);
             await e2e.page.getByText('Guru Uji Hapus').first().waitFor({ state: 'visible' });
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('a:has-text("Reset")').click(),
+            ]);
 
-            // Ambil ID dropdown row Guru Uji Hapus
             const dummyRow = e2e.page.locator('tr', { hasText: 'hapus.uji@madrasah.test' }).first();
             const ddBtnId = await dummyRow.locator('button[popovertarget]').getAttribute('popovertarget');
-
-            // Lihat Detail
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.openDropdownAndClick(ddBtnId, 'Lihat Detail'),
             ]);
             await e2e.assertToast('Guru Uji Hapus');
-            await e2e.page.locator('a:has-text("Ubah Data")').click();
-            await e2e.page.waitForLoadState('networkidle');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('a:has-text("Ubah Data")').click(),
+            ]);
             await e2e.page.locator('input[name="name"]').fill('Guru Uji Diedit');
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]:has-text("Simpan Perubahan")').click(),
             ]);
-            await e2e.assertToast('Guru Uji Diedit');
 
-            // Nonaktifkan lalu Aktifkan kembali
+            // Nonaktifkan lalu pastikan login akun nonaktif DITOLAK!
             const editedRow = e2e.page.locator('tr', { hasText: 'hapus.uji@madrasah.test' }).first();
             const ddBtnId2 = await editedRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
@@ -188,6 +275,14 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
             await e2e.assertToast('nonaktif');
 
+            await e2e.logout();
+            await e2e.login('hapus.uji@madrasah.test', state.defaultPassword);
+            await e2e.assertUrlIncludes('/masuk');
+            await e2e.assertValidationError('nonaktif');
+
+            // Proktor masuk lagi -> Aktifkan -> Hapus
+            await e2e.login(state.proktor.email, state.proktor.password);
+            await e2e.goto('/pengguna');
             const inactiveRow = e2e.page.locator('tr', { hasText: 'hapus.uji@madrasah.test' }).first();
             const ddBtnId3 = await inactiveRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
@@ -195,7 +290,6 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 e2e.openDropdownAndClick(ddBtnId3, 'Aktifkan'),
             ]);
 
-            // Hapus akun dummy (Batal lalu Ya)
             const deleteTrigger = async () => {
                 const rowNow = e2e.page.locator('tr', { hasText: 'hapus.uji@madrasah.test' }).first();
                 const idNow = await rowNow.locator('button[popovertarget]').getAttribute('popovertarget');
@@ -204,23 +298,23 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.confirmDialogCancel(deleteTrigger);
             await e2e.confirmDialogAccept(deleteTrigger);
             await e2e.assertToast('dihapus');
-        });
 
-        await e2e.step('Excel Pengguna: Download Template, Export Excel & Import CSV', async () => {
-            await e2e.goto('/pengguna');
-            await e2e.downloadAndVerify(
-                () => e2e.page.locator('a:has-text("Export Excel")').click(),
-                '.xlsx',
-            );
-
+            // 6. Negatif & Positif Excel Pengguna (Template, Export, Import invalid & valid)
+            await e2e.downloadAndVerify(() => e2e.page.locator('a:has-text("Export Excel")').click(), '.xlsx');
             await e2e.page.getByRole('button', { name: 'Import Excel', exact: true }).click();
             const modalImport = e2e.page.locator('#modal-import-pengguna');
             await modalImport.waitFor({ state: 'visible' });
-            await e2e.downloadAndVerify(
-                () => modalImport.locator('a:has-text("Download Template Excel")').click(),
-                '.xlsx',
-            );
+            await e2e.downloadAndVerify(() => modalImport.locator('a:has-text("Download Template Excel")').click(), '.xlsx');
 
+            await modalImport.locator('input[name="excel_file"]').setInputFiles(state.files.invalidUpload);
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalImport.locator('form[method="POST"] button[type="submit"]').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            await e2e.page.getByRole('button', { name: 'Import Excel', exact: true }).click();
+            await modalImport.waitFor({ state: 'visible' });
             const importCsv = writeTestCsv(
                 path.join(e2e.fixturesDir, 'import-users.csv'),
                 ['Nama Lengkap', 'Alamat Email', 'NUPTK', 'NIK', 'Aktif'],
@@ -234,20 +328,23 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.assertToast('Impor Excel selesai');
         });
 
-        await e2e.step('Kelola Admin & Peran: tetapkan peran Admin dan Mudir', async () => {
+        await e2e.step('Kelola Admin & Peran: tetapkan Admin RDM, Proktor / Kepala TU (rangkap Guru) & Mudir', async () => {
             await e2e.goto('/administrasi/peran');
 
-            // Ambil header kolom untuk mencari index kolom Admin RDM dan Mudir
             const headers = await e2e.page.locator('table').first().locator('thead th').allInnerTexts();
             const adminCol = headers.findIndex((h) => h.includes('Admin RDM'));
+            const proktorCol = headers.findIndex((h) => h.includes('Proktor'));
             const mudirCol = headers.findIndex((h) => h.includes('Mudir') || h.includes('Kepala Madrasah') || h.includes('Kepala Sekolah'));
 
-            if (adminCol === -1 || mudirCol === -1) {
-                throw new Error(`Kolom Admin/Mudir tidak ditemukan di header tabel peran: ${headers.join(', ')}`);
+            if (adminCol === -1 || proktorCol === -1 || mudirCol === -1) {
+                throw new Error(`Kolom peran tidak lengkap di header tabel: ${headers.join(', ')}`);
             }
 
             const rasyidRow = e2e.page.locator('tr', { hasText: state.teachers.rasyid.name }).first();
             await rasyidRow.locator('td').nth(adminCol).locator('input[type="checkbox"]').check();
+
+            const fikriRow = e2e.page.locator('tr', { hasText: state.teachers.fikri.name }).first();
+            await fikriRow.locator('td').nth(proktorCol).locator('input[type="checkbox"]').check();
 
             const mudirRow = e2e.page.locator('tr', { hasText: state.teachers.mudir.name }).first();
             await mudirRow.locator('td').nth(mudirCol).locator('input[type="checkbox"]').check();
@@ -259,8 +356,8 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.assertToast('berhasil');
         });
 
-        await e2e.step('Kurikulum, Kelompok Mapel, Mata Pelajaran & KKM (+ Excel & Samakan KKM)', async () => {
-            // 1. Tab Kurikulum
+        await e2e.step('Kurikulum, Kelompok Mapel, Mata Pelajaran & KKM (filter kurikulum, validasi, Samakan KKM, Excel)', async () => {
+            // 1. Tab Kurikulum (+ negatif duplikat & link Kelola Mapel)
             await e2e.goto('/lembaga/mapel?tab=kurikulum');
             await e2e.page.locator('button:has-text("Tambah Kurikulum")').click();
             const modalKur = e2e.page.locator('#modal-tambah-kurikulum');
@@ -273,15 +370,25 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
             await e2e.assertToast('Kurikulum');
 
-            // Edit KBC25 & pastikan accordion Lembaga tetap terbuka di sidebar
+            // Negatif kode kurikulum duplikat
+            await e2e.page.locator('button:has-text("Tambah Kurikulum")').click();
+            await modalKur.waitFor({ state: 'visible' });
+            await modalKur.locator('input[name="code"]').fill('KBC25');
+            await modalKur.locator('input[name="name"]').fill('Kurikulum Duplikat');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalKur.locator('form[method="POST"] button[type="submit"]').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // Edit KBC25 & pastikan accordion Lembaga terbuka di sidebar
             const kbcRow = e2e.page.locator('tr', { hasText: 'KBC25' }).first();
             const kbcDropdown = await kbcRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.openDropdownAndClick(kbcDropdown, 'Ubah Kurikulum'),
             ]);
-            const lembagaDetailsOpen = await e2e.page.locator('aside details', { hasText: 'Lembaga' }).getAttribute('open');
-            if (lembagaDetailsOpen === null) {
+            if ((await e2e.page.locator('aside details', { hasText: 'Lembaga' }).getAttribute('open')) === null) {
                 throw new Error('Accordion sidebar Lembaga menutup pada halaman edit kurikulum!');
             }
             await e2e.page.locator('input[name="name"]').fill('Kurikulum KBC Uji');
@@ -290,10 +397,17 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 e2e.page.locator('button[type="submit"]:has-text("Simpan Perubahan")').click(),
             ]);
 
-            // Hapus KBC25
+            // Uji dropdown Kelola Mapel lalu hapus KBC25
             const kbcRow2 = e2e.page.locator('tr', { hasText: 'KBC25' }).first();
             const kbcDropdown2 = await kbcRow2.locator('button[popovertarget]').getAttribute('popovertarget');
-            await e2e.confirmDialogAccept(() => e2e.openDropdownAndClick(kbcDropdown2, 'Hapus Kurikulum'));
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.openDropdownAndClick(kbcDropdown2, 'Kelola Mapel'),
+            ]);
+            await e2e.goto('/lembaga/mapel?tab=kurikulum');
+            const kbcRow3 = e2e.page.locator('tr', { hasText: 'KBC25' }).first();
+            const kbcDropdown3 = await kbcRow3.locator('button[popovertarget]').getAttribute('popovertarget');
+            await e2e.confirmDialogAccept(() => e2e.openDropdownAndClick(kbcDropdown3, 'Hapus Kurikulum'));
             await e2e.assertToast('dihapus');
 
             // 2. Tab Kelompok Mapel
@@ -314,7 +428,6 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 ]);
             }
 
-            // Edit & Delete kelompok dummy
             const grpDummyRow = e2e.page.locator('tr', { hasText: 'Kelompok Dummy Hapus' }).first();
             const grpDd = await grpDummyRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
@@ -329,8 +442,15 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             const grpDd2 = await grpDummyRow2.locator('button[popovertarget]').getAttribute('popovertarget');
             await e2e.confirmDialogAccept(() => e2e.openDropdownAndClick(grpDd2, 'Hapus Kelompok'));
 
-            // 3. Tab Mapel: buat MTK, ARB, & TMP + Samakan KKM + Edit + Hapus + Excel
+            // 3. Tab Mapel: uji tombol Kelola Kelompok -> kembali -> tambah MTK, ARB, TMP + negatif duplikat
             await e2e.goto('/lembaga/mapel');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('a:has-text("Kelola Kelompok")').click(),
+            ]);
+            await e2e.assertUrlIncludes('tab=kelompok');
+            await e2e.goto('/lembaga/mapel');
+
             const subjectsToAdd = [
                 { code: 'MTK', name: 'Matematika', group: 'Kelompok A (Umum)', kkm: '75' },
                 { code: 'ARB', name: 'Bahasa Arab', group: 'Kelompok B (Pesantren)', kkm: '78' },
@@ -353,7 +473,21 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 await e2e.assertToast(sub.name);
             }
 
-            // Edit MTK (cek sidebar Lembaga terbuka)
+            // Negatif kode mapel duplikat
+            await e2e.page.locator('button:has-text("Tambah Mata Pelajaran")').click();
+            const modalSubDup = e2e.page.locator('#modal-tambah-mapel');
+            await modalSubDup.waitFor({ state: 'visible' });
+            await modalSubDup.locator('input[name="code"]').fill('MTK');
+            const optGrp = await modalSubDup.locator('select[name="subject_group_id"] option', { hasText: 'Kelompok A' }).getAttribute('value');
+            await modalSubDup.locator('select[name="subject_group_id"]').selectOption(optGrp);
+            await modalSubDup.locator('input[name="name"]').fill('Matematika Duplikat');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalSubDup.locator('button[type="submit"]:has-text("Simpan")').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // Edit MTK + cek sidebar Lembaga terbuka
             const mtkRow = e2e.page.locator('tr', { hasText: 'MTK' }).first();
             const mtkDd = await mtkRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
@@ -374,7 +508,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             const tmpDd = await tmpRow.locator('button[popovertarget]').getAttribute('popovertarget');
             await e2e.confirmDialogAccept(() => e2e.openDropdownAndClick(tmpDd, 'Hapus Mapel'));
 
-            // Export + Template + Import Mapel Excel
+            // Export + Template + Negatif & Positif Import Mapel CSV (termasuk Fikih Ibadah FQH)
             await e2e.downloadAndVerify(() => e2e.page.locator('a:has-text("Export Excel")').click(), '.xlsx');
             await e2e.page.getByRole('button', { name: 'Import Excel', exact: true }).click();
             const modalImpSub = e2e.page.locator('#modal-import-mapel');
@@ -393,7 +527,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             await e2e.assertToast('Fikih Ibadah');
         });
 
-        await e2e.step('Kelas / Rombel (+ Edit, Hapus, Wali Kelas) & Pengampu Mengajar', async () => {
+        await e2e.step('Kelas / Rombel (+ Validasi duplikat, Edit, Hapus, Wali Kelas) & Pengampu (+ Guru-Proktor)', async () => {
             await e2e.goto('/lembaga/kelas');
             const modalKls = e2e.page.locator('#modal-tambah-kelas');
 
@@ -401,6 +535,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 { level: 'VII', name: 'VII-A' },
                 { level: 'VII', name: 'VII-B' },
                 { level: 'VIII', name: 'VIII-A' },
+                { level: 'IX', name: 'IX-A' },
                 { level: 'IX', name: 'IX-Z' },
             ]) {
                 await e2e.page.locator('button:has-text("Tambah Rombel")').click();
@@ -414,7 +549,18 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 await e2e.assertToast(room.name);
             }
 
-            // Edit IX-Z lalu hapus IX-Z
+            // Negatif nama rombel duplikat
+            await e2e.page.locator('button:has-text("Tambah Rombel")').click();
+            await modalKls.waitFor({ state: 'visible' });
+            await modalKls.locator('select[name="grade_level"]').selectOption('VII');
+            await modalKls.locator('input[name="name"]').fill('VII-A');
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                modalKls.locator('form[method="POST"] button[type="submit"]').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // Edit IX-Z -> IX-TEMP lalu hapus
             const rowIxz = e2e.page.locator('tr', { hasText: 'IX-Z' }).first();
             const ddIxz = await rowIxz.locator('button[popovertarget]').getAttribute('popovertarget');
             await Promise.all([
@@ -446,7 +592,7 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             ]);
             await e2e.assertToast('berhasil');
 
-            // Atur Pengampu Mengajar: VII-A -> Zaki (MTK & ARB); VII-B -> Rasyid (MTK)
+            // Pengampu Mengajar: VII-A (Zaki: MTK & ARB), VII-B (Rasyid: MTK, Fikri GuruProktor: FQH)
             await e2e.goto('/guru/mengajar');
             const selectKelas = e2e.page.locator('select[name="kelas"]');
             const viiAVal = await selectKelas.locator('option', { hasText: 'VII-A' }).getAttribute('value');
@@ -476,6 +622,11 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
             const mtkRowB = e2e.page.locator('tr', { hasText: 'Matematika' }).first();
             const rasyidVal = await mtkRowB.locator('select[name^="teachers["] option', { hasText: state.teachers.rasyid.name }).getAttribute('value');
             await mtkRowB.locator('select[name^="teachers["]').selectOption(rasyidVal);
+
+            const fqhRowB = e2e.page.locator('tr', { hasText: 'Fikih Ibadah' }).first();
+            const fikriVal = await fqhRowB.locator('select[name^="teachers["] option', { hasText: state.teachers.fikri.name }).getAttribute('value');
+            await fqhRowB.locator('select[name^="teachers["]').selectOption(fikriVal);
+
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]:has-text("Simpan Pengampu")').click(),

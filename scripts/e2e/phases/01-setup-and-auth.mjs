@@ -1,21 +1,28 @@
 import path from 'node:path';
-import { writeTestPng } from '../lib/helpers.mjs';
+import { writeInvalidTextFile, writeTestPng } from '../lib/helpers.mjs';
 
 export async function runPhase01SetupAndAuth(e2e, state) {
     await e2e.phase('Fase 1: Kondisi Nol, Setup Wizard & Autentikasi Lengkap', async () => {
-        await e2e.step('DB kosong mengarahkan / dan /masuk ke halaman Setup Awal (/setup)', async () => {
+        await e2e.step('DB kosong mengarahkan /, /masuk, dan /beranda ke Setup Awal (/setup)', async () => {
             await e2e.goto('/');
             await e2e.assertUrlIncludes('/setup');
             await e2e.goto('/masuk');
             await e2e.assertUrlIncludes('/setup');
+            await e2e.goto('/beranda');
+            await e2e.assertUrlIncludes('/setup');
         });
 
-        await e2e.step('Validasi Setup Awal menolak konfirmasi kata sandi tidak cocok', async () => {
+        await e2e.step('Negatif Setup Awal: tolak sandi tak cocok & upload file non-gambar', async () => {
+            const invalidFile = writeInvalidTextFile(path.join(e2e.fixturesDir, 'invalid-logo.txt'));
+            state.files.invalidUpload = invalidFile;
+
             await e2e.page.locator('input[name="name"]').fill('MTs Uji Validasi');
             await e2e.page.locator('input[name="admin_name"]').fill('Proktor Uji');
             await e2e.page.locator('input[name="admin_email"]').fill('proktor@contoh.test');
             await e2e.page.locator('input[name="admin_password"]').fill('Password123');
             await e2e.page.locator('input[name="admin_password_confirmation"]').fill('BedaPass123');
+            await e2e.page.locator('input[name="app_logo_file"]').setInputFiles(invalidFile);
+
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]').click(),
@@ -24,7 +31,7 @@ export async function runPhase01SetupAndAuth(e2e, state) {
             await e2e.assertValidationError();
         });
 
-        await e2e.step('Menyelesaikan Wizard Setup Awal dari 0 dengan upload logo PNG lembaga', async () => {
+        await e2e.step('Positif Setup Awal dari 0 dengan upload logo PNG lembaga valid', async () => {
             const setupLogoPath = writeTestPng(path.join(e2e.fixturesDir, 'logo-setup.png'), [0, 84, 44]);
             state.files.setupLogo = setupLogoPath;
 
@@ -54,7 +61,7 @@ export async function runPhase01SetupAndAuth(e2e, state) {
             }
         });
 
-        await e2e.step('Cek halaman Catatan Rilis dan tautan kembali ke Beranda', async () => {
+        await e2e.step('Cek Catatan Rilis dari dropdown topbar dan tautan versi footer sidebar', async () => {
             await e2e.page.locator('header details.dropdown > summary').click();
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
@@ -66,9 +73,17 @@ export async function runPhase01SetupAndAuth(e2e, state) {
                 e2e.page.locator('a:has-text("Kembali ke Beranda")').click(),
             ]);
             await e2e.assertUrlIncludes('/beranda');
+
+            // Cek tautan versi pada footer sidebar
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('aside a[href*="/catatan-rilis"]').click(),
+            ]);
+            await e2e.assertUrlIncludes('/catatan-rilis');
+            await e2e.goto('/beranda');
         });
 
-        await e2e.step('Ubah Kata Sandi sendiri (validasi gagal + sukses) lalu Logout', async () => {
+        await e2e.step('Ubah Kata Sandi sendiri (negatif: sandi lama salah, sama dgn lama, batal; lalu positif)', async () => {
             await e2e.page.locator('header details.dropdown > summary').click();
             await Promise.all([
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
@@ -76,6 +91,15 @@ export async function runPhase01SetupAndAuth(e2e, state) {
             ]);
             await e2e.assertUrlIncludes('/profil/kata-sandi');
 
+            // 1. Uji tombol Batal kembali ke beranda
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('a:has-text("Batal")').click(),
+            ]);
+            await e2e.assertUrlIncludes('/beranda');
+            await e2e.goto('/profil/kata-sandi');
+
+            // 2. Negatif: sandi saat ini salah
             await e2e.page.locator('input[name="current_password"]').fill('SalahSandi99');
             await e2e.page.locator('input[name="password"]').fill('SandiBaru#99');
             await e2e.page.locator('input[name="password_confirmation"]').fill('SandiBaru#99');
@@ -83,8 +107,19 @@ export async function runPhase01SetupAndAuth(e2e, state) {
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]:has-text("Simpan Kata Sandi Baru")').click(),
             ]);
-            await e2e.assertUrlIncludes('/profil/kata-sandi');
+            await e2e.assertValidationError();
 
+            // 3. Negatif: sandi baru sama dengan sandi lama
+            await e2e.page.locator('input[name="current_password"]').fill(state.proktor.password);
+            await e2e.page.locator('input[name="password"]').fill(state.proktor.password);
+            await e2e.page.locator('input[name="password_confirmation"]').fill(state.proktor.password);
+            await Promise.all([
+                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
+                e2e.page.locator('button[type="submit"]:has-text("Simpan Kata Sandi Baru")').click(),
+            ]);
+            await e2e.assertValidationError();
+
+            // 4. Positif: ubah sandi lalu login dengan sandi baru & kembalikan
             const tempPass = 'ProktorTemp#2026';
             await e2e.page.locator('input[name="current_password"]').fill(state.proktor.password);
             await e2e.page.locator('input[name="password"]').fill(tempPass);
@@ -98,20 +133,17 @@ export async function runPhase01SetupAndAuth(e2e, state) {
             await e2e.logout();
             await e2e.assertUrlIncludes('/masuk');
 
-            // Uji modal Lupa Kata Sandi, halaman /lupa-password, revealable toggle & gagal login
+            // Uji modal info Lupa Kata Sandi (tutup pakai Mengerti, buka lagi & tutup pakai X)
             await e2e.page.locator('button:has-text("Lupa kata sandi?")').click();
-            await e2e.page.locator('#modal-lupa-sandi').waitFor({ state: 'visible' });
-            await e2e.page.locator('#modal-lupa-sandi button:has-text("Mengerti")').click();
-            await e2e.page.locator('#modal-lupa-sandi').waitFor({ state: 'hidden' });
+            const lupaModal = e2e.page.locator('#modal-lupa-sandi');
+            await lupaModal.waitFor({ state: 'visible' });
+            await lupaModal.locator('button:has-text("Mengerti")').click();
+            await lupaModal.waitFor({ state: 'hidden' });
 
-            await e2e.goto('/lupa-password');
-            await e2e.page.locator('input[name="email"]').fill(state.proktor.email);
-            await Promise.all([
-                e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
-                e2e.page.locator('button[type="submit"]').click(),
-            ]);
-            await e2e.page.locator('a:has-text("Kembali ke halaman masuk")').click();
-            await e2e.page.waitForLoadState('networkidle');
+            await e2e.page.locator('button:has-text("Lupa kata sandi?")').click();
+            await lupaModal.waitFor({ state: 'visible' });
+            await lupaModal.locator('button[aria-label="Tutup dialog"]').first().click();
+            await lupaModal.waitFor({ state: 'hidden' });
 
             // Uji toggle mata kata sandi pada form login
             const passInput = e2e.page.locator('input[name="password"]');
@@ -125,11 +157,12 @@ export async function runPhase01SetupAndAuth(e2e, state) {
                 }
             }
 
-            // Uji login gagal (1x percobaan saja)
+            // Uji negatif login gagal (1x percobaan saja)
             await e2e.login('tidakada@contoh.test', 'SalahTotal');
             await e2e.assertUrlIncludes('/masuk');
+            await e2e.assertValidationError();
 
-            // Login pakai Email dengan sandi baru lalu kembalikan sandi
+            // Login pakai Email dengan sandi baru lalu kembalikan ke sandi awal
             await e2e.login(state.proktor.email, tempPass);
             await e2e.assertUrlIncludes('/beranda');
             await e2e.goto('/profil/kata-sandi');
@@ -140,6 +173,7 @@ export async function runPhase01SetupAndAuth(e2e, state) {
                 e2e.page.waitForNavigation({ waitUntil: 'networkidle' }),
                 e2e.page.locator('button[type="submit"]:has-text("Simpan Kata Sandi Baru")').click(),
             ]);
+            await e2e.assertToast('berhasil');
         });
 
         await e2e.step('Login fallback menggunakan NPSN dan NSM berhasil', async () => {
