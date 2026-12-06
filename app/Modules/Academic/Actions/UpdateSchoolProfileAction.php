@@ -5,6 +5,7 @@ namespace App\Modules\Academic\Actions;
 use App\Modules\Academic\Models\SchoolProfile;
 use App\Shared\Support\PublicUploadHelper;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Validation\ValidationException;
 
 class UpdateSchoolProfileAction
 {
@@ -42,6 +43,11 @@ class UpdateSchoolProfileAction
             $attributes['app_logo_path'] = null;
         } elseif ($appLogoFile !== null) {
             $newLogoPath = PublicUploadHelper::store('app-logos', $appLogoFile);
+            if ($newLogoPath === null) {
+                throw ValidationException::withMessages([
+                    'app_logo_file' => 'Gagal menyimpan file logo lembaga. Silakan coba unggah ulang gambar yang valid.',
+                ]);
+            }
             if ($currentLogoPath !== null && $currentLogoPath !== $newLogoPath) {
                 PublicUploadHelper::delete($currentLogoPath);
             }

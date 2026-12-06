@@ -5,6 +5,7 @@ namespace App\Modules\Academic\Actions;
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
 use App\Modules\Academic\Models\Curriculum;
+use App\Modules\Academic\Models\SchoolProfile;
 use App\Modules\Students\Models\StudentEnrollment;
 use App\Modules\Students\Models\StudentMutation;
 use Illuminate\Support\Collection;
@@ -42,7 +43,7 @@ class TransitionAcademicYearAction
                 ['academic_year' => $targetYear, 'semester' => $targetSemester],
                 [
                     'is_active' => true,
-                    'report_place' => $sourcePeriod->report_place,
+                    'report_place' => SchoolProfile::current()->resolvePrintReportPlace($sourcePeriod),
                     'report_date' => null,
                     'top_rank_limit' => $sourcePeriod->top_rank_limit,
                     'default_weight_nh' => $sourcePeriod->default_weight_nh,

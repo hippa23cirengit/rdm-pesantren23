@@ -71,8 +71,8 @@
                                     <x-ui.badge variant="neutral" size="xs">Terkunci</x-ui.badge>
                                 @else
                                     <div
-                                        data-reveal-url="{{ route('users.password.reveal', $account) }}"
                                         x-data="{
+                                            revealUrl: '{{ route('users.password.reveal', $account) }}',
                                             revealed: false,
                                             loading: false,
                                             passwordText: '',
@@ -89,7 +89,7 @@
                                                 this.loading = true;
                                                 this.statusNote = '';
                                                 try {
-                                                    const response = await fetch(this.$el.dataset.revealUrl, {
+                                                    const response = await fetch(this.revealUrl, {
                                                         headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
                                                     });
                                                     const payload = await response.json();
@@ -190,7 +190,6 @@
         <x-ui.modal
             id="modal-tambah-pengguna"
             title="Tambah Akun Guru / Staf"
-            class="{{ $errors->any() && old('_form') === 'create' ? 'modal-open' : '' }}"
         >
             <form method="POST" action="{{ route('users.store') }}" class="space-y-3">
                 @csrf
@@ -249,5 +248,12 @@
                 </div>
             </form>
         </x-ui.modal>
+        @if ($errors->any() && old('_form') === 'create')
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    document.getElementById('modal-tambah-pengguna')?.showModal();
+                });
+            </script>
+        @endif
     </div>
 </x-layouts::app>

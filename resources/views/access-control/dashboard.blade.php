@@ -200,7 +200,7 @@
                 @endif
             </div>
 
-            <x-ui.card title="Data Diri Guru &amp; Hak Akses" :subtitle="'Selamat datang di ' . $schoolBrand->resolvedAppName() . ' — ' . $schoolBrand->name" icon="badge">
+            <x-ui.card title="Data Diri Guru & Hak Akses" :subtitle="'Selamat datang di ' . $schoolBrand->resolvedAppName() . ' — ' . $schoolBrand->name" icon="badge">
                 <x-slot:actions>
                     <div class="flex flex-wrap gap-1.5">
                         @forelse ($roles as $role)
@@ -310,6 +310,18 @@
                     </x-ui.card>
                 @endif
             @endcan
+
+            @if (auth()->user()?->can('report_cards.ledger.view_all') && ! ($workspaceContext['canAdmin'] ?? false))
+                <x-ui.card title="Monitoring Pimpinan" subtitle="Pantau progres input nilai, leger seluruh kelas, dan arsip rapor periode sebelumnya" icon="fact_check">
+                    <div class="flex flex-wrap gap-2">
+                        @can('homeroom.progress.view')
+                            <x-ui.button :href="route('grading.status')" variant="primary" size="xs" outline icon="fact_check">Status Nilai Semua Kelas</x-ui.button>
+                        @endcan
+                        <x-ui.button :href="route('report-cards.index')" variant="info" size="xs" outline icon="assignment">Leger Nilai Semua Kelas</x-ui.button>
+                        <x-ui.button :href="route('report-cards.archive')" variant="neutral" size="xs" outline icon="calendar">Arsip Rapor</x-ui.button>
+                    </div>
+                </x-ui.card>
+            @endif
         </div>
     @endif
 </x-layouts::app>

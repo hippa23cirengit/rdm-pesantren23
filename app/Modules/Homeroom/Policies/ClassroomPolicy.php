@@ -31,7 +31,7 @@ class ClassroomPolicy
             return false;
         }
 
-        if ($this->hasSchoolWideAcademicAccess($user) || $this->isSchoolWideMonitor($user)) {
+        if ($this->hasSchoolWideAcademicAccess($user) || $user->can('report_cards.ledger.view_all')) {
             return true;
         }
 
@@ -41,12 +41,5 @@ class ClassroomPolicy
     private function hasSchoolWideAcademicAccess(User $user): bool
     {
         return $user->can('academic.settings.manage') || $user->can('access_control.users.manage');
-    }
-
-    private function isSchoolWideMonitor(User $user): bool
-    {
-        return ! $user->can('homeroom.attendance.manage')
-            && ! $user->can('homeroom.notes.edit')
-            && ! $user->can('report_cards.pdf.export');
     }
 }

@@ -87,3 +87,38 @@ it('mengizinkan wali kelas mencetak arsip periode terdahulu untuk kelas binaanny
         ->get(route('report-cards.print.batch', $c7aOld))
         ->assertOk();
 });
+
+it('mengizinkan mudir merangkap wali kelas melihat leger seluruh kelas sambil menjaga cetak PDF rapor hanya untuk kelas binaannya', function () {
+    $this->seed();
+
+    $walas7aMudir = User::query()->where('email', 'guru@contoh.test')->firstOrFail();
+    $walas7aMudir->roles()->syncWithoutDetaching([Role::query()->where('slug', 'mudir')->firstOrFail()->id]);
+
+    $c7a = Classroom::query()->where('name', 'VII A')->firstOrFail();
+    $c8a = Classroom::query()->where('name', 'VIII A')->firstOrFail();
+    $s7a = Student::query()->where('nis', '2025001')->firstOrFail();
+    $s8a = Student::query()->where('nis', '2024014')->firstOrFail();
+
+    // Sebagai Mudir + Walas VII A, daftar rombel di /rapor harus tetap menampilkan seluruh kelas untuk Leger
+    $reportData = app(ReportCardsQuery::class)->get(user: $walas7aMudir, classroomId: $c8a->id);
+    expect($reportData['classrooms']->pluck('id')->all())->toContain($c7a->id, $c8a->id)
+        ->and($reportData['classroom']?->id)->toBe($c8a->id);
+
+    // Leger kelas manapun bisa diakses
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.ledger', $c7a))->assertOk();
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.ledger', $c8a))->assertOk();
+    $this->actingAs($walas7aMudir)->get(route('report-cards.export.ledger', $c8a))->assertOk();
+
+    // Cetak PDF rapor hanya boleh untuk kelas binaannya (VII A), kelas lain tetap 403
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.batch', $c7a))->assertOk();
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.student', $s7a))->assertOk();
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.batch', $c8a))->assertForbidden();
+    $this->actingAs($walas7aMudir)->get(route('report-cards.print.student', $s8a))->assertForbidden();
+
+    // Pada halaman /rapor kelas VII A tombol PDF muncul, namun pada kelas VIII A disembunyikan (hanya Leger)
+    $ownPage = $this->actingAs($walas7aMudir)->get(route('report-cards.index', ['kelas' => $c7a->id]))->assertOk();
+    $otherPage = $this->actingAs($walas7aMudir)->get(route('report-cards.index', ['kelas' => $c8a->id]))->assertOk();
+    expect($ownPage->getContent())->toContain('Semua Rapor')
+        ->and($otherPage->getContent())->not->toContain('Semua Rapor')
+        ->and($otherPage->getContent())->toContain('Legger Excel');
+});

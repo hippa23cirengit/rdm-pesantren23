@@ -4,6 +4,7 @@ namespace App\Modules\Academic\Actions;
 
 use App\Modules\Academic\Models\AcademicPeriod;
 use App\Modules\Academic\Models\Classroom;
+use App\Modules\Academic\Models\SchoolProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -69,7 +70,7 @@ class SwitchAcademicPeriodAction
                 ],
                 [
                     'is_active' => false,
-                    'report_place' => $currentPeriod->report_place,
+                    'report_place' => SchoolProfile::current()->resolvePrintReportPlace($currentPeriod),
                     'top_rank_limit' => $currentPeriod->top_rank_limit,
                     'default_weight_nh' => $currentPeriod->default_weight_nh,
                     'default_weight_pts' => $currentPeriod->default_weight_pts,

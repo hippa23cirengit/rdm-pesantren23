@@ -13,12 +13,13 @@ it('mengisi peran dan izin dasar secara idempoten melalui seeder', function () {
     $this->seed(AccessControlSeeder::class);
     $this->seed(AccessControlSeeder::class);
 
-    expect(Role::query()->count())->toBe(6);
+    expect(Role::query()->count())->toBe(7);
     expect(Role::query()->where('slug', 'superadmin')->exists())->toBeTrue();
     expect(Role::query()->where('slug', 'admin')->exists())->toBeTrue();
     expect(Role::query()->where('slug', 'proktor')->exists())->toBeTrue();
     expect(Role::query()->where('slug', 'guru_mapel')->exists())->toBeTrue();
     expect(Role::query()->where('slug', 'wali_kelas')->exists())->toBeTrue();
+    expect(Role::query()->where('slug', 'pembina_ekskul')->exists())->toBeTrue();
     expect(Role::query()->where('slug', 'mudir')->exists())->toBeTrue();
 
     $superPermissions = Role::query()->where('slug', 'superadmin')->firstOrFail()->permissions()->pluck('slug')->sort()->values()->all();

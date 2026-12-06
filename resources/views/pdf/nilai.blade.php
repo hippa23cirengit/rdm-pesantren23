@@ -9,7 +9,7 @@
     @php
         $kopLines = $school->resolvedKopLines();
         $formattedDate = $activePeriod?->report_date?->locale('id')->translatedFormat('d F Y') ?? now()->locale('id')->translatedFormat('d F Y');
-        $reportPlace = $activePeriod?->report_place ?? 'Bandung';
+        $reportPlace = $school->resolvePrintReportPlace($activePeriod);
         $idPrefix = $school->printSetting('print_id_prefix');
     @endphp
 
@@ -42,7 +42,7 @@
                     <td>Semester</td><td>:</td><td>{{ ucfirst($activePeriod?->semester ?? 'Ganjil') }}</td>
                 </tr>
                 <tr>
-                    <td>Alamat</td><td>:</td><td>{{ $kopLines['line3'] ?? '-' }}</td>
+                    <td>Alamat</td><td>:</td><td>{{ $school->address ?: ($kopLines['line3'] ?? '-') }}</td>
                     <td>Tahun Ajaran</td><td>:</td><td>{{ $activePeriod?->academic_year }}</td>
                 </tr>
             </table>

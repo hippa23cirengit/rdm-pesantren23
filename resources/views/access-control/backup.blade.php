@@ -22,12 +22,24 @@
                     <tbody>
                         @forelse ($archives as $archive)
                             <tr>
-                                <td class="font-mono text-xs">{{ $archive['filename'] }}</td>
-                                <td class="text-xs">{{ $archive['created_at'] }}</td>
+                                <td class="font-mono text-xs">
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <span>{{ $archive['filename'] }}</span>
+                                        @if ($archive['is_latest'] ?? false)
+                                            <x-ui.badge variant="success" size="xs">Terbaru</x-ui.badge>
+                                        @endif
+                                    </div>
+                                </td>
+                                <td class="text-xs whitespace-nowrap">{{ $archive['created_at'] }}</td>
                                 <td class="text-xs">{{ $archive['size'] }}</td>
                                 <td class="text-xs">{{ $archive['creator'] }}</td>
                                 <td>
-                                    <x-ui.button :href="route('access-control.backup.download', $archive['filename'])" variant="secondary" size="xs" outline>
+                                    <x-ui.button
+                                        :href="route('access-control.backup.download', $archive['filename'])"
+                                        :variant="($archive['is_latest'] ?? false) ? 'primary' : 'secondary'"
+                                        size="xs"
+                                        :outline="! ($archive['is_latest'] ?? false)"
+                                    >
                                         Unduh
                                     </x-ui.button>
                                 </td>

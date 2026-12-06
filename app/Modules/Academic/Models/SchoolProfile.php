@@ -5,6 +5,7 @@ namespace App\Modules\Academic\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'name',
@@ -127,11 +128,7 @@ class SchoolProfile extends Model
 
     public function resolvedAppLogoUrl(): ?string
     {
-        if (is_string($this->app_logo_path) && $this->app_logo_path !== '' && Storage::disk('public')->exists($this->app_logo_path)) {
-            return asset('storage/'.$this->app_logo_path);
-        }
-
-        return null;
+        return self::publicMediaUrl($this->app_logo_path);
     }
 
     public function resolvedLoginHelpText(): string
@@ -210,11 +207,20 @@ class SchoolProfile extends Model
             return $this->resolvedAppLogoUrl();
         }
 
-        if ($mode === 'custom' && is_string($customPath) && $customPath !== '' && Storage::disk('public')->exists($customPath)) {
-            return asset('storage/'.$customPath);
+        if ($mode === 'custom') {
+            return self::publicMediaUrl($customPath);
         }
 
         return null;
+    }
+
+    private static function publicMediaUrl(?string $path): ?string
+    {
+        if (! is_string($path) || $path === '' || ! Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        return route('public.media', ['path' => $path], absolute: false);
     }
 
     /**
@@ -239,6 +245,68 @@ class SchoolProfile extends Model
         $default = self::defaultPrintSettings()[$key] ?? $fallback;
 
         return is_string($default) ? $default : $fallback;
+    }
+
+    /**
+     * Tentukan tempat cetak bawaan (kota/kabupaten) dari profil atau alamat lembaga.
+     */
+    public function resolvedReportPlace(): string
+    {
+        $address = self::nullableText($this->address);
+        $regency = self::nullableText($this->print_cover_regency);
+
+        if ($regency !== null && (mb_stripos($regency, 'bandung') === false || ($address !== null && mb_stripos($address, 'bandung') !== false))) {
+            return $regency === mb_strtoupper($regency)
+                ? Str::title(mb_strtolower($regency))
+                : $regency;
+        }
+
+        if ($address !== null) {
+            if (preg_match('/\b(Kabupaten|Kab\.?|Kota)\s+([^,;]+)/i', $address, $matches) === 1) {
+                return trim($matches[1].' '.trim($matches[2]));
+            }
+
+            $parts = array_values(array_filter(array_map('trim', explode(',', $address)), static fn (string $part): bool => $part !== ''));
+            if (count($parts) >= 2) {
+                $last = $parts[count($parts) - 1];
+                if (count($parts) >= 3 && preg_match('/^(Jawa|Sumatera|Kalimantan|Sulawesi|Papua|Bali|Nusa|Maluku|Banten|DKI|DI|\d{5})/i', $last) === 1) {
+                    return $parts[count($parts) - 2];
+                }
+
+                return $last;
+            }
+
+            return $address;
+        }
+
+        if ($regency !== null) {
+            return $regency === mb_strtoupper($regency)
+                ? Str::title(mb_strtolower($regency))
+                : $regency;
+        }
+
+        return 'Bandung';
+    }
+
+    /**
+     * Ambil tempat cetak titimangsa rapor, otomatis menimpa bawaan migrasi bila alamat lembaga sudah diisi.
+     */
+    public function resolvePrintReportPlace(?AcademicPeriod $period = null): string
+    {
+        $periodPlace = self::nullableText($period?->report_place);
+        $address = self::nullableText($this->address);
+
+        if ($periodPlace !== null) {
+            $isMigrationDefault = mb_strtolower($periodPlace) === 'kabupaten bandung'
+                && $address !== null
+                && mb_stripos($address, 'bandung') === false;
+
+            if (! $isMigrationDefault) {
+                return $periodPlace;
+            }
+        }
+
+        return $this->resolvedReportPlace();
     }
 
     private static function nullableText(?string $value): ?string

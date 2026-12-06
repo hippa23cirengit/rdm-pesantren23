@@ -135,6 +135,11 @@ class UpdatePrintSettingsAction
 
         if ($file !== null) {
             $newPath = PublicUploadHelper::store('print-logos', $file);
+            if ($newPath === null) {
+                throw ValidationException::withMessages([
+                    $fieldName => "Gagal menyimpan file gambar {$label}. Silakan coba unggah ulang gambar yang valid.",
+                ]);
+            }
             if ($currentPath !== null && $currentPath !== $newPath) {
                 PublicUploadHelper::delete($currentPath);
             }

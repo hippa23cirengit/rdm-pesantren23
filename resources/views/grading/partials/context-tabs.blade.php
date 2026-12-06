@@ -35,10 +35,18 @@
             </x-ui.button>
         </div>
 
-        @php($sameClassAssignments = $assignments->where('classroom_id', $activeAssignment->classroom_id)->values())
+        @php
+            $sameClassAssignments = $assignments->where('classroom_id', $activeAssignment->classroom_id)->values();
+            $switcherRoute = match (true) {
+                request()->routeIs('grading.weights') => 'grading.weights',
+                request()->routeIs('grading.sumatif') => 'grading.sumatif',
+                request()->routeIs('grading.sas') => 'grading.sas',
+                default => 'grading.index',
+            };
+        @endphp
         <div class="flex flex-wrap items-center gap-2 text-xs">
             @if ($sameClassAssignments->count() > 1)
-                <form method="GET" action="{{ route($currentSection === 'bobot' ? 'grading.weights' : 'grading.index') }}" class="flex items-center gap-2">
+                <form method="GET" action="{{ route($switcherRoute) }}" class="flex items-center gap-2">
                     <x-ui.select name="mapel" size="xs" onchange="this.form.submit()">
                         @foreach ($sameClassAssignments as $item)
                             <option value="{{ $item->subject?->code }}" @selected($item->id === $activeAssignment->id)>

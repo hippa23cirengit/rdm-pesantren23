@@ -155,7 +155,7 @@
 
                         @if (auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('academic.subjects.manage'))
                             <li>
-                                <details @if (request()->routeIs('academic.index', 'academic.subjects', 'academic.classrooms')) open @endif>
+                                <details @if (request()->routeIs('academic.index', 'academic.subjects*', 'academic.curriculums*', 'academic.subject-groups*', 'academic.classrooms*')) open @endif>
                                     <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
                                         <x-ui.icon name="domain" class="h-4 w-4 shrink-0 text-primary" />
                                         <span>Lembaga</span>
@@ -165,8 +165,8 @@
                                             <li><a href="{{ route('academic.index') }}" class="rdm-nav-item {{ request()->routeIs('academic.index') ? 'rdm-nav-active' : '' }}">Pengaturan</a></li>
                                         @endcan
                                         @can('academic.subjects.manage')
-                                            <li><a href="{{ route('academic.subjects') }}" class="rdm-nav-item {{ request()->routeIs('academic.subjects') ? 'rdm-nav-active' : '' }}">Mata Pelajaran &amp; KKM</a></li>
-                                            <li><a href="{{ route('academic.classrooms') }}" class="rdm-nav-item {{ request()->routeIs('academic.classrooms') ? 'rdm-nav-active' : '' }}">Kelas / Rombel</a></li>
+                                            <li><a href="{{ route('academic.subjects') }}" class="rdm-nav-item {{ request()->routeIs('academic.subjects*', 'academic.curriculums*', 'academic.subject-groups*') ? 'rdm-nav-active' : '' }}">Mata Pelajaran &amp; KKM</a></li>
+                                            <li><a href="{{ route('academic.classrooms') }}" class="rdm-nav-item {{ request()->routeIs('academic.classrooms*') ? 'rdm-nav-active' : '' }}">Kelas / Rombel</a></li>
                                         @endcan
                                     </ul>
                                 </details>
@@ -208,7 +208,7 @@
                             </li>
                         @endcan
 
-                        @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('homeroom.extracurricular.manage') || auth()->user()?->can('academic.settings.manage'))
+                        @if (auth()->user()?->can('report_cards.ledger.view') || auth()->user()?->can('homeroom.extracurricular.manage') || auth()->user()?->can('academic.settings.manage') || auth()->user()?->can('homeroom.progress.view'))
                             <li>
                                 <details @if (request()->routeIs('homeroom.extracurriculars', 'report-cards.*', 'grading.status')) open @endif>
                                     <summary class="rdm-nav-item flex items-center gap-2.5 font-medium">
@@ -314,11 +314,12 @@
                                             <span>Ekstrakurikuler</span>
                                         </summary>
                                         <ul class="ml-3 border-l border-base-300 pl-2">
+                                            @php($activeEkskulId = (int) request()->query('ekskul', $teacherSidebar['extracurriculars'][0]['id'] ?? 0))
                                             @foreach ($teacherSidebar['extracurriculars'] ?? [] as $ekskulItem)
                                                 <li>
                                                     <a
                                                         href="{{ route('homeroom.extracurricular-duty', ['ekskul' => $ekskulItem['id']]) }}"
-                                                        class="rdm-nav-item {{ request()->routeIs('homeroom.extracurricular-duty') ? 'rdm-nav-active' : '' }}"
+                                                        class="rdm-nav-item {{ request()->routeIs('homeroom.extracurricular-duty') && $activeEkskulId === (int) $ekskulItem['id'] ? 'rdm-nav-active' : '' }}"
                                                     >
                                                         {{ $ekskulItem['name'] }}
                                                     </a>
@@ -350,6 +351,32 @@
                                 </li>
                             @endif
                         @endif
+
+                        @if (auth()->user()?->can('report_cards.ledger.view_all') && ! ($workspaceContext['canAdmin'] ?? false))
+                            <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
+                                Monitoring Pimpinan
+                            </li>
+                            @can('homeroom.progress.view')
+                                <li>
+                                    <a href="{{ route('grading.status') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('grading.status') ? 'rdm-nav-active' : '' }}">
+                                        <x-ui.icon name="fact_check" class="h-4 w-4 shrink-0" />
+                                        <span>Status Nilai</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            <li>
+                                <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
+                                    <span>Leger Nilai Semua Kelas</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.archive') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="calendar" class="h-4 w-4 shrink-0" />
+                                    <span>Arsip Rapor</span>
+                                </a>
+                            </li>
+                        @endif
                     @else
                         <li>
                             <a href="{{ route('dashboard') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('dashboard') ? 'rdm-nav-active' : '' }}">
@@ -370,6 +397,12 @@
                                 <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
                                     <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
                                     <span>Leger &amp; Cetak Rapor</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.archive') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="calendar" class="h-4 w-4 shrink-0" />
+                                    <span>Arsip Rapor</span>
                                 </a>
                             </li>
                         @endcan

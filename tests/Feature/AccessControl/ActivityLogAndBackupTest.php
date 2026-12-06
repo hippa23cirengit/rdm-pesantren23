@@ -155,3 +155,47 @@ it('mensinkronkan ulang peran guru_mapel dan wali_kelas secara otomatis setelah 
 
     File::delete($backupPath);
 });
+
+it('menggunakan zona waktu Asia/Jakarta dan menandai arsip cadangan terbaru dengan label Terbaru', function () {
+    $this->seed();
+
+    $proktor = User::query()->where('email', 'proktor@contoh.test')->firstOrFail();
+
+    expect(config('app.timezone'))->toBe('Asia/Jakarta');
+
+    $backupDir = storage_path('app/backups');
+    File::ensureDirectoryExists($backupDir);
+
+    $olderName = 'rdm-uji-lama-2026-12-05-204755.rdm';
+    $newerName = 'rdm-uji-baru-2026-12-06-115911.rdm';
+    $olderPath = $backupDir.DIRECTORY_SEPARATOR.$olderName;
+    $newerPath = $backupDir.DIRECTORY_SEPARATOR.$newerName;
+
+    File::put($olderPath, json_encode([
+        'created_by' => $proktor->name,
+        'created_at' => '2026-12-06T03:47:55+07:00',
+    ]));
+    File::put($newerPath, json_encode([
+        'created_by' => $proktor->name,
+        'created_at' => '2026-12-06T11:59:11+07:00',
+    ]));
+    touch($olderPath, strtotime('2026-12-05 20:47:55 UTC'));
+    touch($newerPath, strtotime('2026-12-06 04:59:11 UTC'));
+
+    try {
+        $html = $this->actingAs($proktor)
+            ->get(route('access-control.backup'))
+            ->assertOk()
+            ->getContent();
+
+        expect($html)
+            ->toContain($newerName)
+            ->toContain('06/12/2026 11:59 WIB')
+            ->toContain('Terbaru');
+
+        expect(preg_match_all('/<span[^>]*>\s*Terbaru\s*<\/span>/s', $html))->toBe(1);
+        expect(strpos($html, $newerName))->toBeLessThan(strpos($html, $olderName));
+    } finally {
+        File::delete([$olderPath, $newerPath]);
+    }
+});
