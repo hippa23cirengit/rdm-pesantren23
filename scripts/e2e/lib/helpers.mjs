@@ -114,7 +114,7 @@ export function resolveLogoFile(preferredPath, fallbackPath, fallbackRgb = [0, 8
  * Konteks pengawasan error global & utility langkah E2E yang mudah ditonton.
  */
 export class E2ERunnerContext {
-    constructor({ page, context, baseUrl, fixturesDir, downloadsDir, showHud = true, watchPauseMs = 550 }) {
+    constructor({ page, context, baseUrl, fixturesDir, downloadsDir, showHud = true, watchPauseMs = 1000 }) {
         this.page = page;
         this.context = context;
         this.baseUrl = baseUrl;
@@ -235,6 +235,7 @@ export class E2ERunnerContext {
             this.assertCleanRuntime(`${this.currentPhase} -> ${title}`);
             this.passedSteps.push(`${this.currentPhase}: ${title}`);
             console.log('\x1b[32mOK\x1b[0m');
+            await this.pauseForViewer(0.5);
         } catch (err) {
             console.log('\x1b[31mGAGAL\x1b[0m');
             throw err;
@@ -245,6 +246,7 @@ export class E2ERunnerContext {
         const target = routePath.startsWith('http') ? routePath : `${this.baseUrl}${routePath}`;
         await this.page.goto(target, { waitUntil: 'networkidle' });
         await this.showStatusHud(this.currentPhase, this.currentStep);
+        await this.pauseForViewer(0.65);
     }
 
     async assertNoBrokenTextOrImages(targetPage = this.page) {
@@ -315,7 +317,7 @@ export class E2ERunnerContext {
         await triggerFn();
         const dialog = this.page.locator('#rdm-confirm-dialog');
         await dialog.waitFor({ state: 'visible' });
-        await this.pauseForViewer(0.8);
+        await this.pauseForViewer(1);
         await this.page.locator('#rdm-confirm-dialog [data-confirm-accept]').click();
         await this.page.waitForLoadState('networkidle');
     }
@@ -324,7 +326,7 @@ export class E2ERunnerContext {
         await triggerFn();
         const dialog = this.page.locator('#rdm-confirm-dialog');
         await dialog.waitFor({ state: 'visible' });
-        await this.pauseForViewer(0.8);
+        await this.pauseForViewer(1);
         await this.page.locator('#rdm-confirm-dialog [data-confirm-cancel]').click();
         await dialog.waitFor({ state: 'hidden' });
     }
@@ -338,6 +340,7 @@ export class E2ERunnerContext {
         }
         const item = menu.getByText(itemText, { exact: true });
         await item.waitFor({ state: 'visible' });
+        await this.pauseForViewer(0.45);
         await item.click();
     }
 
@@ -374,7 +377,7 @@ export class E2ERunnerContext {
                 throw new Error(`Halaman cetak (${popup.url()}) tidak mengandung "${snippet}"`);
             }
         }
-        await popup.waitForTimeout(this.watchPauseMs > 0 ? Math.max(950, Math.round(this.watchPauseMs * 1.8)) : 150);
+        await popup.waitForTimeout(this.watchPauseMs > 0 ? Math.max(2000, Math.round(this.watchPauseMs * 2)) : 150);
         await popup.close();
     }
 
@@ -398,7 +401,7 @@ export class E2ERunnerContext {
                         { p: routePath, lbl: label },
                     )
                     .catch(() => {});
-                await this.pauseForViewer(0.9);
+                await this.pauseForViewer(1.5);
             }
         } finally {
             this.allowHttp403 = false;

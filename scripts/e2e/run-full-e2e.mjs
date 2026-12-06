@@ -27,7 +27,7 @@ function stripQuotes(val) {
 function parseArgs(argv) {
     const opts = {
         headless: false,
-        slowMo: 260,
+        slowMo: 420,
         fast: false,
         santai: false,
         port: 8015,
@@ -51,7 +51,7 @@ function parseArgs(argv) {
             opts.slowMo = 20;
         } else if (arg === '--santai') {
             opts.santai = true;
-            opts.slowMo = 420;
+            opts.slowMo = 650;
         }
         else if (arg === '--reset-main-db') opts.resetMainDb = true;
         else if (arg === '--yes' || arg === '-y') opts.yes = true;
@@ -385,7 +385,7 @@ async function main() {
             acceptDownloads: true,
         });
         const page = await context.newPage();
-        page.setDefaultTimeout(12000);
+        page.setDefaultTimeout(15000);
 
         e2e = new E2ERunnerContext({
             page,
@@ -394,7 +394,7 @@ async function main() {
             fixturesDir,
             downloadsDir,
             showHud: !opts.noHud,
-            watchPauseMs: opts.headless || opts.fast ? 0 : opts.santai ? 900 : 550,
+            watchPauseMs: opts.headless || opts.fast ? 0 : opts.santai ? 1500 : 1000,
         });
 
         const state = createInitialState();
