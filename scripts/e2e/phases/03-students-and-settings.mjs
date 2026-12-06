@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { writeTestCsv, writeTestPng } from '../lib/helpers.mjs';
+import { resolveLogoFile, writeTestCsv } from '../lib/helpers.mjs';
 
 export async function runPhase03StudentsAndSettings(e2e, state) {
     await e2e.phase('Fase 3: Santri, Filter Rombel, Pindah Kelas, Mutasi/Alumni, Ekskul & Pengaturan Cetak', async () => {
@@ -258,8 +258,16 @@ export async function runPhase03StudentsAndSettings(e2e, state) {
 
         await e2e.step('Pengaturan Cetak Rapor: tolak logo invalid, reset default, preview kop live, judul kustom & upload 2 logo', async () => {
             await e2e.goto('/rapor/pengaturan-cetak');
-            const leftLogo = writeTestPng(path.join(e2e.fixturesDir, 'logo-kop-kiri.png'), [3, 105, 161]);
-            const rightLogo = writeTestPng(path.join(e2e.fixturesDir, 'logo-kop-kanan.png'), [128, 86, 0]);
+            const leftLogo = resolveLogoFile(
+                state.logoSources?.printLeft,
+                path.join(e2e.fixturesDir, 'logo-kop-kiri.png'),
+                [3, 105, 161],
+            );
+            const rightLogo = resolveLogoFile(
+                state.logoSources?.printRight,
+                path.join(e2e.fixturesDir, 'logo-kop-kanan.png'),
+                [128, 86, 0],
+            );
             state.files.leftLogo = leftLogo;
             state.files.rightLogo = rightLogo;
 

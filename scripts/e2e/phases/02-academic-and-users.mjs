@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { writeTestCsv, writeTestPng } from '../lib/helpers.mjs';
+import { resolveLogoFile, writeTestCsv } from '../lib/helpers.mjs';
 
 export async function runPhase02AcademicAndUsers(e2e, state) {
     await e2e.phase('Fase 2: Profil Lembaga, Akademik, Pengguna (+Reset Admin), Rangkap Peran, Mapel & Mengajar', async () => {
@@ -27,8 +27,12 @@ export async function runPhase02AcademicAndUsers(e2e, state) {
                 await e2e.assertToast('berhasil');
             }
 
-            // 3. Positif: isi profil lengkap + upload logo baru PNG
-            const newLogoPath = writeTestPng(path.join(e2e.fixturesDir, 'logo-lembaga-baru.png'), [11, 110, 61]);
+            // 3. Positif: isi profil lengkap + upload logo baru
+            const newLogoPath = resolveLogoFile(
+                state.logoSources?.school,
+                path.join(e2e.fixturesDir, 'logo-lembaga-baru.png'),
+                [11, 110, 61],
+            );
             state.files.schoolLogo = newLogoPath;
 
             await e2e.page.locator('input[name="name"]').fill(state.school.name);

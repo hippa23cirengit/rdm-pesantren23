@@ -15,6 +15,15 @@ import { runPhase05ReportsBackupArchive } from './phases/05-reports-backup-archi
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '../..');
+const DEFAULT_REAL_LOGO_PATH = 'D:\\Logo PPI 23.png';
+
+function stripQuotes(val) {
+    const text = String(val ?? '').trim();
+    if ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'"))) {
+        return text.slice(1, -1);
+    }
+    return text;
+}
 
 function parseArgs(argv) {
     const opts = {
@@ -30,6 +39,10 @@ function parseArgs(argv) {
         browser: 'auto',
         only: null,
         noHud: false,
+        logo: null,
+        logoLembaga: null,
+        logoKiri: null,
+        logoKanan: null,
     };
 
     for (const arg of argv) {
@@ -47,8 +60,12 @@ function parseArgs(argv) {
         else if (arg === '--no-hud') opts.noHud = true;
         else if (arg.startsWith('--slow=')) opts.slowMo = Math.max(0, Number(arg.slice(7)) || 0);
         else if (arg.startsWith('--port=')) opts.port = Number(arg.slice(7)) || 8015;
-        else if (arg.startsWith('--db=')) opts.db = arg.slice(5).trim();
-        else if (arg.startsWith('--browser=')) opts.browser = arg.slice(10).trim();
+        else if (arg.startsWith('--db=')) opts.db = stripQuotes(arg.slice(5));
+        else if (arg.startsWith('--browser=')) opts.browser = stripQuotes(arg.slice(10));
+        else if (arg.startsWith('--logo=')) opts.logo = stripQuotes(arg.slice(7));
+        else if (arg.startsWith('--logo-lembaga=')) opts.logoLembaga = stripQuotes(arg.slice(15));
+        else if (arg.startsWith('--logo-kiri=')) opts.logoKiri = stripQuotes(arg.slice(12));
+        else if (arg.startsWith('--logo-kanan=')) opts.logoKanan = stripQuotes(arg.slice(13));
         else if (arg.startsWith('--only=')) {
             opts.only = arg
                 .slice(7)
@@ -62,6 +79,29 @@ function parseArgs(argv) {
         opts.slowMo = 0;
     }
     return opts;
+}
+
+function resolveLogoSources(opts) {
+    const defaultCandidate = fs.existsSync(DEFAULT_REAL_LOGO_PATH) ? DEFAULT_REAL_LOGO_PATH : null;
+    const explicitPaths = [
+        ['--logo', opts.logo],
+        ['--logo-lembaga', opts.logoLembaga],
+        ['--logo-kiri', opts.logoKiri],
+        ['--logo-kanan', opts.logoKanan],
+    ];
+    for (const [flag, filePath] of explicitPaths) {
+        if (filePath && (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile())) {
+            throw new Error(`File logo untuk ${flag} tidak ditemukan: ${filePath}`);
+        }
+    }
+
+    const baseLogo = opts.logo || defaultCandidate;
+    return {
+        setup: opts.logoLembaga || baseLogo,
+        school: opts.logoLembaga || baseLogo,
+        printLeft: opts.logoKiri || baseLogo,
+        printRight: opts.logoKanan || baseLogo,
+    };
 }
 
 function readEnvFile() {
@@ -252,6 +292,7 @@ function createInitialState() {
 
 async function main() {
     const opts = parseArgs(process.argv.slice(2));
+    const logoSources = resolveLogoSources(opts);
     const dotenv = readEnvFile();
     const targetDb = opts.resetMainDb ? dotenv.DB_DATABASE || 'rdm_pesantren' : opts.db || 'rdm_pesantren_e2e';
     const baseUrl = `http://127.0.0.1:${opts.port}`;
@@ -299,6 +340,7 @@ async function main() {
     console.log(` Target DB  : ${targetDb}`);
     console.log(` URL Uji    : ${baseUrl}`);
     console.log(` Tampilan   : ${opts.headless ? 'Headless' : `Tonton Langsung (slowMo=${opts.slowMo}ms)`}`);
+    console.log(` Logo Uji   : ${logoSources.school || 'PNG sintetis (fallback)'}`);
     console.log(`\x1b[35m============================================================\x1b[0m`);
 
     ensureDatabaseExists({
@@ -367,6 +409,7 @@ async function main() {
         });
 
         const state = createInitialState();
+        state.logoSources = logoSources;
         const phases = [
             { num: 1, fn: () => runPhase01SetupAndAuth(e2e, state) },
             { num: 2, fn: () => runPhase02AcademicAndUsers(e2e, state) },

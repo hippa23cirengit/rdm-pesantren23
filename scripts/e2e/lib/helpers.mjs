@@ -101,6 +101,16 @@ export function writeInvalidTextFile(filePath, content = 'bukan file gambar atau
 }
 
 /**
+ * Gunakan file logo asli jika tersedia; fallback ke PNG sintetis jika tidak ditemukan.
+ */
+export function resolveLogoFile(preferredPath, fallbackPath, fallbackRgb = [0, 84, 44]) {
+    if (preferredPath && fs.existsSync(preferredPath) && fs.statSync(preferredPath).isFile()) {
+        return preferredPath;
+    }
+    return writeTestPng(fallbackPath, fallbackRgb);
+}
+
+/**
  * Konteks pengawasan error global & utility langkah E2E yang mudah ditonton.
  */
 export class E2ERunnerContext {

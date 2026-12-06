@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { writeInvalidTextFile, writeTestPng } from '../lib/helpers.mjs';
+import { resolveLogoFile, writeInvalidTextFile } from '../lib/helpers.mjs';
 
 export async function runPhase01SetupAndAuth(e2e, state) {
     await e2e.phase('Fase 1: Kondisi Nol, Setup Wizard & Autentikasi Lengkap', async () => {
@@ -32,7 +32,11 @@ export async function runPhase01SetupAndAuth(e2e, state) {
         });
 
         await e2e.step('Positif Setup Awal dari 0 dengan upload logo PNG lembaga valid', async () => {
-            const setupLogoPath = writeTestPng(path.join(e2e.fixturesDir, 'logo-setup.png'), [0, 84, 44]);
+            const setupLogoPath = resolveLogoFile(
+                state.logoSources?.setup,
+                path.join(e2e.fixturesDir, 'logo-setup.png'),
+                [0, 84, 44],
+            );
             state.files.setupLogo = setupLogoPath;
 
             await e2e.page.locator('input[name="name"]').fill('MTs Persis E2E Nusantara');
