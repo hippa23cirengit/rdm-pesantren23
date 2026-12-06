@@ -55,7 +55,7 @@ const SEGMENTS = [
     },
     {
         id: 'adm_10_users_add',
-        text: 'Sekarang kita masuk ke menu Data Guru dan Akun untuk mendaftarkan guru pengampu dan pimpinan. Sebagai contoh, saya daftarkan Ustadzah Aisyah Rahma sebagai guru Informatika dan Wali Kelas, serta Bapak Mudir KH. Ahmad.',
+        text: 'Sekarang kita masuk ke menu Data Guru dan Akun untuk mendaftarkan guru pengampu dan pimpinan. Sebagai contoh, saya daftarkan Ustadzah Dewi Contoh sebagai guru Informatika dan Wali Kelas, serta Ustadz Fulan Mudir sebagai pimpinan.',
     },
     {
         id: 'adm_11_users_reveal',
@@ -67,7 +67,7 @@ const SEGMENTS = [
     },
     {
         id: 'adm_13_walas_mapel',
-        text: 'Kemudian kita tetapkan Ustadzah Aisyah Rahma sebagai Wali Kelas tujuh A, lalu di menu Pengampu Mengajar kita pasangkan beliau mengampu Informatika tujuh A dan KH. Ahmad mengampu Informatika tujuh B sebagai contoh Mudir sambil mengajar.',
+        text: 'Kemudian kita tetapkan Ustadzah Dewi Contoh sebagai Wali Kelas tujuh A, lalu di menu Pengampu Mengajar kita pasangkan beliau mengampu Informatika tujuh A dan Ustadz Fulan Mudir mengampu Informatika tujuh B sebagai contoh Mudir sambil mengajar.',
     },
     {
         id: 'adm_14_ekskul',
@@ -79,7 +79,7 @@ const SEGMENTS = [
     },
     {
         id: 'adm_16_student_more',
-        text: 'Untuk data dalam jumlah banyak, tersedia juga fitur Download Template dan Import Excel. Di sini saya tambahkan juga Ahmad Fauzan di tujuh A serta Zaid Al-Farisi di tujuh B sebagai data contoh.',
+        text: 'Untuk data dalam jumlah banyak, tersedia juga fitur Download Template dan Import Excel. Di sini saya tambahkan juga Fulan Bin Ayah Fulan di tujuh A serta Santri Contoh Tiga di tujuh B sebagai data simulasi.',
     },
     {
         id: 'adm_17_print_settings',
@@ -87,7 +87,7 @@ const SEGMENTS = [
     },
     {
         id: 'adm_18_mudir_demo',
-        text: 'Mari kita lihat keunikan Mudir rangkap mengajar di versi dua titik dua ini. Setelah KH. Ahmad masuk, di Mode Guru beliau langsung melihat mata pelajaran yang diampu sekaligus menu Monitoring Pimpinan untuk memantau Status Nilai dan Leger seluruh kelas.',
+        text: 'Mari kita lihat keunikan Mudir rangkap mengajar di versi dua titik dua ini. Setelah Ustadz Fulan Mudir masuk, di Mode Guru beliau langsung melihat mata pelajaran yang diampu sekaligus menu Monitoring Pimpinan untuk memantau Status Nilai dan Leger seluruh kelas.',
     },
     {
         id: 'adm_19_backup',
@@ -125,7 +125,7 @@ const SEGMENTS = [
     },
     {
         id: 'guru_07_sumatif_fulanah',
-        text: 'Sebagai contoh, saya input nilai Fulanah Binti Ayah Fulan sebesar sembilan puluh, dan Ahmad Fauzan sebesar delapan puluh lima, lalu klik Simpan.',
+        text: 'Sebagai contoh, saya input nilai Fulanah Binti Ayah Fulan sebesar sembilan puluh, dan Fulan Bin Ayah Fulan sebesar delapan puluh lima, lalu klik Simpan.',
     },
     {
         id: 'guru_08_sumatif_result',
@@ -397,10 +397,10 @@ async function main() {
             async (dur) => {
                 await d1.typeVisual(d1.page.locator('input[name="name"]'), 'MTs Persis 23 Cirengit', dur * 0.45);
                 await d1.selectVisual(d1.page.locator('select[name="school_type"]'), 'mts');
-                await d1.page.locator('input[name="npsn"]').fill('20299923');
-                await d1.page.locator('input[name="nsm"]').fill('121232040168');
-                await d1.page.locator('input[name="app_name"]').fill('RDM Persis 23');
-                await d1.page.locator('input[name="address"]').fill('Jl. Pesantren No. 23, Cirengit, Kab. Bandung Barat');
+                await d1.page.locator('input[name="npsn"]').fill('00000001');
+                await d1.page.locator('input[name="nsm"]').fill('000000000001');
+                await d1.page.locator('input[name="app_name"]').fill('RDM MTs Persis 23');
+                await d1.page.locator('input[name="address"]').fill('Jl. Pendidikan Contoh No. 1, Kec. Simulasi, Kab. Contoh');
             },
             d1.page.locator('input[name="name"]'),
         );
@@ -416,8 +416,8 @@ async function main() {
         await d1.narrate(
             'adm_04_setup_superadmin',
             async () => {
-                await d1.typeVisual(d1.page.locator('input[name="admin_name"]'), 'Administrator RDM');
-                await d1.page.locator('input[name="admin_email"]').fill('admin@mtspersis23.sch.id');
+                await d1.typeVisual(d1.page.locator('input[name="admin_name"]'), 'Administrator Sistem');
+                await d1.page.locator('input[name="admin_email"]').fill('admin@contoh.sch.id');
                 await d1.page.locator('input[name="admin_password"]').fill('Admin#2026');
                 await d1.page.locator('input[name="admin_password_confirmation"]').fill('Admin#2026');
             },
@@ -435,8 +435,8 @@ async function main() {
         d1.setChapter('Profil & Pengaturan Akademik');
         await d1.narrate('adm_06_profile', async () => {
             await d1.goto('/lembaga/profil');
-            await d1.page.locator('input[name="mudir"]').fill('KH. Ahmad, M.Pd');
-            await d1.page.locator('input[name="mudir_nip"]').fill('197501012005011002');
+            await d1.page.locator('input[name="mudir"]').fill('Ustadz H. Fulan Mudir, M.Pd');
+            await d1.page.locator('input[name="mudir_nip"]').fill('000000000000000001');
             await d1.page.locator('input[name="default_user_password"]').fill('Madrasah#2026');
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Simpan Profil")'));
         });
@@ -494,8 +494,8 @@ async function main() {
         await d1.narrate('adm_10_users_add', async () => {
             await d1.goto('/pengguna');
             for (const userItem of [
-                { name: 'Ustadzah Aisyah Rahma', email: 'aisyah@mtspersis23.sch.id', nuptk: '9000000101', pass: 'Aisyah#2026' },
-                { name: 'KH. Ahmad Mudir', email: 'mudir@mtspersis23.sch.id', nuptk: '9000000102', pass: 'Mudir#2026' },
+                { name: 'Ustadzah Dewi Contoh', email: 'guru.contoh@contoh.sch.id', nuptk: '0000000000000001', nik: '0000000000000101', pass: 'Guru#2026' },
+                { name: 'Ustadz Fulan Mudir', email: 'mudir.contoh@contoh.sch.id', nuptk: '0000000000000002', nik: '0000000000000102', pass: 'Mudir#2026' },
             ]) {
                 await d1.clickVisual(d1.page.locator('button:has-text("Tambah Pengguna")'));
                 const mUser = d1.page.locator('#modal-tambah-pengguna');
@@ -503,6 +503,7 @@ async function main() {
                 await d1.typeVisual(mUser.locator('input[name="name"]'), userItem.name);
                 await mUser.locator('input[name="email"]').fill(userItem.email);
                 await mUser.locator('input[name="nuptk"]').fill(userItem.nuptk);
+                await mUser.locator('input[name="nik"]').fill(userItem.nik);
                 await mUser.locator('input[name="password"]').fill(userItem.pass);
                 await mUser.locator('input[name="password_confirmation"]').fill(userItem.pass);
                 await d1.clickAndWaitNav(mUser.locator('button[type="submit"]:has-text("Simpan Akun")'));
@@ -510,8 +511,8 @@ async function main() {
         });
 
         await d1.narrate('adm_11_users_reveal', async () => {
-            const aisyahRow = d1.page.locator('tr', { hasText: 'Ustadzah Aisyah Rahma' }).first();
-            const eyeBtn = aisyahRow.locator('button[title="Lihat kata sandi"], button[aria-label="Lihat kata sandi"]');
+            const dewiRow = d1.page.locator('tr', { hasText: 'Ustadzah Dewi Contoh' }).first();
+            const eyeBtn = dewiRow.locator('button[title="Lihat kata sandi"], button[aria-label="Lihat kata sandi"]');
             await d1.clickVisual(eyeBtn);
             await d1.page.waitForTimeout(1000);
         });
@@ -520,7 +521,7 @@ async function main() {
             await d1.goto('/administrasi/peran');
             const headers = await d1.page.locator('table').first().locator('thead th').allInnerTexts();
             const mudirCol = headers.findIndex((h) => h.includes('Mudir') || h.includes('Kepala Madrasah') || h.includes('Kepala Sekolah'));
-            const mudirRow = d1.page.locator('tr', { hasText: 'KH. Ahmad Mudir' }).first();
+            const mudirRow = d1.page.locator('tr', { hasText: 'Ustadz Fulan Mudir' }).first();
             await d1.clickVisual(mudirRow.locator('td').nth(mudirCol).locator('input[type="checkbox"]'));
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Simpan Pengaturan Admin & Peran")'));
         });
@@ -528,14 +529,14 @@ async function main() {
         await d1.narrate('adm_13_walas_mapel', async () => {
             await d1.goto('/lembaga/kelas');
             const row7a = d1.page.locator('tr', { hasText: 'VII-A' }).first();
-            const optAisyahWalas = await row7a.locator('select[name^="homerooms["] option', { hasText: 'Ustadzah Aisyah Rahma' }).getAttribute('value');
-            await d1.selectVisual(row7a.locator('select[name^="homerooms["]'), optAisyahWalas);
+            const optDewiWalas = await row7a.locator('select[name^="homerooms["] option', { hasText: 'Ustadzah Dewi Contoh' }).getAttribute('value');
+            await d1.selectVisual(row7a.locator('select[name^="homerooms["]'), optDewiWalas);
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Simpan Pengaturan Rombel")'));
 
             await d1.goto('/guru/mengajar');
             const infRow7a = d1.page.locator('tr', { hasText: 'Informatika' }).first();
-            const optAisyahInf = await infRow7a.locator('select[name^="teachers["] option', { hasText: 'Ustadzah Aisyah Rahma' }).getAttribute('value');
-            await d1.selectVisual(infRow7a.locator('select[name^="teachers["]'), optAisyahInf);
+            const optDewiInf = await infRow7a.locator('select[name^="teachers["] option', { hasText: 'Ustadzah Dewi Contoh' }).getAttribute('value');
+            await d1.selectVisual(infRow7a.locator('select[name^="teachers["]'), optDewiInf);
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Simpan Pengampu")'));
 
             const opt7B = await d1.page.locator('select[name="kelas"] option', { hasText: 'VII-B' }).getAttribute('value');
@@ -544,7 +545,7 @@ async function main() {
                 d1.page.locator('select[name="kelas"]').selectOption(opt7B),
             ]);
             const infRow7b = d1.page.locator('tr', { hasText: 'Informatika' }).first();
-            const optMudirInf = await infRow7b.locator('select[name^="teachers["] option', { hasText: 'KH. Ahmad Mudir' }).getAttribute('value');
+            const optMudirInf = await infRow7b.locator('select[name^="teachers["] option', { hasText: 'Ustadz Fulan Mudir' }).getAttribute('value');
             await d1.selectVisual(infRow7b.locator('select[name^="teachers["]'), optMudirInf);
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Simpan Pengampu")'));
         });
@@ -555,7 +556,7 @@ async function main() {
             const mEks = d1.page.locator('#modal-tambah-ekskul');
             await mEks.waitFor({ state: 'visible' });
             await d1.typeVisual(mEks.locator('input[name="name"]'), 'Pramuka');
-            const optCoord = await mEks.locator('select[name="coordinator_id"] option', { hasText: 'Ustadzah Aisyah Rahma' }).getAttribute('value');
+            const optCoord = await mEks.locator('select[name="coordinator_id"] option', { hasText: 'Ustadzah Dewi Contoh' }).getAttribute('value');
             await mEks.locator('select[name="coordinator_id"]').selectOption(optCoord);
             await mEks.locator('input[name="schedule"]').fill('Sabtu, 14.00 WIB');
             await d1.clickAndWaitNav(mEks.locator('form[method="POST"] button[type="submit"]'));
@@ -567,23 +568,23 @@ async function main() {
             await d1.clickVisual(d1.page.locator('button:has-text("Tambah Santri")'));
             const mSt = d1.page.locator('#modal-tambah-santri');
             await mSt.waitFor({ state: 'visible' });
-            await mSt.locator('input[name="nis"]').fill('260001');
-            await mSt.locator('input[name="nisn"]').fill('0099000101');
+            await mSt.locator('input[name="nis"]').fill('000001');
+            await mSt.locator('input[name="nisn"]').fill('0000000001');
             const opt7a = await mSt.locator('select[name="classroom_id"] option', { hasText: 'VII-A' }).getAttribute('value');
             await mSt.locator('select[name="classroom_id"]').selectOption(opt7a);
             await d1.typeVisual(mSt.locator('input[name="name"]'), 'Fulanah Binti Ayah Fulan', dur * 0.45);
             await d1.selectVisual(mSt.locator('select[name="gender"]'), 'P');
-            await mSt.locator('input[name="birth_place"]').fill('Bandung');
-            await mSt.locator('input[name="birth_date"]').fill('2013-06-15');
+            await mSt.locator('input[name="birth_place"]').fill('Kota Contoh');
+            await mSt.locator('input[name="birth_date"]').fill('2013-01-01');
             await mSt.locator('input[name="father_name"]').fill('Ayah Fulan');
-            await mSt.locator('input[name="mother_name"]').fill('Ibu Fulanah');
+            await mSt.locator('input[name="mother_name"]').fill('Ibu Fulan');
             await d1.clickAndWaitNav(mSt.locator('button[type="submit"]:has-text("Simpan")'));
         });
 
         await d1.narrate('adm_16_student_more', async () => {
             for (const st of [
-                { nis: '260002', nisn: '0099000102', name: 'Ahmad Fauzan', gender: 'L', room: 'VII-A' },
-                { nis: '260003', nisn: '0099000103', name: 'Zaid Al-Farisi', gender: 'L', room: 'VII-B' },
+                { nis: '000002', nisn: '0000000002', name: 'Fulan Bin Ayah Fulan', gender: 'L', room: 'VII-A' },
+                { nis: '000003', nisn: '0000000003', name: 'Santri Contoh Tiga', gender: 'L', room: 'VII-B' },
             ]) {
                 await d1.page.locator('button:has-text("Tambah Santri")').click();
                 const mSt = d1.page.locator('#modal-tambah-santri');
@@ -594,8 +595,8 @@ async function main() {
                 await mSt.locator('select[name="classroom_id"]').selectOption(opt);
                 await mSt.locator('input[name="name"]').fill(st.name);
                 await mSt.locator('select[name="gender"]').selectOption(st.gender);
-                await mSt.locator('input[name="birth_place"]').fill('Bandung');
-                await mSt.locator('input[name="birth_date"]').fill('2013-04-10');
+                await mSt.locator('input[name="birth_place"]').fill('Kota Contoh');
+                await mSt.locator('input[name="birth_date"]').fill('2013-02-02');
                 await Promise.all([
                     d1.page.waitForNavigation({ waitUntil: 'networkidle' }),
                     mSt.locator('button[type="submit"]:has-text("Simpan")').click(),
@@ -609,7 +610,7 @@ async function main() {
             await d1.page.locator('input[name="print_logo_left_file"]').setInputFiles(logoFile);
             await d1.page.locator('select[name="print_logo_right_mode"]').selectOption('custom');
             await d1.page.locator('input[name="print_logo_right_file"]').setInputFiles(logoFile);
-            await d1.page.locator('input[name="report_place"]').fill('Bandung Barat');
+            await d1.page.locator('input[name="report_place"]').fill('Kota Contoh');
             await d1.page.locator('input[name="report_date"]').fill('2026-12-19');
             await d1.clickAndWaitNav(d1.page.locator('main button[type="submit"]:has-text("Simpan Pengaturan Cetak")'));
         });
@@ -617,7 +618,7 @@ async function main() {
         d1.setChapter('Mudir Rangkap Jabatan & Backup WIB');
         await d1.narrate('adm_18_mudir_demo', async () => {
             await d1.logout();
-            await d1.login('mudir@mtspersis23.sch.id', 'Mudir#2026');
+            await d1.login('mudir.contoh@contoh.sch.id', 'Mudir#2026');
             await d1.page.locator('main:has-text("Monitoring Pimpinan")').waitFor({ state: 'visible' });
             await d1.focusTarget(d1.page.locator('main:has-text("Monitoring Pimpinan")'));
             await d1.goto('/rapor');
@@ -625,7 +626,7 @@ async function main() {
 
         await d1.narrate('adm_19_backup', async () => {
             await d1.logout();
-            await d1.login('admin@mtspersis23.sch.id', 'Admin#2026');
+            await d1.login('admin@contoh.sch.id', 'Admin#2026');
             await d1.goto('/administrasi/backup-restore');
             await d1.clickAndWaitNav(d1.page.locator('button[type="submit"]:has-text("Buat Backup Sekarang")'));
             await d1.focusTarget(d1.page.locator('tr', { hasText: 'Terbaru' }).first());
@@ -669,8 +670,8 @@ async function main() {
         });
 
         await d2.narrate('guru_02_login', async (dur) => {
-            await d2.typeVisual(d2.page.locator('input[name="login"]'), '9000000101', dur * 0.3);
-            await d2.typeVisual(d2.page.locator('input[name="password"]'), 'Aisyah#2026', dur * 0.3);
+            await d2.typeVisual(d2.page.locator('input[name="login"]'), '0000000000000001', dur * 0.3);
+            await d2.typeVisual(d2.page.locator('input[name="password"]'), 'Guru#2026', dur * 0.3);
             const eyeBtn = d2.page.locator('button[aria-label*="kata sandi"], button[title*="sandi"]').first();
             if (await eyeBtn.count()) {
                 await d2.clickVisual(eyeBtn);
@@ -711,7 +712,7 @@ async function main() {
         await d2.narrate('guru_07_sumatif_fulanah', async () => {
             const mNh = d2.page.locator('#modal-tambah-nh');
             await d2.typeVisual(mNh.locator('tr', { hasText: 'Fulanah Binti Ayah Fulan' }).locator('input[name^="scores["]'), '90');
-            await d2.typeVisual(mNh.locator('tr', { hasText: 'Ahmad Fauzan' }).locator('input[name^="scores["]'), '85');
+            await d2.typeVisual(mNh.locator('tr', { hasText: 'Fulan Bin Ayah Fulan' }).locator('input[name^="scores["]'), '85');
             await d2.clickAndWaitNav(mNh.locator('button[type="submit"]:has-text("Simpan")'));
         });
 
@@ -724,9 +725,9 @@ async function main() {
             const fulRow = d2.page.locator('tr', { hasText: 'Fulanah Binti Ayah Fulan' }).first();
             await d2.typeVisual(fulRow.locator('input[name^="pts["]'), '88');
             await d2.typeVisual(fulRow.locator('input[name^="pas["]'), '92');
-            const ahmRow = d2.page.locator('tr', { hasText: 'Ahmad Fauzan' }).first();
-            await ahmRow.locator('input[name^="pts["]').fill('84');
-            await ahmRow.locator('input[name^="pas["]').fill('88');
+            const ful2Row = d2.page.locator('tr', { hasText: 'Fulan Bin Ayah Fulan' }).first();
+            await ful2Row.locator('input[name^="pts["]').fill('84');
+            await ful2Row.locator('input[name^="pas["]').fill('88');
             await d2.clickAndWaitNav(d2.page.locator('button[name="action"][value="save"]').last());
         });
 
