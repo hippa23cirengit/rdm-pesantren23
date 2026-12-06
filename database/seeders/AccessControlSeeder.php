@@ -26,6 +26,7 @@ class AccessControlSeeder extends Seeder
             ['slug' => 'homeroom.extracurricular.manage', 'name' => 'Kelola Ekstrakurikuler & Kepribadian', 'module' => 'Homeroom'],
             ['slug' => 'homeroom.notes.edit', 'name' => 'Kelola Catatan Wali Kelas & Kenaikan', 'module' => 'Homeroom'],
             ['slug' => 'report_cards.ledger.view', 'name' => 'Lihat & Unduh Leger Nilai', 'module' => 'ReportCards'],
+            ['slug' => 'report_cards.ledger.view_all', 'name' => 'Lihat Leger & Arsip Seluruh Kelas', 'module' => 'ReportCards'],
             ['slug' => 'report_cards.pdf.export', 'name' => 'Cetak PDF Rapor Santri', 'module' => 'ReportCards'],
         ];
 
@@ -50,6 +51,7 @@ class AccessControlSeeder extends Seeder
             'homeroom.progress.view',
             'homeroom.extracurricular.manage',
             'report_cards.ledger.view',
+            'report_cards.ledger.view_all',
             'report_cards.pdf.export',
         ];
 
@@ -110,6 +112,7 @@ class AccessControlSeeder extends Seeder
                 'permissions' => [
                     'homeroom.progress.view',
                     'report_cards.ledger.view',
+                    'report_cards.ledger.view_all',
                 ],
             ],
         ];

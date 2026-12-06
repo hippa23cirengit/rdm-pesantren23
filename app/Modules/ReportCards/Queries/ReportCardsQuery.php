@@ -558,12 +558,8 @@ class ReportCardsQuery
 
     private function hasSchoolWideReportAccess(User $user): bool
     {
-        if ($user->can('academic.settings.manage') || $user->can('access_control.users.manage')) {
-            return true;
-        }
-
-        return ! $user->can('homeroom.attendance.manage')
-            && ! $user->can('homeroom.notes.edit')
-            && ! $user->can('report_cards.pdf.export');
+        return $user->can('academic.settings.manage')
+            || $user->can('access_control.users.manage')
+            || $user->can('report_cards.ledger.view_all');
     }
 }

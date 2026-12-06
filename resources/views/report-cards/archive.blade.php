@@ -15,7 +15,7 @@
                 <x-slot:actions>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <x-ui.badge variant="neutral" size="sm" class="font-semibold">{{ $archivePeriods->count() }} Periode Arsip</x-ui.badge>
-                        @can('report_cards.pdf.export')
+                        @can('exportReportCards', $classroom)
                             <x-ui.button :href="route('report-cards.print.batch', $classroom)" target="_blank" variant="primary" size="xs" icon="print">Semua Rapor</x-ui.button>
                             <x-ui.button :href="route('report-cards.print.scores', $classroom)" target="_blank" variant="info" size="xs" icon="print">Semua Nilai</x-ui.button>
                             <x-ui.button :href="route('report-cards.print.covers', $classroom)" target="_blank" variant="warning" size="xs" icon="print">Sampul</x-ui.button>
@@ -91,7 +91,7 @@
                                 <td class="text-xs text-base-content/70">{{ $student->birthLabel() }}</td>
                                 <td>
                                     <div class="flex flex-wrap items-center gap-1">
-                                        @can('report_cards.pdf.export')
+                                        @can('exportReportCards', $classroom)
                                             <x-ui.button :href="route('report-cards.print.scores', ['classroom' => $classroom, 'santri' => $student->id])" target="_blank" variant="error" size="xs">Nilai</x-ui.button>
                                             <x-ui.button :href="route('report-cards.print.student', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="info" size="xs">Rapor</x-ui.button>
                                             <x-ui.button :href="route('report-cards.print.recap', ['student' => $student, 'periode' => $activePeriod->id])" target="_blank" variant="primary" size="xs">Rekap</x-ui.button>

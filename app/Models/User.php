@@ -106,10 +106,22 @@ class User extends Authenticatable
             return $this->cachedPermissionSlugs;
         }
 
-        $slugs = $this->roles()
+        $roles = $this->roles()
             ->with('permissions:id,slug')
-            ->get()
+            ->get();
+
+        $slugs = $roles
             ->flatMap(fn (Role $role) => $role->permissions->pluck('slug'));
+
+        if ($roles->contains('slug', 'mudir')
+            || $slugs->contains('academic.settings.manage')
+            || $slugs->contains('access_control.users.manage')
+            || ($slugs->contains('report_cards.ledger.view')
+                && ! $slugs->contains('homeroom.attendance.manage')
+                && ! $slugs->contains('homeroom.notes.edit')
+                && ! $slugs->contains('report_cards.pdf.export'))) {
+            $slugs->push('report_cards.ledger.view_all');
+        }
 
         if (Schema::hasTable('extracurriculars') && Extracurricular::query()->where('coordinator_id', $this->id)->exists()) {
             $slugs->push('homeroom.extracurricular.manage');

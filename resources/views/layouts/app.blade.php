@@ -351,6 +351,32 @@
                                 </li>
                             @endif
                         @endif
+
+                        @if (auth()->user()?->can('report_cards.ledger.view_all') && ! ($workspaceContext['canAdmin'] ?? false))
+                            <li class="menu-title pt-3 text-[11px] font-semibold uppercase tracking-wider text-base-content/50">
+                                Monitoring Pimpinan
+                            </li>
+                            @can('homeroom.progress.view')
+                                <li>
+                                    <a href="{{ route('grading.status') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('grading.status') ? 'rdm-nav-active' : '' }}">
+                                        <x-ui.icon name="fact_check" class="h-4 w-4 shrink-0" />
+                                        <span>Status Nilai</span>
+                                    </a>
+                                </li>
+                            @endcan
+                            <li>
+                                <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
+                                    <span>Leger Nilai Semua Kelas</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.archive') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="calendar" class="h-4 w-4 shrink-0" />
+                                    <span>Arsip Rapor</span>
+                                </a>
+                            </li>
+                        @endif
                     @else
                         <li>
                             <a href="{{ route('dashboard') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('dashboard') ? 'rdm-nav-active' : '' }}">
@@ -371,6 +397,12 @@
                                 <a href="{{ route('report-cards.index') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.index') ? 'rdm-nav-active' : '' }}">
                                     <x-ui.icon name="assignment" class="h-4 w-4 shrink-0" />
                                     <span>Leger &amp; Cetak Rapor</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{{ route('report-cards.archive') }}" class="rdm-nav-item flex items-center gap-2.5 {{ request()->routeIs('report-cards.archive') ? 'rdm-nav-active' : '' }}">
+                                    <x-ui.icon name="calendar" class="h-4 w-4 shrink-0" />
+                                    <span>Arsip Rapor</span>
                                 </a>
                             </li>
                         @endcan

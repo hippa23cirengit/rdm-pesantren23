@@ -15,7 +15,7 @@ class ShowReportCardArchiveController
         $hasSchoolWideAccess = $user === null
             || $user->can('academic.settings.manage')
             || $user->can('access_control.users.manage')
-            || (! $user->can('homeroom.attendance.manage') && ! $user->can('homeroom.notes.edit') && ! $user->can('report_cards.pdf.export'));
+            || $user->can('report_cards.ledger.view_all');
 
         $archivePeriods = AcademicPeriod::query()
             ->where('is_active', false)

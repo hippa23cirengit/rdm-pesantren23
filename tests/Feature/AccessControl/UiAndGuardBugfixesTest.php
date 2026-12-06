@@ -186,3 +186,28 @@ it('membatasi panjang kolom log aktivitas agar multi-peran tidak melebihi batas 
         ->and(mb_strlen($log->description))->toBeLessThanOrEqual(255)
         ->and(mb_strlen($log->status))->toBeLessThanOrEqual(20);
 });
+
+it('menampilkan menu monitoring pimpinan pada sidebar ketika mudir merangkap guru mapel, ekskul, atau wali kelas', function () {
+    $this->seed();
+
+    $mudirRole = Role::query()->where('slug', 'mudir')->firstOrFail();
+    $guruRole = Role::query()->where('slug', 'guru_mapel')->firstOrFail();
+
+    $mudirGuru = User::factory()->create();
+    $mudirGuru->roles()->sync([$mudirRole->id, $guruRole->id]);
+
+    $resolver = app(ResolveWorkspaceModeAction::class);
+    expect($resolver->execute($mudirGuru))
+        ->toMatchArray(['mode' => 'guru', 'canGuru' => true, 'canSwitch' => false]);
+
+    $dashboardHtml = $this->actingAs($mudirGuru)
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->getContent();
+
+    expect($dashboardHtml)
+        ->toContain('Monitoring Pimpinan')
+        ->toContain(route('grading.status'))
+        ->toContain(route('report-cards.index'))
+        ->toContain(route('report-cards.archive'));
+});
