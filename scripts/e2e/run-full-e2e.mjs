@@ -2,7 +2,6 @@ import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { E2ERunnerContext } from './lib/helpers.mjs';
@@ -294,20 +293,10 @@ async function main() {
     const opts = parseArgs(process.argv.slice(2));
     const logoSources = resolveLogoSources(opts);
     const dotenv = readEnvFile();
-    const targetDb = opts.resetMainDb ? dotenv.DB_DATABASE || 'rdm_pesantren' : opts.db || 'rdm_pesantren_e2e';
+    const mainDbName = dotenv.DB_DATABASE || 'rdm_pesantren';
+    const targetDb = opts.resetMainDb ? mainDbName : opts.db || mainDbName;
+    const isMainLocalDb = targetDb === mainDbName;
     const baseUrl = `http://127.0.0.1:${opts.port}`;
-
-    if (opts.resetMainDb && !opts.yes) {
-        const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-        const answer = await rl.question(
-            `\n[PERINGATAN] Mode --reset-main-db akan MENGOSONGKAN database "${targetDb}" dari 0!\nKetik KOSONGKAN untuk melanjutkan: `,
-        );
-        rl.close();
-        if (answer.trim() !== 'KOSONGKAN') {
-            console.log('Dibatalkan. Data lokal tetap aman.');
-            process.exit(0);
-        }
-    }
 
     const trackedDirs = [
         path.join(repoRoot, 'storage/app/public/app-logos'),
@@ -337,7 +326,7 @@ async function main() {
 
     console.log(`\n\x1b[35m============================================================\x1b[0m`);
     console.log(` RDM Pesantren — Full End-to-End Playwright Suite (0 -> 100%)`);
-    console.log(` Target DB  : ${targetDb}`);
+    console.log(` Target DB  : ${targetDb}${isMainLocalDb ? ' (DB lokal .env)' : ' (DB terpisah)'}`);
     console.log(` URL Uji    : ${baseUrl}`);
     console.log(` Tampilan   : ${opts.headless ? 'Headless' : `Tonton Langsung (slowMo=${opts.slowMo}ms)`}`);
     console.log(` Logo Uji   : ${logoSources.school || 'PNG sintetis (fallback)'}`);
@@ -446,7 +435,7 @@ async function main() {
             await browser.close().catch(() => {});
         }
         stopServer();
-        if (!opts.resetMainDb && !opts.keepFiles) {
+        if (!isMainLocalDb && !opts.keepFiles) {
             cleanupNewFiles(trackedDirs, initialStorageSnapshot);
         }
         if (!opts.keepFiles && process.exitCode !== 1) {
